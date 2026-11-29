@@ -31,6 +31,8 @@ const storageKey = `locus.compare:${config.basePath || ''}:${config.user?.id || 
 let properties = [], categories = {}, criteria = {}, saved = new Set(), compare = [], filtered = [];
 let expandedCards = new Set();
 let compareOnlyDifferences = false;
+let mobileCompareMode = 'side';
+let mobileComparePair = [null, null];
 let currentRankingView = 'list';
 let map, markers, tileLayer;
 let businessLayer;
@@ -930,36 +932,155 @@ function renderCompare() {
     </div>`;
     return;
   }
-  const cardsHtml = selected.map(property => {
+
+  const enriched = selected.map(property => {
     const calculation = assessmentCalculation(property);
     const presentation = assessmentPresentation(property, calculation);
+    const pps = property.listingPurpose === 'lease' ? null : salePricePerSqm(property);
+    return { property, calculation, presentation, pps };
+  });
+
+  const scoredIndices = enriched
+    .map(item => item.presentation.index)
+    .filter(value => value !== null && Number.isFinite(Number(value)))
+    .map(Number);
+  const highestIai = enriched.length > 1 && scoredIndices.length > 1 ? Math.max(...scoredIndices) : null;
+  const lowestPpsValues = enriched
+    .map(item => item.pps)
+    .filter(value => value !== null && Number.isFinite(Number(value)) && Number(value) > 0)
+    .map(Number);
+  const lowestPps = enriched.length > 1 && lowestPpsValues.length > 1 ? Math.min(...lowestPpsValues) : null;
+
+  const compactArea = property => {
+    if (!hasArea(property)) return 'Not set';
+    const ha = Number(property.area);
+    if (ha < 0.1) return `${new Intl.NumberFormat('en-PH', { maximumFractionDigits: 0 }).format(Math.round(ha * 10000))} m²`;
+    return `${number(ha)} ha`;
+  };
+
+  const compactPps = (property, pps) => {
+    if (property.listingPurpose === 'lease') return 'For lease';
+    if (pps === null) return 'On request';
+    if (pps >= 10000) return `₱${(pps / 1000).toFixed(1).replace(/\.0$/, '')}k/m²`;
+    return `₱${new Intl.NumberFormat('en-PH', { maximumFractionDigits: 0 }).format(pps)}/m²`;
+  };
+
+  const initialsFor = name => {
+    const parts = String(name || 'CI').trim().split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'CI';
+  };
+
+  if (enriched.length >= 2) {
+    const ids = enriched.map(item => item.property.id);
+    let leftId = ids.includes(mobileComparePair[0]) ? mobileComparePair[0] : ids[0];
+    let rightId = ids.includes(mobileComparePair[1]) && mobileComparePair[1] !== leftId
+      ? mobileComparePair[1]
+      : ids.find(id => id !== leftId);
+    mobileComparePair = [leftId, rightId];
+  } else {
+    mobileComparePair = [enriched[0]?.property.id ?? null, null];
+  }
+
+  const showMobileSideBySide = enriched.length >= 2 && mobileCompareMode === 'side';
+  if (root.dataset) root.dataset.mobileCompareMode = showMobileSideBySide ? 'side' : 'cards';
+
+  const toolbarHtml = `<div class="city-compare-bar" role="region" aria-label="Comparison controls">
+    <div class="city-compare-bar-meta">
+      <span class="city-compare-count-pill"><i></i>${selected.length} of 3 properties selected</span>
+      <span class="city-compare-bar-hint">Key terms &amp; hazards shown upfront — expand any card for full MCE breakdown.</span>
+    </div>
+    ${enriched.length >= 2 ? `<div class="city-compare-mobile-switch" role="group" aria-label="Mobile comparison layout">
+      <button type="button" data-compare-mobile-mode="side" aria-pressed="${showMobileSideBySide ? 'true' : 'false'}">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/></svg>
+        <span>Compare</span>
+      </button>
+      <button type="button" data-compare-mobile-mode="cards" aria-pressed="${!showMobileSideBySide ? 'true' : 'false'}">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.5"/></svg>
+        <span>Cards</span>
+      </button>
+    </div>` : ''}
+    <div class="city-compare-bar-actions">
+      ${enriched.length >= 2 ? `<button type="button" class="city-compare-bar-btn city-compare-diff-btn" data-compare-diff-toggle aria-pressed="${compareOnlyDifferences ? 'true' : 'false'}" title="Show only differing attributes">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        <span>Diffs</span>
+      </button>` : ''}
+      <button type="button" class="city-compare-bar-btn city-compare-expand-btn" data-compare-expand-all aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        <span>Expand all details</span>
+      </button>
+      ${selected.length > 1 ? `<button type="button" class="city-compare-bar-btn is-danger" data-compare-clear-all>Clear</button>` : ''}
+    </div>
+  </div>`;
+
+  const cardsHtml = enriched.map(({ property, calculation, presentation, pps }) => {
     const canRank = calculation.iai !== null && property.rank_eligible === true;
+    const locationLine = [property.barangay, property.city].filter(Boolean).join(', ') || 'San Fernando, La Union';
+    const zoningCode = property.clupProfile?.zoningClassification || 'Review';
+    const hazardRaw = propertyHazardSummary(property);
+    const [hazardCoverage, ...hazardDetails] = String(hazardRaw || 'Hazard findings not recorded').split(' · ');
+
     const facts = [
-      ['Category', property.subcategory || property.category], ['Location', [property.barangay, property.city].filter(Boolean).join(', ')],
+      ['Category', property.subcategory || property.category],
+      ['Location', locationLine],
       ['Map location', hasCoordinates(property) ? propertyLocationLabel(property) : 'Not recorded'],
-      ['Listing purpose', listingPurposeLabel(property)], ['Availability', property.status],
-      ...listingPriceEntries(property).map(entry => [entry.label, entry.value]), ['Area', areaText(property)],
-      ['Sale price / m²', pricePerSqmText(property)], ['Zoning', property.clupProfile?.zoningClassification || 'Awaiting review'],
-      ['Hazards & environment', propertyHazardSummary(property)],
+      ['Listing purpose', listingPurposeLabel(property)],
+      ['Availability', property.status],
+      ...listingPriceEntries(property).map(entry => [entry.label, entry.value]),
+      ['Area', areaText(property)],
+      ['Sale price / m²', pricePerSqmText(property)],
+      ['Zoning', property.clupProfile?.zoningClassification || 'Awaiting review'],
     ];
     const assessments = [
-      ['Recorded MCE', presentation.recorded], ['MCE rank', !canRank || property.mceRank == null ? 'Pending' : `#${property.mceRank}`],
-      [presentation.indexLabel, presentation.indexValue], ['Official IAI release', `${presentation.releaseStatus} · ${presentation.state}`],
+      ['Recorded MCE', presentation.recorded],
+      ['MCE rank', !canRank || property.mceRank == null ? 'Pending' : `#${property.mceRank}`],
+      [presentation.indexLabel, presentation.indexValue],
+      ['Official IAI release', `${presentation.releaseStatus} · ${presentation.state}`],
       ['IAI rank', !canRank || property.iaiRank == null ? 'Pending' : `#${property.iaiRank}`],
       ...Object.entries(criteria).map(([key, label]) => [label, score(property.assessmentCriteria?.[key])]),
       ['Assessment context', property.assessmentTags?.join(', ') || 'Not recorded'],
     ];
-    const rows = (entries, advanced = false) => entries.map(([label, value]) => {
-      if (label === 'Hazards & environment') {
-        const [coverage, ...details] = String(value || 'Hazard findings not recorded').split(' · ');
-        return `<div class="city-compare-hazard-row"><dt>${esc(label)}</dt><dd><strong>${esc(coverage)}</strong> ${details.map(detail => detail.startsWith('Technical review required') ? '<span class="city-compare-hazard-hold">Technical review required</span>' : `<span>${esc(detail)}</span>`).join(' ')} <a href="${path(`property-details.php?id=${property.id}#propertyHazardsSection`)}">View hazard findings ↗</a></dd></div>`;
-      }
-      return `<div${advanced ? ' data-investor-advanced' : ''}><dt>${esc(label)}</dt><dd>${esc(value ?? 'Not recorded')}</dd></div>`;
-    }).join('');
+    const rows = (entries, advanced = false) => entries.map(([label, value]) => `<div${advanced ? ' data-investor-advanced' : ''}><dt>${esc(label)}</dt><dd>${esc(value ?? 'Not recorded')}</dd></div>`).join('');
 
-    const purposeLabel = property.listingPurpose === 'lease' ? 'FOR LEASE' : 'FOR SALE';
+    const authBadges = [];
+    const alertBadges = [];
+    const plainNotes = [];
+    hazardDetails.forEach(detail => {
+      if (detail.startsWith('Technical review required')) {
+        alertBadges.push('<span class="city-compare-hazard-hold">Technical review required</span>');
+        return;
+      }
+      if (/authenticated/i.test(detail)) {
+        authBadges.push(`<span class="city-compare-hazard-chip is-auth">${esc(detail)}</span>`);
+        return;
+      }
+      if (/:\s*High\b/i.test(detail) && !detail.includes(';')) {
+        alertBadges.push(`<span class="city-compare-hazard-chip is-high">${esc(detail)}</span>`);
+        return;
+      }
+      if (detail.includes(';')) {
+        detail.split(/;\s*/).forEach(part => {
+          const item = part.trim();
+          if (!item) return;
+          if (/:\s*High\b/i.test(item)) alertBadges.push(`<span class="city-compare-hazard-chip is-high">${esc(item)}</span>`);
+          else if (/:\s*Moderate\b/i.test(item)) alertBadges.push(`<span class="city-compare-hazard-chip is-mod">${esc(item)}</span>`);
+          else plainNotes.push(item);
+        });
+        return;
+      }
+      plainNotes.push(detail);
+    });
+
+    const hazardRowHtml = `<div class="city-compare-hazard-row"><dt>Hazards &amp; environment</dt><dd><div class="city-compare-hazard-head"><strong>${esc(hazardCoverage)}</strong>${authBadges.join('')}</div>${alertBadges.length ? `<div class="city-compare-hazard-chips">${alertBadges.join('')}</div>` : ''}${plainNotes.length ? `<p class="city-compare-hazard-note">${esc(plainNotes.join(' · '))}</p>` : ''}<a class="city-compare-hazard-link" href="${path(`property-details.php?id=${property.id}#propertyHazardsSection`)}">Findings ↗</a></dd></div>`;
+
+    const purposeText = listingPurposeLabel(property);
+    const purposeTone = property.listingPurpose === 'lease' ? 'is-lease' : property.listingPurpose === 'sale_or_lease' ? 'is-both' : 'is-sale';
+    const heroPrice = listingPriceLabel(property);
+    const isTopIai = highestIai !== null && presentation.index !== null && Number(presentation.index) === highestIai;
+    const isBestPps = !isTopIai && lowestPps !== null && pps !== null && Number(pps) === lowestPps;
     const brokerName = property.brokerContact?.name || property.sellerName || 'City Investment Desk';
     const brokerPhone = property.brokerContact?.phone || property.phone || '+63 72 682 9100';
+    const brokerAvatar = property.brokerContact?.avatar || property.sellerAvatar || '';
+
     const compareFrac = presentation.index !== null
       ? Math.max(0, Math.min(1, Number(presentation.index) / 100))
       : (calculation.rows.length ? calculation.completedCount / calculation.rows.length : 0);
@@ -967,28 +1088,330 @@ function renderCompare() {
       ? globalThis.LocusScoreGauge.buildSvgMarkup(compareFrac)
       : '<svg class="locus-seg-arch-svg" viewBox="0 0 200 116" aria-hidden="true"></svg>';
 
-    return `<article class="city-compare-column"><div class="city-compare-media"><img src="${esc(imageUrl(property))}" alt="${esc(property.name)}" loading="lazy"><span class="city-compare-badge">${esc(purposeLabel)}</span><button type="button" class="city-compare-remove-icon" data-compare="${property.id}" aria-label="Remove ${esc(property.name)} from comparison" title="Remove from comparison">×</button></div><div class="city-compare-body"><div class="city-compare-header"><span class="city-compare-kicker">${esc(property.subcategory || property.category || 'Commercial')}</span><h3 class="city-compare-title"><a href="${path(`property-details.php?id=${property.id}`)}">${esc(property.name)}</a></h3></div><div class="city-compare-arch-wrap" data-investor-advanced><div class="locus-seg-gauge is-sm" data-score-arch data-score-fraction="${compareFrac}" style="--score-fraction:${compareFrac}" data-pending="${presentation.index === null}"><div class="locus-seg-arch-stage">${compareArchSvg}<div class="locus-seg-center"><strong class="locus-seg-center-val">${presentation.index !== null ? `<span data-score-count>${number(presentation.index)}</span><small>/100</small>` : `${calculation.completedCount}/${calculation.rows.length}`}</strong></div></div><div class="locus-seg-meta"><span class="locus-seg-label">${esc(presentation.indexLabel)}</span><span class="locus-seg-pill">${esc(presentation.state)}</span></div></div></div><dl class="city-compare-specs">${rows(facts)}${rows(assessments, true)}</dl></div><div class="city-compare-footer"><div class="city-compare-contact-panel"><div class="city-compare-contact-meta"><span class="city-compare-contact-label">Contact person:</span><strong class="city-compare-contact-name">${esc(brokerName)}</strong></div><a class="city-compare-contact-phone" href="tel:${esc(brokerPhone.replace(/[^0-9+]/g, ''))}">${esc(brokerPhone)}</a></div><div class="city-card-actions"><a class="city-button city-button-primary city-compare-cta" href="${path(`property-details.php?id=${property.id}#propertyLocationSection`)}">View map & contact</a><button type="button" class="city-compare-btn-remove" data-compare="${property.id}">Remove</button></div></div></article>`;
+    const stateTone = /technical|not suitable|discrepancy/i.test(presentation.state)
+      ? 'is-hold'
+      : /released|complete|verified/i.test(presentation.state)
+        ? 'is-ready'
+        : 'is-pending';
+
+    return `<article class="city-compare-column${isTopIai ? ' is-top-pick' : ''}">
+      <div class="city-compare-media">
+        <img src="${esc(imageUrl(property))}" alt="${esc(property.name)}" loading="lazy">
+        <div class="city-compare-media-pills">
+          <span class="city-compare-status-pill"><i></i>${esc(property.status || 'Available')}</span>
+          ${isTopIai ? '<span class="city-compare-win-pill is-iai">★ Highest IAI</span>' : isBestPps ? '<span class="city-compare-win-pill is-value">↓ Best ₱/m²</span>' : ''}
+        </div>
+        <button type="button" class="city-compare-remove-icon" data-compare="${property.id}" aria-label="Remove ${esc(property.name)} from comparison" title="Remove from comparison">×</button>
+      </div>
+
+      <div class="city-compare-body">
+        <div class="city-compare-hero-row">
+          <strong class="city-compare-price">${esc(heroPrice)}</strong>
+          <span class="city-compare-purpose-pill ${purposeTone}">${esc(purposeText)}</span>
+        </div>
+
+        <div class="city-compare-header">
+          <h3 class="city-compare-title"><a href="${path(`property-details.php?id=${property.id}`)}">${esc(property.name)}</a></h3>
+          <p class="city-compare-location">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>${esc(locationLine)}</span>
+          </p>
+        </div>
+
+        <div class="city-compare-metric-strip" aria-label="Key property metrics">
+          <div class="city-compare-metric">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            <strong>${esc(compactArea(property))}</strong>
+          </div>
+          <div class="city-compare-metric">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <strong>${esc(compactPps(property, pps))}</strong>
+          </div>
+          <div class="city-compare-metric">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <strong>${esc(zoningCode)}</strong>
+          </div>
+        </div>
+
+        <div class="city-compare-iai-ribbon" data-investor-advanced>
+          <div class="locus-seg-gauge is-micro" data-score-arch data-score-fraction="${compareFrac}" style="--score-fraction:${compareFrac}" data-pending="${presentation.index === null}">
+            <div class="locus-seg-arch-stage">
+              ${compareArchSvg}
+              <div class="locus-seg-center">
+                <strong class="locus-seg-center-val">${presentation.index !== null ? `<span data-score-count>${number(presentation.index)}</span>` : `${calculation.completedCount}/${calculation.rows.length}`}</strong>
+              </div>
+            </div>
+          </div>
+          <div class="city-compare-iai-copy">
+            <div class="city-compare-iai-top">
+              <span class="city-compare-iai-label">${esc(presentation.indexLabel)}</span>
+              ${presentation.index !== null ? '<span class="city-compare-iai-scale">/ 100</span>' : ''}
+            </div>
+            <span class="city-compare-iai-pill ${stateTone}">${esc(presentation.state)}</span>
+          </div>
+          <span class="city-compare-iai-coverage">${calculation.completedCount}/${calculation.rows.length} rated</span>
+        </div>
+
+        <dl class="city-compare-hazard-box">${hazardRowHtml}</dl>
+
+        <details class="city-compare-more">
+          <summary>
+            <span>Full specs &amp; assessment details</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <dl class="city-compare-specs">${rows(facts)}${rows(assessments, true)}</dl>
+        </details>
+      </div>
+
+      <div class="city-compare-footer">
+        <div class="city-compare-contact-panel">
+          <div class="city-compare-avatar" aria-hidden="true">
+            ${brokerAvatar ? `<img src="${esc(brokerAvatar)}" alt="">` : `<span>${esc(initialsFor(brokerName))}</span>`}
+          </div>
+          <div class="city-compare-contact-meta">
+            <strong class="city-compare-contact-name">${esc(brokerName)}</strong>
+            <a class="city-compare-contact-phone" href="tel:${esc(brokerPhone.replace(/[^0-9+]/g, ''))}">${esc(brokerPhone)}</a>
+          </div>
+        </div>
+        <div class="city-card-actions">
+          <a class="city-button city-button-primary city-compare-cta" href="${path(`property-details.php?id=${property.id}#propertyLocationSection`)}">View map & contact</a>
+          <button type="button" class="city-compare-btn-remove" data-compare="${property.id}" aria-label="Remove ${esc(property.name)}">Remove</button>
+        </div>
+      </div>
+    </article>`;
   }).join('');
+
+  let mobileStageHtml = '';
+  if (enriched.length >= 2) {
+    const leftItem = enriched.find(item => item.property.id === mobileComparePair[0]) || enriched[0];
+    const rightItem = enriched.find(item => item.property.id === mobileComparePair[1]) || enriched[1];
+    const pair = [leftItem, rightItem];
+
+    // Visual 3-site shortlist deck so all 3 sites + scores are visible & switchable in 1 tap
+    const deckHtml = enriched.length > 2 ? `<div class="city-cm-deck" role="region" aria-label="Switch compared properties">
+      ${enriched.map((item, idx) => {
+        const isA = item.property.id === leftItem.property.id;
+        const isB = item.property.id === rightItem.property.id;
+        const isTop = highestIai !== null && item.presentation.index !== null && Number(item.presentation.index) === highestIai;
+        const slotTag = isA ? 'A' : isB ? 'B' : `+`;
+        const slotCls = isA ? 'is-slot-a' : isB ? 'is-slot-b' : 'is-standby';
+        const areaShort = compactArea(item.property);
+        const locShort = item.property.barangay || `Site ${idx + 1}`;
+        return `<button type="button" class="city-cm-deck-item ${slotCls}" data-compare-pick-id="${item.property.id}" aria-pressed="${isA || isB ? 'true' : 'false'}" title="${esc(item.property.name)}">
+          <div class="city-cm-deck-top">
+            <img class="city-cm-deck-thumb" src="${esc(imageUrl(item.property))}" alt="" loading="lazy">
+            <span class="city-cm-deck-slot">${slotTag}</span>
+            ${item.presentation.index !== null ? `<span class="city-cm-deck-score${isTop ? ' is-top' : ''}">${isTop ? '★ ' : ''}${number(item.presentation.index)}</span>` : ''}
+          </div>
+          <span class="city-cm-deck-name">${esc(locShort)} · ${esc(areaShort)}</span>
+        </button>`;
+      }).join('')}
+    </div>` : '';
+
+    const leftIdxVal = leftItem.presentation.index !== null ? Number(leftItem.presentation.index) : null;
+    const rightIdxVal = rightItem.presentation.index !== null ? Number(rightItem.presentation.index) : null;
+    const iaiWin = leftIdxVal !== null && rightIdxVal !== null && leftIdxVal !== rightIdxVal ? (leftIdxVal > rightIdxVal ? 0 : 1) : -1;
+    const iaiDelta = iaiWin !== -1 ? Math.abs(leftIdxVal - rightIdxVal) : 0;
+
+    const salePriceOf = p => {
+      if (p.listingPurpose === 'lease') return null;
+      const v = Object.prototype.hasOwnProperty.call(p, 'salePrice') ? p.salePrice : p.price;
+      return v != null && v !== '' && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null;
+    };
+    const leftPriceNum = salePriceOf(leftItem.property);
+    const rightPriceNum = salePriceOf(rightItem.property);
+    const priceWin = leftPriceNum !== null && rightPriceNum !== null && leftPriceNum !== rightPriceNum
+      ? (leftPriceNum < rightPriceNum ? 0 : 1) : -1;
+    const pricePctSave = priceWin !== -1
+      ? Math.round((1 - Math.min(leftPriceNum, rightPriceNum) / Math.max(leftPriceNum, rightPriceNum)) * 100)
+      : 0;
+
+    const ppsWin = leftItem.pps !== null && rightItem.pps !== null && leftItem.pps > 0 && rightItem.pps > 0 && leftItem.pps !== rightItem.pps
+      ? (leftItem.pps < rightItem.pps ? 0 : 1) : -1;
+    const ppsPctSave = ppsWin !== -1
+      ? Math.round((1 - Math.min(leftItem.pps, rightItem.pps) / Math.max(leftItem.pps, rightItem.pps)) * 100)
+      : 0;
+
+    const leftArea = hasArea(leftItem.property) ? Number(leftItem.property.area) : null;
+    const rightArea = hasArea(rightItem.property) ? Number(rightItem.property.area) : null;
+    const areaWin = leftArea !== null && rightArea !== null && leftArea !== rightArea ? (leftArea > rightArea ? 0 : 1) : -1;
+    const areaRatio = areaWin !== -1 && Math.min(leftArea, rightArea) > 0
+      ? Math.max(leftArea, rightArea) / Math.min(leftArea, rightArea)
+      : 0;
+    const areaDeltaLabel = areaRatio >= 2
+      ? `${areaRatio >= 10 ? Math.round(areaRatio) : areaRatio.toFixed(1).replace(/\.0$/, '')}× larger`
+      : 'Larger';
+
+    const headColsHtml = pair.map((item, colIdx) => {
+      const { property, presentation } = item;
+      const isTop = highestIai !== null && presentation.index !== null && Number(presentation.index) === highestIai;
+      const purposeTone = property.listingPurpose === 'lease' ? 'is-lease' : property.listingPurpose === 'sale_or_lease' ? 'is-both' : 'is-sale';
+      const slotLetter = colIdx === 0 ? 'A' : 'B';
+      return `<div class="city-cm-col-head is-col-${colIdx === 0 ? 'a' : 'b'}${isTop ? ' is-top' : ''}">
+        <div class="city-cm-thumb">
+          <img src="${esc(imageUrl(property))}" alt="${esc(property.name)}" loading="lazy">
+          ${isTop ? `<span class="city-cm-top-badge">${slotLetter} · ★ Top</span>` : `<span class="city-cm-slot-badge is-${colIdx === 0 ? 'a' : 'b'}">${slotLetter}</span>`}
+          <span class="city-cm-photo-purpose ${purposeTone}">${esc(listingPurposeLabel(property))}</span>
+          <button type="button" class="city-cm-remove" data-compare="${property.id}" aria-label="Remove ${esc(property.name)}">×</button>
+        </div>
+        <h3 class="city-cm-title"><a href="${path(`property-details.php?id=${property.id}`)}">${esc(property.name)}</a></h3>
+        <div class="city-cm-price-line">
+          <strong class="city-cm-price">${esc(listingPriceLabel(property))}</strong>
+          ${priceWin === colIdx && pricePctSave >= 5 ? `<span class="city-cm-save-chip">-${pricePctSave}%</span>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const iaiCellsHtml = pair.map((item, colIdx) => {
+      const { calculation, presentation } = item;
+      const frac = presentation.index !== null
+        ? Math.max(0, Math.min(1, Number(presentation.index) / 100))
+        : (calculation.rows.length ? calculation.completedCount / calculation.rows.length : 0);
+      const svg = typeof globalThis !== 'undefined' && globalThis.LocusScoreGauge
+        ? globalThis.LocusScoreGauge.buildSvgMarkup(frac)
+        : '<svg class="locus-seg-arch-svg" viewBox="0 0 200 116" aria-hidden="true"></svg>';
+      const tone = /technical|not suitable|discrepancy/i.test(presentation.state) ? 'is-hold' : /released|complete|verified/i.test(presentation.state) ? 'is-ready' : 'is-pending';
+      return `<div class="city-cm-cell city-cm-iai-cell${iaiWin === colIdx ? ' is-win-gold' : ''}">
+        <div class="locus-seg-gauge is-micro" data-score-arch data-score-fraction="${frac}" style="--score-fraction:${frac}" data-pending="${presentation.index === null}">
+          <div class="locus-seg-arch-stage">
+            ${svg}
+            <div class="locus-seg-center"><strong class="locus-seg-center-val">${presentation.index !== null ? `<span data-score-count>${number(presentation.index)}</span>` : `${calculation.completedCount}/${calculation.rows.length}`}</strong></div>
+          </div>
+        </div>
+        <span class="city-cm-iai-sub">${esc(presentation.indexLabel)}${iaiWin === colIdx && iaiDelta > 0 ? ` <em>★ +${number(Number(iaiDelta.toFixed(1)))}</em>` : ''}</span>
+        <span class="city-compare-iai-pill ${tone}">${esc(presentation.state)}</span>
+      </div>`;
+    }).join('');
+
+    const hazardSignatures = pair.map(({ property }) => propertyHazardSummary(property));
+    const hazardCellsHtml = pair.map(({ property }) => {
+      const raw = propertyHazardSummary(property);
+      const [cov, ...rest] = String(raw || 'Not recorded').split(' · ');
+      const auth = rest.find(d => /authenticated/i.test(d)) || '';
+      const alerts = [];
+      rest.forEach(d => {
+        if (d.startsWith('Technical review required')) { alerts.push('<span class="city-compare-hazard-hold">Review hold</span>'); return; }
+        if (/authenticated/i.test(d)) return;
+        d.split(/;\s*/).forEach(part => {
+          const t = part.trim();
+          if (/:\s*High\b/i.test(t)) alerts.push(`<span class="city-compare-hazard-chip is-high">${esc(t.replace(/\s*susceptibility/i, ''))}</span>`);
+          else if (/:\s*Moderate\b/i.test(t)) alerts.push(`<span class="city-compare-hazard-chip is-mod">${esc(t.replace(/\s*susceptibility/i, ''))}</span>`);
+        });
+      });
+      return `<div class="city-cm-cell city-cm-hazard-cell">
+        <strong class="city-cm-val">${esc(cov.replace(' hazard findings', ''))}</strong>
+        ${auth ? `<span class="city-compare-hazard-chip is-auth">${esc(auth)}</span>` : ''}
+        ${alerts.length ? `<div class="city-cm-chips">${alerts.join('')}</div>` : '<span class="city-cm-low-ok">✓ No high/mod flags</span>'}
+        <a class="city-cm-link" href="${path(`property-details.php?id=${property.id}#propertyHazardsSection`)}">Findings ↗</a>
+      </div>`;
+    }).join('');
+
+    let hiddenSameRows = 0;
+    const pairRow = (label, cells, { advanced = false, same = false } = {}) => {
+      const hide = compareOnlyDifferences && same;
+      if (hide) hiddenSameRows++;
+      return `<div class="city-cm-band${same ? ' is-same-row' : ''}"${advanced ? ' data-investor-advanced' : ''}${hide ? ' hidden' : ''}>
+        <div class="city-cm-band-label">${esc(label)}</div>
+        <div class="city-cm-band-grid">${cells}</div>
+      </div>`;
+    };
+
+    const criteriaRowsHtml = Object.entries(criteria).map(([key, label]) => {
+      const vals = pair.map(item => item.property.assessmentCriteria?.[key]);
+      const nums = vals.map(v => v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+      const isSame = nums[0] === nums[1];
+      const win = nums[0] !== null && nums[1] !== null && nums[0] !== nums[1] ? (nums[0] > nums[1] ? 0 : 1) : -1;
+      const diff = win !== -1 ? Math.round(Math.abs(nums[0] - nums[1])) : 0;
+      const cells = nums.map((val, idx) => `<div class="city-cm-cell${win === idx ? ' is-win' : ''}">
+        <div class="city-cm-bar-head"><strong>${val === null ? '—' : `${number(val)}`}</strong><small>/100</small>${win === idx && diff > 0 ? `<em class="city-cm-bar-delta">+${diff}</em>` : ''}</div>
+        <div class="city-cm-bar-track" aria-hidden="true"><i style="width:${val === null ? 0 : Math.max(0, Math.min(100, val))}%"></i></div>
+      </div>`).join('');
+      return pairRow(label, cells, { advanced: true, same: isSame });
+    }).join('');
+
+    const footerColsHtml = pair.map(({ property }) => {
+      const brokerName = property.brokerContact?.name || property.sellerName || 'City Investment Desk';
+      const brokerPhone = property.brokerContact?.phone || property.phone || '+63 72 682 9100';
+      const brokerAvatar = property.brokerContact?.avatar || property.sellerAvatar || '';
+      return `<div class="city-cm-cell city-cm-foot-cell">
+        <div class="city-cm-contact">
+          <div class="city-compare-avatar is-sm" aria-hidden="true">${brokerAvatar ? `<img src="${esc(brokerAvatar)}" alt="">` : `<span>${esc(initialsFor(brokerName))}</span>`}</div>
+          <div class="city-cm-contact-text">
+            <strong>${esc(brokerName)}</strong>
+            <a href="tel:${esc(brokerPhone.replace(/[^0-9+]/g, ''))}">${esc(brokerPhone)}</a>
+          </div>
+        </div>
+        <a class="city-compare-cta city-cm-cta" href="${path(`property-details.php?id=${property.id}#propertyLocationSection`)}">View map</a>
+      </div>`;
+    }).join('');
+
+    const sameIai = leftIdxVal === rightIdxVal && leftItem.presentation.state === rightItem.presentation.state;
+    const samePps = compactPps(leftItem.property, leftItem.pps) === compactPps(rightItem.property, rightItem.pps);
+    const sameArea = compactArea(leftItem.property) === compactArea(rightItem.property);
+    const sameZoning = (leftItem.property.clupProfile?.zoningClassification || 'Review') === (rightItem.property.clupProfile?.zoningClassification || 'Review')
+      && (leftItem.property.subcategory || leftItem.property.category) === (rightItem.property.subcategory || rightItem.property.category);
+    const sameLoc = (leftItem.property.barangay || '') === (rightItem.property.barangay || '')
+      && (hasCoordinates(leftItem.property) ? propertyLocationLabel(leftItem.property) : 'No pin') === (hasCoordinates(rightItem.property) ? propertyLocationLabel(rightItem.property) : 'No pin');
+    const sameHazards = hazardSignatures[0] === hazardSignatures[1];
+
+    const bodyBandsHtml = [
+      pairRow('City Assessment (IAI)', iaiCellsHtml, { advanced: true, same: sameIai }),
+      pairRow('Price / m²', pair.map((item, idx) => `<div class="city-cm-cell${ppsWin === idx ? ' is-win' : ''}"><strong class="city-cm-val">${esc(compactPps(item.property, item.pps))}</strong>${ppsWin === idx ? `<span class="city-cm-win-tag">${ppsPctSave >= 5 ? `${ppsPctSave}% lower` : 'Lower'}</span>` : ''}</div>`).join(''), { same: samePps }),
+      pairRow('Land area', pair.map((item, idx) => `<div class="city-cm-cell${areaWin === idx ? ' is-win' : ''}"><strong class="city-cm-val">${esc(compactArea(item.property))}</strong>${areaWin === idx ? `<span class="city-cm-win-tag is-blue">${esc(areaDeltaLabel)}</span>` : ''}</div>`).join(''), { same: sameArea }),
+      pairRow('CLUP zoning & type', pair.map(({ property }) => `<div class="city-cm-cell"><strong class="city-cm-val">${esc(property.clupProfile?.zoningClassification || 'Review')}</strong><span class="city-cm-sub">${esc(property.subcategory || property.category || 'Land')}</span></div>`).join(''), { same: sameZoning }),
+      pairRow('Location & map pin', pair.map(({ property }) => `<div class="city-cm-cell"><strong class="city-cm-val">${esc(property.barangay || property.city || 'San Fernando')}</strong><span class="city-cm-sub">${esc(hasCoordinates(property) ? propertyLocationLabel(property) : 'No pin')}</span></div>`).join(''), { same: sameLoc }),
+      pairRow('Hazards & environment', hazardCellsHtml, { same: sameHazards }),
+    ].join('');
+
+    const moreBandsHtml = [
+      criteriaRowsHtml,
+      pairRow('Recorded MCE', pair.map(({ presentation }) => `<div class="city-cm-cell"><strong class="city-cm-val">${esc(presentation.recorded)}</strong></div>`).join(''), { advanced: true, same: leftItem.presentation.recorded === rightItem.presentation.recorded }),
+      pairRow('Official IAI release', pair.map(({ presentation }) => `<div class="city-cm-cell"><span class="city-cm-sub">${esc(`${presentation.releaseStatus} · ${presentation.state}`)}</span></div>`).join(''), { advanced: true, same: `${leftItem.presentation.releaseStatus} · ${leftItem.presentation.state}` === `${rightItem.presentation.releaseStatus} · ${rightItem.presentation.state}` }),
+      pairRow('Availability', pair.map(({ property }) => `<div class="city-cm-cell"><strong class="city-cm-val">${esc(property.status || 'Available')}</strong></div>`).join(''), { same: (leftItem.property.status || 'Available') === (rightItem.property.status || 'Available') }),
+      pairRow('Assessment context', pair.map(({ property }) => `<div class="city-cm-cell"><span class="city-cm-sub">${esc(property.assessmentTags?.join(', ') || 'Not recorded')}</span></div>`).join(''), { advanced: true, same: (leftItem.property.assessmentTags?.join(', ') || '') === (rightItem.property.assessmentTags?.join(', ') || '') }),
+    ].join('');
+
+    mobileStageHtml = `<section class="city-compare-mobile-stage" aria-label="Side-by-side mobile comparison">
+      ${deckHtml}
+      ${compareOnlyDifferences && hiddenSameRows > 0 ? `<div class="city-cm-diff-banner"><span>Showing differences only · ${hiddenSameRows} matching ${hiddenSameRows === 1 ? 'row' : 'rows'} hidden</span><button type="button" data-compare-diff-toggle>Show all</button></div>` : ''}
+      <div class="city-cm-sheet">
+        <div class="city-cm-sheet-head">${headColsHtml}</div>
+        <div class="city-cm-sheet-body">
+          ${bodyBandsHtml}
+          <details class="city-cm-more">
+            <summary>
+              <span>5 MCE criteria &amp; full specs</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="city-cm-more-body">${moreBandsHtml}</div>
+          </details>
+        </div>
+        <div class="city-cm-sheet-foot">${footerColsHtml}</div>
+      </div>
+      ${enriched.length < 3 ? `<a class="city-cm-add-bar" href="${path(investor ? 'investor-dashboard.php' : 'property-explorer.php')}">+ Add a 3rd property to compare</a>` : ''}
+    </section>`;
+  }
 
   const emptySlotsCount = Math.max(0, 3 - selected.length);
   const emptySlotHtml = (selected.length > 0 && emptySlotsCount > 0) ? `
     <div class="city-compare-empty-slot" role="region" aria-label="Add property slot">
       <div class="city-compare-empty-slot-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
       </div>
       <h4 class="city-compare-empty-slot-title">Add property to compare</h4>
-      <p class="city-compare-empty-slot-desc">Select up to three listings from the property catalog to evaluate side by side.</p>
+      <p class="city-compare-empty-slot-desc">Select up to three listings from the catalog to evaluate side by side.</p>
       <a class="city-button city-button-secondary city-compare-empty-slot-btn" href="${path(investor ? 'investor-dashboard.php' : 'property-explorer.php')}">
         + Browse catalog
       </a>
     </div>
   ` : '';
 
-  root.innerHTML = cardsHtml + emptySlotHtml;
+  root.innerHTML = toolbarHtml + mobileStageHtml + cardsHtml + emptySlotHtml;
   window.SFCInvestorView?.refresh(root);
+  window.LocusScoreGauge?.pulseAndReveal?.(root, 120);
 }
 
 function render() {
@@ -2457,6 +2880,111 @@ document.addEventListener('click', async event => {
     }
     return;
   }
+  const mobileOpenMenu = event.target.closest('[data-mobile-open-menu]');
+  if (mobileOpenMenu) {
+    document.getElementById('cityMenuButton')?.click();
+    return;
+  }
+  const mobileStreetJump = event.target.closest('[data-mobile-streetview-jump]');
+  if (mobileStreetJump) {
+    document.getElementById('tabStreetViewBtn')?.click();
+    document.getElementById('propertyLocationSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const mobileDescToggle = event.target.closest('[data-mobile-desc-toggle]');
+  if (mobileDescToggle) {
+    const box = mobileDescToggle.closest('[data-mobile-desc]');
+    const expanded = box?.classList.toggle('is-expanded');
+    mobileDescToggle.setAttribute('aria-expanded', String(Boolean(expanded)));
+    mobileDescToggle.textContent = expanded ? 'Show less' : 'See more';
+    return;
+  }
+  const mobileSaveBtn = event.target.closest('[data-mobile-save]');
+  if (mobileSaveBtn) {
+    const id = mobileSaveBtn.dataset.mobileSave;
+    const realSave = document.querySelector(`#propertyExecutiveHub [data-save="${id}"]`);
+    if (realSave) {
+      realSave.click();
+      const willBeSaved = !saved.has(Number(id));
+      mobileSaveBtn.classList.toggle('is-saved', willBeSaved);
+      mobileSaveBtn.setAttribute('aria-pressed', String(willBeSaved));
+    }
+    return;
+  }
+  const mobileCompareBtn = event.target.closest('[data-mobile-compare]');
+  if (mobileCompareBtn) {
+    const id = mobileCompareBtn.dataset.mobileCompare;
+    const realCompare = document.querySelector(`#propertyExecutiveHub [data-compare="${id}"]`);
+    if (realCompare) {
+      realCompare.click();
+      const nowCompared = compare.includes(Number(id));
+      mobileCompareBtn.classList.toggle('is-active', nowCompared);
+      mobileCompareBtn.setAttribute('aria-pressed', String(nowCompared));
+    }
+    return;
+  }
+  const mobileGalleryTile = event.target.closest('[data-mobile-gallery-idx]');
+  if (mobileGalleryTile) {
+    const idx = Number(mobileGalleryTile.dataset.mobileGalleryIdx);
+    const photosTab = document.getElementById('tabPhotosBtn');
+    photosTab?.click();
+    const targetThumb = document.querySelector(`[data-gallery-target="${idx}"]`);
+    targetThumb?.click();
+    document.getElementById('propertyLocationSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const mobileInquireCta = event.target.closest('[data-mobile-inquire-cta]');
+  if (mobileInquireCta) {
+    const panel = document.getElementById('cityInquiryPanel');
+    if (panel) panel.open = true;
+  }
+  const compareMobileModeBtn = event.target.closest('[data-compare-mobile-mode]');
+  if (compareMobileModeBtn) {
+    mobileCompareMode = compareMobileModeBtn.dataset.compareMobileMode === 'cards' ? 'cards' : 'side';
+    renderCompare();
+    return;
+  }
+  const comparePickBtn = event.target.closest('[data-compare-pick-id]');
+  if (comparePickBtn) {
+    const pickedId = Number(comparePickBtn.dataset.comparePickId);
+    if (Number.isInteger(pickedId)) {
+      if (mobileComparePair[0] === pickedId || mobileComparePair[1] === pickedId) {
+        // Tapping an already-active A or B card swaps A <-> B cleanly
+        mobileComparePair = [mobileComparePair[1], mobileComparePair[0]];
+      } else {
+        // Tapping the 3rd standby property immediately brings it into Slot B for instant comparison
+        mobileComparePair = [mobileComparePair[0], pickedId];
+      }
+      renderCompare();
+    }
+    return;
+  }
+  const compareDiffToggle = event.target.closest('[data-compare-diff-toggle]');
+  if (compareDiffToggle) {
+    compareOnlyDifferences = !compareOnlyDifferences;
+    renderCompare();
+    return;
+  }
+  const compareExpandAll = event.target.closest('[data-compare-expand-all]');
+  if (compareExpandAll) {
+    const root = document.getElementById('cityCompareMatrix');
+    const panels = [...(root?.querySelectorAll('.city-compare-more') || [])];
+    const shouldOpen = compareExpandAll.getAttribute('aria-pressed') !== 'true';
+    panels.forEach(panel => { panel.open = shouldOpen; });
+    compareExpandAll.setAttribute('aria-pressed', String(shouldOpen));
+    const label = compareExpandAll.querySelector('span');
+    if (label) label.textContent = shouldOpen ? 'Compact view' : 'Expand all details';
+    return;
+  }
+  const compareClearAll = event.target.closest('[data-compare-clear-all]');
+  if (compareClearAll) {
+    compare = [];
+    saveCompare();
+    render();
+    window.dispatchEvent(new CustomEvent('locus:compare-updated', { detail: { propertyIds: [] } }));
+    toast('Comparison list cleared.');
+    return;
+  }
   const saveButton = event.target.closest('[data-save]');
   const compareButton = event.target.closest('[data-compare]');
   const locateButton = event.target.closest('[data-locate]');
@@ -2507,6 +3035,20 @@ document.addEventListener('click', async event => {
       document.querySelector('.city-map-panel')?.scrollIntoView({ behavior: 'auto', block: 'center' });
     }
   }
+});
+
+document.addEventListener('change', event => {
+  const slotSelect = event.target.closest('[data-compare-slot]');
+  if (!slotSelect) return;
+  const slotIndex = Number(slotSelect.dataset.compareSlot);
+  const pickedId = Number(slotSelect.value);
+  if (!Number.isInteger(pickedId) || (slotIndex !== 0 && slotIndex !== 1)) return;
+  const otherIndex = slotIndex === 0 ? 1 : 0;
+  if (mobileComparePair[otherIndex] === pickedId) {
+    mobileComparePair[otherIndex] = mobileComparePair[slotIndex];
+  }
+  mobileComparePair[slotIndex] = pickedId;
+  renderCompare();
 });
 
 function setupPrivacy() {

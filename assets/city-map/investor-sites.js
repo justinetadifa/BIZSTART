@@ -356,9 +356,9 @@
           ? ['all', ['has', 'uid'], ['!=', ['get', 'uid'], activeUid]]
           : ['has', 'uid']);
       }
-      // Gently soften neighboring markers when one business is focused so the selected place reads immediately while co-tenants remain clickable
-      const baseOp = activeUid ? 0.68 : 1;
-      const iconOpExpr = ['case', ['==', ['get', 'scoutDim'], 1], 0.28, baseOp];
+      // Gently soften neighboring markers when one business is focused so the selected place reads immediately while co-tenants remain legible
+      const baseOp = activeUid ? 0.82 : 1;
+      const iconOpExpr = ['case', ['==', ['get', 'scoutDim'], 1], 0.34, baseOp];
       for (const lid of ['community-dots', 'official-dots', 'community-names', 'official-names']) {
         if (map.getLayer(lid)) map.setPaintProperty(lid, 'icon-opacity', iconOpExpr);
       }

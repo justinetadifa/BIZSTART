@@ -89,6 +89,7 @@ function sfc_render_head(string $title, array $context, array $bodyData = []): v
   <?php if ($page === 'city-landing'): ?><link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/civic-metrics.css<?= sfc_asset_version('css/civic-metrics.css') ?>"><?php endif; ?>
   <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/password-visibility.css<?= sfc_asset_version('css/password-visibility.css') ?>">
   <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/help-center.css<?= sfc_asset_version('css/help-center.css') ?>">
+  <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/locus-mascot.css<?= sfc_asset_version('css/locus-mascot.css') ?>">
   <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/sound-system.css<?= sfc_asset_version('css/sound-system.css') ?>">
   <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/locus-hud.css<?= sfc_asset_version('css/locus-hud.css') ?>">
   <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/locus-score-gauge.css<?= sfc_asset_version('css/locus-score-gauge.css') ?>">
@@ -111,7 +112,7 @@ function sfc_render_head(string $title, array $context, array $bodyData = []): v
   <?php foreach (['property-details', 'v2-assessment', 'business-opportunities', 'property-presentation'] as $style): ?>
   <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/<?= $style ?>.css<?= sfc_asset_version('css/' . $style . '.css') ?>">
   <?php endforeach; ?>
-  <?php foreach (['property-workspace', 'property-score-graphic', 'property-dashboard-frame', 'property-dashboard-cards', 'property-dashboard-map'] as $style): ?>
+  <?php foreach (['property-workspace', 'property-score-graphic', 'property-dashboard-frame', 'property-dashboard-cards', 'property-dashboard-map', 'property-mobile-editorial'] as $style): ?>
   <link rel="stylesheet" media="screen" href="<?= $e($context['assetBase']) ?>/css/<?= $style ?>.css<?= sfc_asset_version('css/' . $style . '.css') ?>">
   <?php endforeach; endif; ?>
   <?php if ($page === 'city-landing'): ?><link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/home-experience.css<?= sfc_asset_version('css/home-experience.css') ?>"><?php endif; ?>
@@ -120,6 +121,7 @@ function sfc_render_head(string $title, array $context, array $bodyData = []): v
   <script defer src="<?= $e($context['assetBase']) ?>/js/locus-score-gauge.js<?= sfc_asset_version('js/locus-score-gauge.js') ?>"></script>
   <script defer src="<?= $e($context['assetBase']) ?>/js/password-visibility.js<?= sfc_asset_version('js/password-visibility.js') ?>"></script>
   <script defer src="<?= $e($context['assetBase']) ?>/js/help-center.js<?= sfc_asset_version('js/help-center.js') ?>"></script>
+  <script defer src="<?= $e($context['assetBase']) ?>/js/locus-mascot.js<?= sfc_asset_version('js/locus-mascot.js') ?>"></script>
   <script defer src="<?= $e($context['assetBase']) ?>/js/city-shell.js<?= sfc_asset_version('js/city-shell.js') ?>"></script>
   <script defer src="<?= $e($context['assetBase']) ?>/js/locus-motion.js<?= sfc_asset_version('js/locus-motion.js') ?>"></script>
   <?php if ($page === 'city-landing'): ?><script defer src="<?= $e($context['assetBase']) ?>/js/home-glance.js<?= sfc_asset_version('js/home-glance.js') ?>"></script><?php endif; ?>

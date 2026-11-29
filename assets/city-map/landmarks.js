@@ -464,10 +464,10 @@ const VERIFIED_LANDMARKS = [
     medCrossRed: [0.85, 0.16, 0.18],  // Crisp medical cross crimson accent (ITRMC / Lorma / Bethany / LUMDC)
     helipadYel: [0.92, 0.78, 0.22],  // Hospital helipad safety ring yellow
     bankNavy: [0.12, 0.23, 0.45],  // BDO / Metrobank / PNB dignified corporate navy
-    treeLeafA: [0.44, 0.56, 0.44],
-    treeLeafB: [0.50, 0.61, 0.48],
-    treeLeafC: [0.39, 0.50, 0.41],
-    trunk: [0.48, 0.41, 0.35]
+    treeLeafA: [0.43, 0.67, 0.29],
+    treeLeafB: [0.57, 0.78, 0.35],
+    treeLeafC: [0.31, 0.55, 0.24],
+    trunk: [0.44, 0.35, 0.27]
   };
 
   function normalize3(v) {
@@ -2820,7 +2820,7 @@ const VERIFIED_LANDMARKS = [
 
         const w = lightingWarmth;
         const nf = nightFactor;
-        gl.uniform4f(shadowLoc.col, 0.19 * (1 - nf * 0.5), 0.22 * (1 - nf * 0.5), 0.26 * (1 - nf * 0.4), (0.20 + 0.03 * w) * (1.0 - 0.60 * nf));
+        gl.uniform4f(shadowLoc.col, 0.12 * (1 - nf * 0.45), 0.21 * (1 - nf * 0.50), 0.18 * (1 - nf * 0.35), (0.26 + 0.04 * w) * (1.0 - 0.58 * nf));
         gl.enableVertexAttribArray(shadowLoc.pos);
 
         for (const it of items) {
@@ -2889,6 +2889,9 @@ const VERIFIED_LANDMARKS = [
           gl.depthMask(true);
         }
 
+        gl.disable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.bindBuffer(gl.ARRAY_BUFFER, null);
       }
     };

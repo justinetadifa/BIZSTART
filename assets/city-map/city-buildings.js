@@ -2093,14 +2093,14 @@
           ? SUN
           : (warmth >= 0.999 ? goldenSun : normalize3(blendRGB(SUN, goldenSun, warmth)));
 
-        // PASS 1: Restrained grounded contact shadow
+        // PASS 1: Crisp architectural pine-slate directional ground shadows over lush green terrain
         if (flatProg && flatLoc) {
           gl.useProgram(flatProg);
           gl.enable(gl.BLEND);
           gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
           gl.depthFunc(gl.LESS);
           gl.depthMask(true);
-          gl.uniform4f(flatLoc.col, 0.19 * (1 - nf * 0.5), 0.22 * (1 - nf * 0.5), 0.26 * (1 - nf * 0.4), (0.22 + 0.03 * warmth) * (1.0 - 0.58 * nf));
+          gl.uniform4f(flatLoc.col, 0.12 * (1 - nf * 0.45), 0.21 * (1 - nf * 0.50), 0.18 * (1 - nf * 0.35), (0.27 + 0.04 * warmth) * (1.0 - 0.58 * nf));
           gl.enableVertexAttribArray(flatLoc.pos);
           for (const { g, mvp32 } of readyTiles) {
             if (!g.shBuf || !g.shCount) continue;
@@ -2192,6 +2192,9 @@
           drawRim(hlBuf, hlVertCount, hlModel, selectionStyle === 'soft' ? 0.86 : 0.96);
         }
 
+        gl.disable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.bindBuffer(glRef.ARRAY_BUFFER, null);
       }
     };

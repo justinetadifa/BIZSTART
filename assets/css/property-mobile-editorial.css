@@ -1,0 +1,760 @@
+/**
+ * LOCUS-SF Mobile Editorial Property Details (<= 760px)
+ * Adapts the immersive rounded hero card, frosted dark-glass quick-fact pills,
+ * soft 2x2 site-highlight grid, horizontal photo gallery strip, and sticky
+ * price + CTA bottom dock — while preserving desktop > 760px and keeping the
+ * signature 20-segment Site Assessment scoring card 100% intact.
+ */
+@media screen {
+  @layer locus-foundation {
+    /* Mobile-only structures stay completely hidden on desktop > 760px */
+    .pd-mobile-showcase,
+    .pd-mobile-dock,
+    .listing-rail-label {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      /* Clean Pure-White Editorial Canvas & LOCUS-SF Brand Tokens */
+      body[data-page="city-details"] {
+        --desk-shell: #ffffff;
+        --desk-surface: #ffffff;
+        --desk-rule: #e6ecf5;
+        --desk-accent: #94151d;
+        --pe-ink: #0f1d3a;
+        --pe-muted: #5a6b84;
+        --pe-line: #e6ecf5;
+        --pe-accent: #94151d;
+        background: #ffffff !important;
+      }
+
+      /* Hide top navbar chrome on mobile initial view so the Property Photo is the true first view at y=0!
+         Reveal navbar automatically whenever the mobile navigation menu drawer is opened. */
+      body[data-page="city-details"]:not(.city-mobile-nav-open) .city-header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      body[data-page="city-details"].city-mobile-nav-open .city-header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 1100 !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+
+      body[data-page="city-details"] main.city-workspace.property-desk {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 0 calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+        background: #ffffff !important;
+        border-radius: 0 !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails,
+      body[data-page="city-details"] .property-interactive-view {
+        display: contents !important;
+      }
+      body[data-page="city-details"] .pd-mobile-showcase {
+        order: 1 !important;
+      }
+      body[data-page="city-details"] .listing-topbar {
+        order: 2 !important;
+      }
+      body[data-page="city-details"] .listing-dashboard {
+        order: 3 !important;
+      }
+      body[data-page="city-details"] .property-layout {
+        order: 4 !important;
+      }
+
+      /* Keep floating mascot sleek and completely out of the way of the Gallery cards */
+      body[data-page="city-details"] .locus-floating-help-btn,
+      body[data-page="city-details"] .locus-mascot-fab {
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 8px !important;
+        width: 40px !important;
+        height: 40px !important;
+        opacity: 0.94;
+      }
+
+      /* Position Basic | Advanced neatly right above Site Assessment (below the Hero & Gallery) */
+      body[data-page="city-details"] .listing-topbar {
+        padding: 10px 14px 4px !important;
+        min-height: 0 !important;
+        background: #ffffff !important;
+        border-top: 1px solid #edf2f8 !important;
+        border-bottom: 0 !important;
+        border-radius: 0 !important;
+        justify-content: space-between !important;
+        flex-wrap: nowrap !important;
+      }
+      body[data-page="city-details"] .listing-tabs > a,
+      body[data-page="city-details"] .listing-tabs-sep {
+        display: none !important;
+      }
+      body[data-page="city-details"] .listing-tabs > [aria-current] {
+        display: inline-flex !important;
+        padding: 2px 0 !important;
+        min-height: 0 !important;
+        background: transparent !important;
+        color: #556681 !important;
+        font-size: 11px !important;
+        font-weight: 750 !important;
+        letter-spacing: 0.05em !important;
+        text-transform: uppercase !important;
+      }
+      body[data-page="city-details"] .listing-topbar .investor-view-control {
+        background: #f1f5fb !important;
+        border-color: #dde5f0 !important;
+        padding: 2px !important;
+      }
+      body[data-page="city-details"] .listing-topbar .investor-view-control button {
+        font-size: 11px !important;
+        font-weight: 650 !important;
+        color: #556681 !important;
+        padding: 4px 10px !important;
+        min-height: 26px !important;
+      }
+      body[data-page="city-details"] .listing-topbar .investor-view-control button[aria-pressed="true"] {
+        background: #0f1d3a !important;
+        color: #ffffff !important;
+        box-shadow: 0 3px 8px -3px rgba(15, 29, 58, 0.35) !important;
+      }
+
+      /* Reveal Mobile Showcase — Photo Starts Full-Bleed at Pixel 0! */
+      .pd-mobile-showcase {
+        display: block !important;
+        padding: 0 !important;
+      }
+
+      /* ====================================================================
+         1. LUXURY ROUNDED FIRST-VIEW HERO PHOTO CARD (Exact Image-2 Aesthetic)
+         ==================================================================== */
+      .pd-m-hero {
+        position: relative;
+        width: calc(100% - 16px);
+        margin: 8px auto 0;
+        height: clamp(326px, 46svh, 386px);
+        border-radius: 28px;
+        overflow: hidden;
+        background: #0f1d3a;
+        box-shadow:
+          0 22px 44px -22px rgba(15, 29, 58, 0.36),
+          0 6px 16px -8px rgba(15, 29, 58, 0.16);
+      }
+      .pd-m-hero-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .pd-m-hero-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(12, 22, 44, 0.30) 0%,
+          rgba(12, 22, 44, 0.03) 30%,
+          rgba(10, 18, 36, 0.52) 60%,
+          rgba(8, 15, 30, 0.94) 100%
+        );
+        pointer-events: none;
+      }
+
+      /* Top Floating Circle Controls (< Back, Compare, Save Heart) */
+      .pd-m-hero-top {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .pd-m-hero-top-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pd-m-circle-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-grid;
+        place-items: center;
+        text-decoration: none;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+      }
+      .pd-m-circle-btn:active {
+        transform: scale(0.93);
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-circle-btn.is-back,
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-circle-btn.is-compare,
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-circle-btn.is-menu {
+        border: 1px solid rgba(255, 255, 255, 0.34) !important;
+        background: rgba(15, 29, 58, 0.48) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: #ffffff !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-circle-btn.is-compare.is-active {
+        background: #0f1d3a !important;
+        border-color: #ffd166 !important;
+        color: #ffd166 !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-circle-btn.is-save {
+        border: 1px solid rgba(255, 255, 255, 0.94) !important;
+        background: rgba(255, 255, 255, 0.96) !important;
+        color: #0f1d3a !important;
+        box-shadow: 0 6px 16px -6px rgba(15, 29, 58, 0.36) !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-circle-btn.is-save.is-saved {
+        background: #94151d !important;
+        border-color: #94151d !important;
+        color: #ffffff !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-circle-btn.is-save.is-saved svg {
+        fill: #ffffff !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-circle-btn svg {
+        stroke: currentColor !important;
+      }
+
+      /* Bottom Hero Text + Frosted Quick-Fact Pills */
+      .pd-m-hero-bottom {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-hero-loc {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        margin: 0 !important;
+        color: rgba(255, 255, 255, 0.94) !important;
+        font-size: 12.5px !important;
+        font-weight: 550 !important;
+        line-height: 1.3 !important;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55) !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-hero-loc svg {
+        flex-shrink: 0;
+        stroke: #ffd166 !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-hero-title {
+        margin: 0 !important;
+        color: #ffffff !important;
+        font-size: clamp(20px, 5.6vw, 24px) !important;
+        font-weight: 760 !important;
+        line-height: 1.16 !important;
+        letter-spacing: -0.03em !important;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55) !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden !important;
+      }
+      .pd-m-hero-pills {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 1px;
+      }
+      .pd-m-hero-pills::-webkit-scrollbar {
+        display: none;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-glass-pill {
+        flex: none;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px;
+        padding: 5.5px 11px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.58);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: #ffffff !important;
+        text-decoration: none !important;
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-glass-pill svg {
+        stroke: currentColor;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-glass-pill.is-score svg {
+        color: #ffd166 !important;
+        fill: #ffd166 !important;
+        stroke: none !important;
+      }
+      .pd-m-glass-pill.is-status i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #34d399;
+        box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28);
+      }
+
+      /* ====================================================================
+         2. EDITORIAL DESCRIPTION + 2x2 HIGHLIGHTS + GALLERY STRIP
+         ==================================================================== */
+      .pd-m-editorial-intro {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 18px 16px 14px;
+      }
+      .pd-m-section-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-heading {
+        margin: 0 !important;
+        color: #0f1d3a !important;
+        font-size: 16px !important;
+        font-weight: 760 !important;
+        letter-spacing: -0.025em !important;
+        line-height: 1.25 !important;
+      }
+      .pd-m-ref-pill {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #f3f6fb;
+        border: 1px solid #e2eaf4;
+        color: #5a6b84;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .pd-m-desc-text {
+        margin: 0;
+        color: #5b6c86;
+        font-size: 13.5px;
+        line-height: 1.62;
+      }
+      .pd-m-desc-block.is-clamped:not(.is-expanded) .pd-m-desc-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .pd-m-see-more {
+        margin-top: 4px;
+        padding: 2px 0;
+        border: 0;
+        background: transparent;
+        color: #0f1d3a;
+        font-size: 13px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+
+      /* Image-2 Inspired Soft 2x2 Rounded Highlight Card with Semantic Tints */
+      .pd-m-highlights {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 14px;
+        padding: 14px 15px;
+        border-radius: 22px;
+        background: #f6f8fc;
+        border: 1px solid #ebf0f7;
+      }
+      .pd-m-highlight-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .pd-m-hi-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid #e4ebf5;
+        color: #0f1d3a;
+        display: inline-grid;
+        place-items: center;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px -4px rgba(15, 29, 58, 0.14);
+      }
+      .pd-m-hi-icon.is-zoning {
+        background: #eef3ff;
+        border-color: #dce6ff;
+        color: #1d4ed8;
+      }
+      .pd-m-hi-icon.is-area {
+        background: #ecfdf5;
+        border-color: #d1fae5;
+        color: #0f766e;
+      }
+      .pd-m-hi-icon.is-value {
+        background: #fffbeb;
+        border-color: #fef3c7;
+        color: #b45309;
+      }
+      .pd-m-hi-icon.is-hazard-ok {
+        background: #f0fdf4;
+        border-color: #dcfce7;
+        color: #15803d;
+      }
+      .pd-m-hi-icon.is-hazard-warn {
+        background: #fff1f2;
+        border-color: #ffe4e6;
+        color: #94151d;
+      }
+      .pd-m-highlight-item > div {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .pd-m-highlight-item strong {
+        color: #0f1d3a;
+        font-size: 12.5px;
+        font-weight: 720;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pd-m-highlight-item small {
+        color: #6b7c96;
+        font-size: 10.5px;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Image-2 Inspired Horizontal Gallery Strip */
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-gallery-map-link {
+        color: #94151d !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        text-decoration: none !important;
+        white-space: nowrap;
+      }
+      .pd-m-gallery-strip {
+        display: flex;
+        align-items: stretch;
+        gap: 9px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        padding: 2px 46px 4px 0;
+      }
+      .pd-m-gallery-strip::-webkit-scrollbar {
+        display: none;
+      }
+      .pd-m-gallery-tile {
+        position: relative;
+        flex: none;
+        width: 114px;
+        height: 80px;
+        padding: 0;
+        border: 1px solid #e2eaf4;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #edf2f8;
+        scroll-snap-align: start;
+        cursor: pointer;
+        box-shadow: 0 6px 14px -10px rgba(15, 29, 58, 0.24);
+      }
+      .pd-m-gallery-tile img,
+      .pd-m-map-art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .pd-m-tile-cap {
+        position: absolute;
+        left: 7px;
+        bottom: 7px;
+        z-index: 2;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(15, 29, 58, 0.72);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #ffffff !important;
+        font-size: 9.5px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .pd-m-tile-cap.is-dark {
+        background: rgba(15, 29, 58, 0.86);
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-gallery-tile.is-map-card {
+        display: block !important;
+        border-color: #c8deb1 !important;
+        text-decoration: none !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-gallery-tile.is-street-card {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        background: linear-gradient(150deg, #fff9ef 0%, #f1f5fc 100%) !important;
+        border: 1px solid #e1e8f3 !important;
+        color: #0f1d3a !important;
+        font-size: 11px !important;
+        font-weight: 720 !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-gallery-tile.is-street-card svg {
+        stroke: #94151d !important;
+      }
+
+      /* ====================================================================
+         3. REFINED DASHBOARD & PRESERVED SITE ASSESSMENT SCORING ASSET
+         ==================================================================== */
+      /* Visually tuck duplicate mobile headline since Hero Photo already displays Title, Location, Price & Area cleanly,
+         while keeping H1 accessible to screen readers & tests! */
+      body[data-page="city-details"] #cityPropertyDetails .listing-dashboard > .property-heading {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+      }
+
+      body[data-page="city-details"] .listing-dashboard {
+        background: #ffffff !important;
+        padding: 6px 12px 12px !important;
+        gap: 12px !important;
+        border-radius: 0 !important;
+      }
+
+      /* Sleek Named Pill Shortcut Bar (Replaces unlabeled icon squares on mobile) */
+      body[data-page="city-details"] .listing-dashboard .listing-rail {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+        padding: 2px 0 6px !important;
+        overflow-x: auto !important;
+        scrollbar-width: none;
+      }
+      body[data-page="city-details"] .listing-dashboard .listing-rail::-webkit-scrollbar {
+        display: none;
+      }
+      body[data-page="city-details"] .listing-rail a {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 34px !important;
+        padding: 6px 12px !important;
+        border: 1px solid #e2eaf4 !important;
+        border-radius: 999px !important;
+        background: #f8fafd !important;
+        color: #364966 !important;
+        font-size: 11.5px !important;
+        font-weight: 650 !important;
+        white-space: nowrap !important;
+        flex: none !important;
+      }
+      body[data-page="city-details"] .listing-rail a:last-child {
+        margin: 0 !important;
+      }
+      body[data-page="city-details"] .listing-rail a svg {
+        width: 14px !important;
+        height: 14px !important;
+      }
+      body[data-page="city-details"] .listing-rail-label {
+        display: inline !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .listing-rail a[aria-current]:not([aria-current="false"]) {
+        background: #0f1d3a !important;
+        border-color: #0f1d3a !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px -5px rgba(15, 29, 58, 0.36) !important;
+      }
+
+      /* Elevate Dashboard Cards into Clean Editorial White Rounded Panels
+         (Preserving #scenarioMainIaiCard's exact scoring dial, colors, pills & layout!) */
+      body[data-page="city-details"] #cityPropertyDetails :is(
+        .listing-score-panel,
+        .listing-use-panel,
+        .listing-nearby-stats,
+        .listing-contact-panel,
+        #propertyOverviewSection,
+        .property-panel.property-media-dock,
+        .property-layout > .property-panel
+      ) {
+        border: 1px solid #e4ebf4 !important;
+        border-radius: 22px !important;
+        background: #ffffff !important;
+        box-shadow: 0 12px 30px -22px rgba(15, 29, 58, 0.16), 0 2px 8px -4px rgba(15, 29, 58, 0.05) !important;
+      }
+
+      /* Keep the signature Site Assessment scoring card's exact green-arch aesthetic untouched */
+      body[data-page="city-details"] #scenarioMainIaiCard {
+        --desk-accent: #2b5a46;
+        --desk-rule: #dde4de;
+        --pe-ink: #182820;
+        --pe-muted: #50625a;
+      }
+
+      body[data-page="city-details"] #cityPropertyDetails .listing-dashboard + .property-layout {
+        margin: 0 12px !important;
+        gap: 12px !important;
+      }
+
+      /* Refined Contact & Action Buttons inside Page Body */
+      body[data-page="city-details"] #cityPropertyDetails .listing-actions :is(.listing-primary-action, [aria-pressed="true"]) {
+        background: linear-gradient(135deg, #a61a24 0%, #800b13 100%) !important;
+        border-color: transparent !important;
+        color: #ffffff !important;
+      }
+
+      /* ====================================================================
+         4. STICKY FLOATING PRICE + CTA BOTTOM DOCK (Image-2 Inspired)
+         ==================================================================== */
+      .pd-mobile-dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 80;
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 11px 16px calc(11px + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-top: 1px solid #e4ebf4;
+        box-shadow: 0 -10px 30px -14px rgba(15, 29, 58, 0.16);
+      }
+      .pd-m-dock-price {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px;
+        min-width: 0;
+      }
+      .pd-m-dock-price strong {
+        color: #0f1d3a;
+        font-size: clamp(19px, 5.4vw, 22px);
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+      .pd-m-dock-price span {
+        color: #6b7c96;
+        font-size: 12px;
+        font-weight: 550;
+        white-space: nowrap;
+      }
+      .pd-m-dock-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-dock-compare {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 50% !important;
+        border: 1px solid #dce5f2 !important;
+        background: #f6f9fd !important;
+        color: #0f1d3a !important;
+        display: inline-grid !important;
+        place-items: center !important;
+        padding: 0 !important;
+        cursor: pointer;
+        transition: all 160ms ease;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-dock-compare.is-active {
+        background: #0f1d3a !important;
+        border-color: #0f1d3a !important;
+        color: #ffd166 !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-dock-compare svg {
+        stroke: currentColor !important;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-dock-cta {
+        flex-shrink: 0;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 44px !important;
+        padding: 0 22px !important;
+        border-radius: 999px !important;
+        background: linear-gradient(135deg, #a61a24 0%, #800b13 100%) !important;
+        color: #ffffff !important;
+        font-size: 13.5px !important;
+        font-weight: 750 !important;
+        letter-spacing: 0.005em;
+        text-decoration: none !important;
+        box-shadow: 0 8px 20px -6px rgba(148, 21, 29, 0.52) !important;
+        transition: transform 160ms ease, filter 160ms ease;
+      }
+      .pd-m-dock-cta:active {
+        transform: scale(0.97);
+        filter: brightness(1.06);
+      }
+    }
+
+    @media (max-width: 360px) {
+      .pd-m-hero {
+        width: calc(100% - 12px);
+        margin: 6px auto 0;
+        height: 294px;
+        border-radius: 24px;
+      }
+      .pd-m-editorial-intro {
+        padding: 15px 12px 12px;
+      }
+      .pd-m-highlights {
+        padding: 12px 12px;
+        gap: 10px;
+      }
+      body[data-page="city-details"] #cityPropertyDetails .pd-m-dock-cta {
+        padding: 0 16px !important;
+        font-size: 12.5px !important;
+      }
+    }
+  }
+}

@@ -270,5 +270,5 @@
 }
 
 @media(prefers-reduced-motion:reduce){
-  .account-auth *:not(.account-role-pill):not([data-roles-track] *):not(.account-role-pill *),.account-auth *::before,.account-auth *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .account-auth *:not(.account-role-pill):not([data-roles-track] *):not(.account-role-pill *):not([data-locus-mascot]):not([data-locus-mascot] *):not(.welcome-sky__flare):not(.welcome-sky__rays):not(.welcome-sky__skyline):not(.welcome-sky__skyline *):not(.welcome-card-frame):not(.welcome-bg-rings):not(.welcome-bg-rings *):not(.welcome-sky-pill):not(.welcome-feature-pill):not(.welcome-ambient-chip),.account-auth *:not([data-locus-mascot]):not([data-locus-mascot] *):not(.welcome-card-frame)::before,.account-auth *:not([data-locus-mascot]):not([data-locus-mascot] *)::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }

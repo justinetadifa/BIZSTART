@@ -2757,16 +2757,16 @@ export function nearbyBusinessesPanelMarkup(property, options = {}) {
 
 function listingSectionRail(sectionHref) {
   const sections = [
-    ['propertyDashboard', 'Property dashboard', '<path fill="currentColor" stroke="none" d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/>'],
-    ['propertyOverviewSection', 'Property overview', '<path d="M4 21h16M6 21V9h6v12m0-16 6-2v18M8.5 12v1m0 3v1m6-10v1m0 3v1m0 3v1"/>'],
-    ['propertyLocationSection', 'Site and map', '<path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zm6-2v15m8-12v15"/>'],
-    ['listingNearbyActivity', 'Nearby activity', '<circle cx="12" cy="12" r="2"/><path d="M7.1 7.1a7 7 0 0 0 0 9.8m9.8-9.8a7 7 0 0 1 0 9.8M4.2 4.2a11 11 0 0 0 0 15.6m15.6-15.6a11 11 0 0 1 0 15.6"/>'],
-    ['listingUseComparison', 'Business fit comparison', '<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-4"/>'],
-    ['propertyAssessmentSection', 'Full assessment', '<path d="M6 3h8l4 5v13H6zM14 3v6h4M9 12h6m-6 4h4"/>'],
-    ['propertyExecutiveHub', 'Listing contact', '<circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>'],
+    ['propertyDashboard', 'Overview', 'Property dashboard', '<path fill="currentColor" stroke="none" d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/>'],
+    ['propertyOverviewSection', 'Details', 'Property overview', '<path d="M4 21h16M6 21V9h6v12m0-16 6-2v18M8.5 12v1m0 3v1m6-10v1m0 3v1m0 3v1"/>'],
+    ['propertyLocationSection', 'Map', 'Site and map', '<path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zm6-2v15m8-12v15"/>'],
+    ['listingNearbyActivity', 'Nearby', 'Nearby activity', '<circle cx="12" cy="12" r="2"/><path d="M7.1 7.1a7 7 0 0 0 0 9.8m9.8-9.8a7 7 0 0 1 0 9.8M4.2 4.2a11 11 0 0 0 0 15.6m15.6-15.6a11 11 0 0 1 0 15.6"/>'],
+    ['listingUseComparison', 'Business fit', 'Business fit comparison', '<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-4"/>'],
+    ['propertyAssessmentSection', 'Assessment', 'Full assessment', '<path d="M6 3h8l4 5v13H6zM14 3v6h4M9 12h6m-6 4h4"/>'],
+    ['propertyExecutiveHub', 'Contact', 'Listing contact', '<circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>'],
   ];
-  return `<nav class="listing-rail no-print" aria-label="Property shortcuts">${sections.map(([id, label, icon], index) =>
-    `<a href="${sectionHref(id)}" aria-label="${label}" title="${label}"${index === 0 ? ' aria-current="location"' : ''}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg></a>`).join('')}</nav>`;
+  return `<nav class="listing-rail no-print" aria-label="Property shortcuts">${sections.map(([id, shortLabel, label, icon], index) =>
+    `<a href="${sectionHref(id)}" aria-label="${label}" title="${label}"${index === 0 ? ' aria-current="location"' : ''}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span class="listing-rail-label">${shortLabel}</span></a>`).join('')}</nav>`;
 }
 
 export function propertyDetailsMarkup(property, options) {
@@ -2796,9 +2796,197 @@ export function propertyDetailsMarkup(property, options) {
   const monthlyEstimate = property.listingPurpose !== 'sale' && property.leasePriceUnit === 'sqm'
     && (property.leasePeriod || 'month') === 'month' && leaseQuote !== null && area > 0
     ? leaseQuote * area * 10000 : null;
+
+  // Mobile editorial hero, highlight grid, gallery strip & sticky bottom dock (mobile-only <= 760px)
+  const mobileMediaItems = Array.isArray(property.media) && property.media.length > 0
+    ? property.media.filter(m => (m.kind === 'image' || m.kind === 'photo') && (m.source || m.url))
+    : [];
+  const resolveMobileImg = src => {
+    if (!src) return imageUrl(property);
+    if (/^https?:\/\//i.test(src) || src.startsWith('/')) return src;
+    return typeof path === 'function' ? path(src) : src;
+  };
+  const mobileImages = mobileMediaItems.length > 0
+    ? mobileMediaItems.map(m => resolveMobileImg(m.source || m.url))
+    : [imageUrl(property)];
+  const heroPresentation = assessmentPresentation(property, calc);
+  const heroIaiChip = heroPresentation.index !== null
+    ? `${fmt(heroPresentation.index, 1)}`
+    : `${calc.completedCount}/${calc.rows.length}`;
+  const heroAreaChip = area >= 1 ? `${fmt(area, 2)} ha` : (area > 0 ? areaLabel : null);
+  const heroPriceEntry = headlinePrices[0] || prices[0] || { label: 'Asking price', value: 'Price on request', kind: 'sale' };
+  const [heroAmountRaw, ...heroUnitParts] = String(heroPriceEntry.value || 'Price on request').split(' / ');
+  const heroDockPrice = heroAmountRaw.replace(/^PHP /, '₱');
+  const heroDockUnit = heroAmountRaw === 'Price on request'
+    ? listingPurposeLabel(property)
+    : heroUnitParts.length
+      ? `/ ${heroUnitParts.join(' / ')}`
+      : `/ ${listingPurposeLabel(property)}`;
+
+  const utilObj = property.utilities || {};
+  const obsObj = parcel.observations || {};
+  const availUtils = [
+    (utilObj.electricity || obsObj.electricity) === 'available' ? 'Power' : null,
+    (utilObj.water || obsObj.water) === 'available' ? 'Water' : null,
+    (utilObj.internet || obsObj.internet) === 'available' ? 'Fiber' : null,
+  ].filter(Boolean);
+  const ppsVal = property.listingPurpose === 'lease' ? null : salePricePerSqm(property);
+  const thirdHiTitle = availUtils.length
+    ? availUtils.join(' · ')
+    : ppsVal !== null
+      ? `₱${fmt(ppsVal, 0)}/m²`
+      : listingPurposeLabel(property);
+  const thirdHiSub = availUtils.length
+    ? 'Site utilities'
+    : ppsVal !== null
+      ? 'Sale price / m²'
+      : 'Listing terms';
+  const hazardModel = propertyHazardAssessment(property);
+  const hazardHasAlert = /:\s*(High|Moderate)\b|Technical review/i.test(propertyHazardSummary(property));
+  const hazardHighlight = hazardModel.recorded > 0
+    ? `${hazardModel.recorded}/6 Hazards`
+    : 'Hazard check';
+  const hazardSub = hazardModel.authenticated > 0
+    ? `${hazardModel.authenticated} verified`
+    : hazardHasAlert
+      ? 'Review findings'
+      : hazardModel.recorded > 0
+        ? 'All low recorded'
+        : 'Pending review';
+  const descText = String(property.description || 'Additional property information has not been provided.');
+  const isLongDesc = descText.length > 145;
+  const isSavedNow = saved.has(property.id);
+  const isComparedNow = compare.includes(property.id);
+
+  const mobileHeroAndIntroMarkup = `
+    <section class="pd-mobile-showcase no-print" aria-label="Property summary">
+      <div class="pd-m-hero">
+        <img class="pd-m-hero-img" src="${esc(mobileImages[0])}" alt="${esc(property.name)}" fetchpriority="high">
+        <div class="pd-m-hero-scrim" aria-hidden="true"></div>
+        <div class="pd-m-hero-top">
+          <a class="pd-m-circle-btn is-back" href="${esc(path('property-explorer.php'))}" aria-label="Back to Property explorer">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </a>
+          <div class="pd-m-hero-top-right">
+            ${investor ? `<button type="button" class="pd-m-circle-btn is-save${isSavedNow ? ' is-saved' : ''}" data-mobile-save="${property.id}" aria-pressed="${isSavedNow}" aria-label="${isSavedNow ? 'Saved property' : 'Save property'}" title="Save property">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>` : ''}
+            <button type="button" class="pd-m-circle-btn is-menu" data-mobile-open-menu aria-label="Open navigation menu" title="Menu">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="pd-m-hero-bottom">
+          <p class="pd-m-hero-loc">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>${esc(location)}</span>
+          </p>
+          <p class="pd-m-hero-title" aria-hidden="true">${esc(property.name)}</p>
+          <div class="pd-m-hero-pills">
+            <a class="pd-m-glass-pill is-score" href="${sectionHref('scenarioMainIaiCard')}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span>${esc(heroIaiChip)}</span>
+            </a>
+            ${heroAreaChip ? `<a class="pd-m-glass-pill" href="${sectionHref('propertyOverviewSection')}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              <span>${esc(heroAreaChip)}</span>
+            </a>` : ''}
+            <a class="pd-m-glass-pill" href="${sectionHref('propertyOverviewSection')}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+              <span>${esc(zoning)}</span>
+            </a>
+            <span class="pd-m-glass-pill is-status">
+              <i></i><span>${esc(property.status || 'Available')}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pd-m-editorial-intro">
+        <div class="pd-m-desc-block${isLongDesc ? ' is-clamped' : ''}" data-mobile-desc>
+          <div class="pd-m-section-row">
+            <h2 class="pd-m-heading">Description</h2>
+            <span class="pd-m-ref-pill">LOCUS-${esc(property.id)}</span>
+          </div>
+          <p class="pd-m-desc-text">${esc(descText)}</p>
+          ${isLongDesc ? '<button type="button" class="pd-m-see-more" data-mobile-desc-toggle aria-expanded="false">See more</button>' : ''}
+        </div>
+
+        <div class="pd-m-highlights" aria-label="Site highlights">
+          <div class="pd-m-highlight-item">
+            <span class="pd-m-hi-icon is-zoning" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+            <div><strong>${esc(zoning)}</strong><small>${property.clupProfile?.isVerified ? 'City validated' : 'CLUP zoning'}</small></div>
+          </div>
+          <div class="pd-m-highlight-item">
+            <span class="pd-m-hi-icon is-area" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+            <div><strong>${esc(heroAreaChip || 'Not specified')}</strong><small>${esc(recordedAreaLabel)}</small></div>
+          </div>
+          <div class="pd-m-highlight-item">
+            <span class="pd-m-hi-icon is-value" aria-hidden="true">${availUtils.length
+              ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>'
+              : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>'}</span>
+            <div><strong>${esc(thirdHiTitle)}</strong><small>${esc(thirdHiSub)}</small></div>
+          </div>
+          <div class="pd-m-highlight-item">
+            <span class="pd-m-hi-icon ${hazardHasAlert ? 'is-hazard-warn' : 'is-hazard-ok'}" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <div><strong>${esc(hazardHighlight)}</strong><small>${esc(hazardSub)}</small></div>
+          </div>
+        </div>
+
+        <div class="pd-m-gallery">
+          <div class="pd-m-section-row">
+            <h2 class="pd-m-heading">Gallery</h2>
+            <a class="pd-m-gallery-map-link" href="${sectionHref('propertyLocationSection')}">Explore 3D Map ↗</a>
+          </div>
+          <div class="pd-m-gallery-strip" role="list" aria-label="Property gallery photos">
+            ${mobileImages.map((src, idx) => `
+              <button type="button" class="pd-m-gallery-tile is-photo" role="listitem" data-mobile-gallery-idx="${idx}" aria-label="View photo ${idx + 1}">
+                <img src="${esc(src)}" alt="${esc(property.name)} photo ${idx + 1}" loading="lazy">
+                <span class="pd-m-tile-cap">${mobileImages.length > 1 ? `${idx + 1} / ${mobileImages.length}` : 'Photo'}</span>
+              </button>
+            `).join('')}
+            <a class="pd-m-gallery-tile is-map-card" role="listitem" href="${sectionHref('propertyLocationSection')}">
+              <svg class="pd-m-map-art" viewBox="0 0 140 90" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+                <rect width="140" height="90" fill="#d9ebc2"/>
+                <path d="M-10 28 Q 48 16, 150 42" stroke="#ffffff" stroke-width="7" fill="none"/>
+                <path d="M52 -10 L 76 100" stroke="#ffffff" stroke-width="5.5" fill="none"/>
+                <path d="M14 78 Q 84 62, 146 72" stroke="#eef6e0" stroke-width="4" fill="none"/>
+                <circle cx="64" cy="40" r="14" fill="rgba(148,21,29,0.18)"/>
+                <circle cx="64" cy="40" r="6" fill="#94151d" stroke="#ffffff" stroke-width="2.5"/>
+              </svg>
+              <span class="pd-m-tile-cap is-dark">3D City Map</span>
+            </a>
+            <button type="button" class="pd-m-gallery-tile is-street-card" role="listitem" data-mobile-streetview-jump>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a13 13 0 0 0 0 18 13 13 0 0 0 0-18"/><path d="M3 12h18"/></svg>
+              <span>360° Street</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+
+  const mobileBottomDockMarkup = `
+    <div class="pd-mobile-dock no-print" role="region" aria-label="Quick property actions">
+      <div class="pd-m-dock-price">
+        <strong>${esc(heroDockPrice)}</strong>
+        <span>${esc(heroDockUnit)}</span>
+      </div>
+      <div class="pd-m-dock-actions">
+        <button type="button" class="pd-m-dock-compare${isComparedNow ? ' is-active' : ''}" data-mobile-compare="${property.id}" aria-pressed="${isComparedNow}" aria-label="${isComparedNow ? 'Added to compare' : 'Compare property'}" title="Compare property">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/></svg>
+        </button>
+        ${canInquire
+          ? `<a class="pd-m-dock-cta" href="${sectionHref('cityInquiryPanel')}" data-mobile-inquire-cta>Inquire now</a>`
+          : `<a class="pd-m-dock-cta" href="${sectionHref('propertyExecutiveHub')}">Contact &amp; map</a>`}
+      </div>
+    </div>
+  `;
+
   return `
     <div class="property-interactive-view">
       ${printHeaderMarkup(property)}
+      ${mobileHeroAndIntroMarkup}
       <div class="listing-dashboard" id="propertyDashboard">
       <header class="property-heading">
         <div class="listing-identity">
@@ -2899,6 +3087,7 @@ export function propertyDetailsMarkup(property, options) {
         ${canInquire || investor ? `<div class="property-followup no-print">${canInquire ? '<details class="city-detail-panel property-panel" id="cityInquiryPanel"><summary>Send an inquiry</summary><div id="cityConversation"></div><form id="cityInquiryForm" class="city-field"><label for="cityInquiryText">Message</label><textarea id="cityInquiryText" required maxlength="4000" rows="4" placeholder="Ask about this property"></textarea><button class="city-button" type="submit">Send message</button></form></details>' : ''}${investor ? `<div class="property-investor-tools">${investorTools(property, Boolean(canInquire))}</div>` : ''}</div>` : ''}
       </div>
       ${printFooterMarkup(property)}
+      ${mobileBottomDockMarkup}
     </div>
     <div class="locus-print-dossier-wrapper">
       ${investorBriefReportMarkup(property, options, calc)}

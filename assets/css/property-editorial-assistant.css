@@ -1,256 +1,433 @@
-/* Guided discovery: a calm conversation rail and an image-led catalogue.
+/* Guided discovery: Official LOCUS-SF civic branding — deep civic navy, LOCUS crimson,
+   sunlit San Fernando gold accents, and crisp pure pearl surfaces.
    Existing native filters, disclosures, maps and mobile composer own behavior. */
 @layer locus-foundation {
   @media screen {
+    /* Align floating pill navigation & page canvas with LOCUS-SF civic palette */
+    body[data-page="city-investor"] .city-header {
+      --nav-ink: #0f1d3a !important;
+      --nav-muted: #5a6a84 !important;
+      --nav-brand-red: #94151d !important;
+    }
+
+    body[data-page="city-investor"] .city-header .city-nav::before {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border: 1px solid #e1e8f2 !important;
+      box-shadow: 0 8px 26px -14px rgba(15, 29, 58, 0.14) !important;
+    }
+
     body[data-page="city-investor"] .investment-assistant {
-      --ia-navy: var(--pe-ink) !important;
-      --ia-red: var(--pe-accent) !important;
-      --ia-ink: var(--pe-ink) !important;
-      --ia-muted: var(--pe-muted) !important;
-      --ia-line: var(--pe-line) !important;
+      --ia-navy: #0f1d3a !important;
+      --ia-navy-soft: #1a2e55 !important;
+      --ia-red: #94151d !important;
+      --ia-red-dark: #740d14 !important;
+      --ia-gold: #e59a24 !important;
+      --ia-ink: #0f1d3a !important;
+      --ia-muted: #5a6a84 !important;
+      --ia-line: #e2e8f2 !important;
+      --ia-surface-tint: #f5f8fc !important;
       --ia-workspace-gap: 18px !important;
-      padding-bottom: 40px !important;
+      padding-bottom: 44px !important;
+      background: transparent !important;
+      border-bottom: 0 !important;
     }
 
     body[data-page="city-investor"] .investment-assistant .ia-shell {
-      border: 1px solid var(--pe-line) !important;
-      border-radius: 20px !important;
-      background: var(--pe-surface) !important;
-      box-shadow: 0 8px 30px -18px #292e1826 !important;
+      border: 1px solid rgba(15, 29, 58, 0.085) !important;
+      border-radius: 24px !important;
+      background: #ffffff !important;
+      box-shadow:
+        0 26px 64px -30px rgba(15, 29, 58, 0.16),
+        0 8px 22px -12px rgba(15, 29, 58, 0.07) !important;
+      overflow: clip;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-workbench {
       grid-template-columns: minmax(300px, 31.5%) minmax(0, 1fr) !important;
     }
+
+    /* ======================================================================
+       LEFT RAIL: LOCUS-SF Property Assistant Conversation Panel
+       ====================================================================== */
     body[data-page="city-investor"] .investment-assistant .ia-conversation {
-      padding: 28px 24px 22px !important;
-      background: #efeee8 !important;
-      border-color: var(--pe-line) !important;
-      border-radius: 20px 0 0 20px !important;
+      padding: 26px 24px 20px !important;
+      background:
+        radial-gradient(ellipse 95% 30% at 14% 0%, rgba(255, 218, 138, 0.24) 0%, rgba(255, 236, 190, 0.08) 46%, transparent 74%),
+        linear-gradient(180deg, #fbfcfe 0%, #f4f7fc 100%) !important;
+      border-right: 1px solid var(--ia-line) !important;
+      border-radius: 24px 0 0 24px !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-brand-line {
-      gap: 7px !important;
+      gap: 10px !important;
       flex-wrap: wrap !important;
-      margin-bottom: 28px !important;
+      margin-bottom: 24px !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-brand-line h1 {
-      color: var(--pe-accent) !important;
-      font-size: 11px !important;
-      font-weight: 650 !important;
-      letter-spacing: .035em !important;
-      line-height: 1.4 !important;
+      color: var(--ia-red) !important;
+      font-size: 11.5px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.08em !important;
+      line-height: 1.35 !important;
+      text-transform: uppercase !important;
     }
-    body[data-page="city-investor"] .investment-assistant .ia-chat-icon {
-      width: 17px !important;
-      height: 17px !important;
-    }
+
     body[data-page="city-investor"] .investment-assistant .ia-brand-line #iaReset {
       min-height: 34px !important;
       margin-left: auto !important;
-      padding: 7px 11px !important;
-      border: 1px solid #23251f !important;
+      padding: 7px 13px !important;
+      border: 1px solid #d7e0ee !important;
       border-radius: 999px !important;
-      background: #23251f !important;
-      color: #fff !important;
-      font-size: 10px !important;
-      font-weight: 500 !important;
-      line-height: 1.4 !important;
-      text-decoration: none !important;
-      white-space: normal !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-intro h2 {
-      margin-bottom: 14px !important;
-      color: var(--pe-ink) !important;
-      font-size: clamp(28px, 2.35vw, 36px) !important;
-      font-weight: 650 !important;
-      line-height: 1.08 !important;
-      letter-spacing: -.05em !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-description {
-      max-width: 29ch !important;
-      color: #45493f !important;
-      font-size: 14px !important;
-      line-height: 1.65 !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-conversation-body {
-      margin-top: 26px !important;
-      scrollbar-color: #c8c9bf transparent !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-message-label {
-      border-color: #ddded6 !important;
-      color: var(--pe-accent) !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-message p {
-      padding: 14px !important;
-      border-radius: 3px 12px 12px 12px !important;
-      background: #e4e3db !important;
-      color: #373b32 !important;
-      font-size: 13px !important;
-      line-height: 1.65 !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-message-user p {
-      background: #ebe1dc !important;
-      color: #59292a !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-message-user .ia-message-label {
-      color: #fff !important;
-    }
-    body[data-page="city-investor"] .investment-assistant :is(.ia-starters, .ia-guidance, .ia-suggestions) button {
-      min-height: 38px !important;
-      padding: 8px 12px !important;
-      border: 1px solid #d5d6cd !important;
-      border-radius: 999px !important;
-      background: #fff !important;
-      color: #30342c !important;
+      background: #ffffff !important;
+      color: var(--ia-navy) !important;
       font-size: 11px !important;
-      line-height: 1.5 !important;
-      box-shadow: none !important;
-    }
-    body[data-page="city-investor"] .investment-assistant :is(.ia-starters, .ia-guidance, .ia-suggestions) button:hover {
-      border-color: #a4a69b !important;
-      background: #fafaf7 !important;
+      font-weight: 650 !important;
+      line-height: 1.3 !important;
+      text-decoration: none !important;
+      white-space: nowrap !important;
+      box-shadow: 0 2px 8px -4px rgba(15, 29, 58, 0.14) !important;
+      transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms ease !important;
     }
 
-    body[data-page="city-investor"] .investment-assistant .ia-composer {
-      min-height: 60px !important;
-      gap: 10px !important;
-      padding: 8px !important;
-      border-color: #d8d9cf !important;
-      border-radius: 14px !important;
-      background: #fff !important;
-      box-shadow: 0 2px 5px #21251b03 !important;
+    body[data-page="city-investor"] .investment-assistant .ia-brand-line #iaReset:hover:not(:disabled) {
+      border-color: rgba(148, 21, 29, 0.36) !important;
+      background: #fff7f8 !important;
+      color: var(--ia-red) !important;
+      transform: translateY(-1px);
     }
-    body[data-page="city-investor"] .investment-assistant .ia-composer textarea {
-      color: var(--pe-ink) !important;
-      font-size: 12px !important;
+
+    body[data-page="city-investor"] .investment-assistant .ia-intro h2 {
+      margin-bottom: 12px !important;
+      color: var(--ia-navy) !important;
+      font-size: clamp(28px, 2.35vw, 36px) !important;
+      font-weight: 760 !important;
+      line-height: 1.08 !important;
+      letter-spacing: -0.045em !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-description {
+      max-width: 30ch !important;
+      color: var(--ia-muted) !important;
+      font-size: 13.5px !important;
       line-height: 1.6 !important;
     }
-    body[data-page="city-investor"] .investment-assistant .ia-composer textarea::placeholder {
-      color: #74786c !important;
+
+    body[data-page="city-investor"] .investment-assistant .ia-conversation-body {
+      margin-top: 22px !important;
+      scrollbar-color: #cbd5e1 transparent !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-message-label {
+      width: 30px !important;
+      height: 30px !important;
+      border: 1.5px solid #ffffff !important;
+      background: linear-gradient(135deg, #162952 0%, #0f1d3a 100%) !important;
+      color: #ffd166 !important;
+      font-size: 7px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.01em !important;
+      box-shadow: 0 4px 12px -4px rgba(15, 29, 58, 0.34), 0 0 0 1px rgba(15, 29, 58, 0.08) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-message p {
+      padding: 14px 16px !important;
+      border: 1px solid #e3eaf4 !important;
+      border-radius: 4px 16px 16px 16px !important;
+      background: #ffffff !important;
+      color: #25344f !important;
+      font-size: 13px !important;
+      line-height: 1.62 !important;
+      box-shadow: 0 4px 16px -8px rgba(15, 29, 58, 0.11) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-message-user .ia-message-label {
+      background: linear-gradient(135deg, #a61a24 0%, #800b13 100%) !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px -4px rgba(148, 21, 29, 0.38) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-message-user p {
+      border-color: rgba(148, 21, 29, 0.16) !important;
+      border-radius: 16px 4px 16px 16px !important;
+      background: linear-gradient(135deg, #fff6f7 0%, #fdecef 100%) !important;
+      color: #6b1118 !important;
+      box-shadow: 0 4px 14px -8px rgba(148, 21, 29, 0.14) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant :is(.ia-starters, .ia-guidance, .ia-suggestions) button {
+      min-height: 36px !important;
+      padding: 7px 14px !important;
+      border: 1px solid #d7e1ef !important;
+      border-radius: 999px !important;
+      background: #ffffff !important;
+      color: var(--ia-navy) !important;
+      font-size: 11.5px !important;
+      font-weight: 600 !important;
+      line-height: 1.4 !important;
+      box-shadow: 0 2px 8px -5px rgba(15, 29, 58, 0.14) !important;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant :is(.ia-starters, .ia-guidance, .ia-suggestions) button:hover:not(:disabled) {
+      border-color: rgba(148, 21, 29, 0.42) !important;
+      background: #fff8f8 !important;
+      color: var(--ia-red) !important;
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 14px -6px rgba(148, 21, 29, 0.18) !important;
+    }
+
+    /* Elevated Composer Dock */
+    body[data-page="city-investor"] .investment-assistant .ia-composer {
+      min-height: 58px !important;
+      gap: 10px !important;
+      padding: 8px 8px 8px 10px !important;
+      border: 1px solid #d5dfed !important;
+      border-radius: 16px !important;
+      background: #ffffff !important;
+      box-shadow: 0 8px 24px -14px rgba(15, 29, 58, 0.18), 0 1px 2px rgba(15, 29, 58, 0.04) !important;
+      transition: border-color 180ms ease, box-shadow 180ms ease !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-composer:focus-within {
+      border-color: rgba(148, 21, 29, 0.55) !important;
+      box-shadow: 0 0 0 4px rgba(148, 21, 29, 0.09), 0 10px 26px -14px rgba(15, 29, 58, 0.22) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-composer textarea {
+      color: var(--ia-navy) !important;
+      font-size: 12.5px !important;
+      line-height: 1.55 !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-composer textarea::placeholder {
+      color: #8392a8 !important;
+    }
+
     body[data-page="city-investor"] .investment-assistant .ia-composer button {
       width: 40px !important;
       height: 40px !important;
-      border-radius: 10px !important;
-      background: var(--pe-accent) !important;
+      border-radius: 12px !important;
+      background: linear-gradient(135deg, #ab1b25 0%, #820c14 100%) !important;
+      box-shadow: 0 6px 16px -6px rgba(148, 21, 29, 0.52) !important;
+      transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-composer button:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(148, 21, 29, 0.62) !important;
+    }
+
     body[data-page="city-investor"] .investment-assistant .ia-composer .ia-compose-filter {
       width: 34px !important;
       height: 34px !important;
       border-radius: 50% !important;
-      border-color: #deded5 !important;
-      background: #fff !important;
-      color: #41463b !important;
-    }
-    body[data-page="city-investor"] .investment-assistant :is(.ia-compose-meta, .ia-mode, .ia-service-notice) {
-      color: #696e60 !important;
-      font-size: 10px !important;
+      border: 1px solid #dbe3ef !important;
+      background: #f6f9fd !important;
+      color: var(--ia-navy) !important;
+      box-shadow: none !important;
     }
 
+    body[data-page="city-investor"] .investment-assistant .ia-composer .ia-compose-filter:hover:not(:disabled) {
+      border-color: rgba(15, 29, 58, 0.24) !important;
+      background: #edf3fb !important;
+      filter: none;
+      transform: none;
+    }
+
+    body[data-page="city-investor"] .investment-assistant :is(.ia-compose-meta, .ia-mode, .ia-service-notice) {
+      color: #708099 !important;
+      font-size: 10.5px !important;
+      font-weight: 500 !important;
+    }
+
+    /* ======================================================================
+       RIGHT CANVAS: Properties to Explore + LOCUS-SF Filter Bar
+       ====================================================================== */
     body[data-page="city-investor"] .investment-assistant .ia-results {
-      padding: 28px !important;
-      border-radius: 0 20px 20px 0 !important;
+      padding: 28px 30px 30px !important;
+      border-radius: 0 24px 24px 0 !important;
+      background: #ffffff !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-breadcrumb {
-      margin-bottom: 20px !important;
-      color: #70756a !important;
+      margin-bottom: 14px !important;
+      color: #6f7f98 !important;
       font-size: 11px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.04em !important;
+      text-transform: uppercase !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-results-head {
       align-items: center !important;
       flex-wrap: wrap !important;
       gap: 14px !important;
-      margin-bottom: 22px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-results-title-row {
-      align-items: center !important;
-      gap: 10px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-results-head h2 {
-      color: var(--pe-ink) !important;
-      font-size: clamp(26px, 2.45vw, 36px) !important;
-      font-weight: 650 !important;
-      letter-spacing: -.05em !important;
-      line-height: 1.1 !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-results-head p {
-      margin-top: 8px !important;
-      color: #656b5f !important;
-      font-size: 12px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-result-count {
-      border: 0 !important;
-      border-radius: 5px !important;
-      background: #eeeee8 !important;
-      color: #5a6152 !important;
-      font-size: 11px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-view-switch {
-      gap: 2px !important;
-      padding: 3px !important;
-      border-color: #e1e1d8 !important;
-      border-radius: 10px !important;
-      background: #eae9e2 !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-view-switch button {
-      min-height: 36px !important;
-      padding: 8px 12px !important;
-      color: #54594d !important;
-      font-size: 11px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-view-switch button[aria-pressed="true"] {
-      border-color: #d5d6cb !important;
-      background: #fff !important;
-      color: #20261b !important;
-      box-shadow: 0 1px 4px #242c1512 !important;
+      margin-bottom: 20px !important;
     }
 
+    body[data-page="city-investor"] .investment-assistant .ia-results-title-row {
+      align-items: center !important;
+      gap: 12px !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-results-head h2 {
+      color: var(--ia-navy) !important;
+      font-size: clamp(26px, 2.45vw, 35px) !important;
+      font-weight: 780 !important;
+      letter-spacing: -0.045em !important;
+      line-height: 1.1 !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-results-head p {
+      margin-top: 6px !important;
+      color: var(--ia-muted) !important;
+      font-size: 13px !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-result-count {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 4px 11px !important;
+      border: 1px solid #d9e4f2 !important;
+      border-radius: 999px !important;
+      background: #f1f6fd !important;
+      color: var(--ia-navy) !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-result-count::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ia-red);
+    }
+
+    /* Sleek iOS/LOCUS Segmented List / Map Toggle */
+    body[data-page="city-investor"] .investment-assistant .ia-view-switch {
+      gap: 3px !important;
+      padding: 4px !important;
+      border: 1px solid #dfe7f2 !important;
+      border-radius: 12px !important;
+      background: #f2f6fb !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-view-switch button {
+      min-height: 36px !important;
+      padding: 7px 14px !important;
+      border: 1px solid transparent !important;
+      border-radius: 9px !important;
+      background: transparent !important;
+      color: #53647f !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      transition: all 180ms ease !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-view-switch button:hover:not([aria-pressed="true"]) {
+      color: var(--ia-navy) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-view-switch button[aria-pressed="true"] {
+      border-color: rgba(15, 29, 58, 0.08) !important;
+      background: #ffffff !important;
+      color: var(--ia-navy) !important;
+      box-shadow: 0 3px 10px -3px rgba(15, 29, 58, 0.16) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-view-switch button[aria-pressed="true"] svg {
+      stroke: var(--ia-red) !important;
+    }
+
+    /* ======================================================================
+       REFINED LOCUS-SF SEARCH & FILTER TRAY (Replaces heavy dark-brown tiles)
+       ====================================================================== */
     body[data-page="city-investor"] .investment-assistant .ia-search-tools {
       margin-bottom: 18px !important;
-      padding: 14px !important;
-      border: 1px solid #e2e1d9 !important;
-      border-radius: 14px !important;
-      background: #e9e7df !important;
+      padding: 16px !important;
+      border: 1px solid #e1e8f3 !important;
+      border-radius: 18px !important;
+      background: linear-gradient(180deg, #f8fafd 0%, #f3f7fc 100%) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-tools-title {
+      color: var(--ia-navy) !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.01em !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-tools-title svg {
+      color: var(--ia-red) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-tools-actions :is(#iaEditFilters, #iaClearFilters) {
+      min-height: 34px !important;
+      padding: 6px 12px !important;
+      border: 1px solid #d7e1ef !important;
+      border-radius: 999px !important;
+      background: #ffffff !important;
+      color: var(--ia-navy) !important;
+      font-size: 11.5px !important;
+      font-weight: 650 !important;
+      box-shadow: 0 2px 6px -4px rgba(15, 29, 58, 0.14) !important;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-tools-actions #iaEditFilters:hover:not(:disabled) {
+      border-color: rgba(15, 29, 58, 0.28) !important;
+      background: #f8fbff !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-tools-actions #iaClearFilters {
+      border-color: rgba(148, 21, 29, 0.22) !important;
+      background: #fff6f7 !important;
+      color: var(--ia-red) !important;
       box-shadow: none !important;
     }
-    body[data-page="city-investor"] .investment-assistant .ia-tools-title {
-      color: #353b2f !important;
-      font-size: 12px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-tools-title svg {
-      color: #747a6b !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-tools-actions :is(#iaEditFilters, #iaClearFilters) {
-      min-height: 36px !important;
-      padding: 7px 10px !important;
-      border-color: #d7d7cc !important;
-      border-radius: 7px !important;
-      color: #414739 !important;
-      font-size: 11px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-tools-actions #iaClearFilters {
-      color: var(--pe-accent) !important;
-    }
+
     body[data-page="city-investor"] .investment-assistant .ia-search-tools .ia-quick-filters {
-      gap: 8px !important;
+      gap: 9px !important;
     }
+
+    /* Crisp Pure White Elevated Filter Cards with Civic Accent Icons */
     body[data-page="city-investor"] .investment-assistant .ia-search-tools .ia-filter-trigger {
       display: grid !important;
-      grid-template-columns: 16px minmax(0, 1fr) 11px !important;
+      grid-template-columns: 16px minmax(0, 1fr) 10px !important;
+      grid-template-rows: auto auto !important;
+      align-items: center !important;
       align-content: center !important;
-      gap: 4px 6px !important;
-      min-height: 64px !important;
-      padding: 10px !important;
-      border: 1px solid #45473f !important;
-      border-radius: 9px !important;
-      background: #4d4b43 !important;
-      color: #fff !important;
-      box-shadow: 0 1px 2px #1c1c1712 !important;
+      gap: 5px 6px !important;
+      min-height: 62px !important;
+      padding: 11px 11px !important;
+      border: 1px solid #dce5f2 !important;
+      border-radius: 13px !important;
+      background: #ffffff !important;
+      color: var(--ia-navy) !important;
+      box-shadow: 0 3px 10px -6px rgba(15, 29, 58, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-filter-trigger .ia-filter-icon {
       grid-area: 1 / 1 !important;
-      width: 16px !important;
-      height: 16px !important;
+      width: 15px !important;
+      height: 15px !important;
+      stroke: #4c6288 !important;
     }
+
+    /* Subtle brand-harmonized semantic icon tint per criterion */
+    body[data-page="city-investor"] .investment-assistant #iaQuickPurpose .ia-filter-icon { stroke: #94151d !important; }
+    body[data-page="city-investor"] .investment-assistant #iaQuickCategory .ia-filter-icon { stroke: #1d4ed8 !important; }
+    body[data-page="city-investor"] .investment-assistant #iaQuickBudget .ia-filter-icon { stroke: #b45309 !important; }
+    body[data-page="city-investor"] .investment-assistant #iaQuickBarangay .ia-filter-icon { stroke: #0f766e !important; }
+    body[data-page="city-investor"] .investment-assistant #iaQuickArea .ia-filter-icon { stroke: #4338ca !important; }
+
     body[data-page="city-investor"] .investment-assistant .ia-filter-trigger .ia-filter-text {
       display: contents !important;
     }
@@ -266,269 +443,459 @@
     body[data-page="city-investor"] .investment-assistant .ia-filter-trigger .ia-filter-chevron {
       grid-area: 1 / 3 !important;
       justify-self: end !important;
+      stroke: #8a9bb5 !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-search-tools .ia-filter-trigger:is(:hover, [aria-expanded="true"]) {
-      border-color: #20251a !important;
-      background: #373c30 !important;
-      box-shadow: none !important;
+      border-color: rgba(15, 29, 58, 0.28) !important;
+      background: #ffffff !important;
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 22px -10px rgba(15, 29, 58, 0.22) !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-search-tools .ia-filter-trigger[aria-expanded="true"] {
+      border-color: var(--ia-red) !important;
+      box-shadow: 0 0 0 3px rgba(148, 21, 29, 0.10), 0 8px 18px -10px rgba(148, 21, 29, 0.22) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-search-tools .ia-filter-trigger.is-selected {
+      border-color: rgba(148, 21, 29, 0.38) !important;
+      background: linear-gradient(180deg, #fff9fa 0%, #fff2f3 100%) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-filter-trigger.is-selected .ia-filter-label {
+      color: #8f3a43 !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-filter-trigger.is-selected .ia-filter-value {
+      color: var(--ia-red) !important;
+    }
+
     body[data-page="city-investor"] .investment-assistant .ia-filter-label {
-      color: #e4e3dc !important;
+      color: #6b7c96 !important;
       font-size: 10px !important;
-      font-weight: 450 !important;
-      white-space: normal !important;
-      overflow: visible !important;
-      text-overflow: clip !important;
+      font-weight: 650 !important;
+      letter-spacing: 0.01em !important;
+      line-height: 1.25 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-filter-value {
-      color: #fff !important;
-      font-size: 12px !important;
-      font-weight: 500 !important;
+      color: var(--ia-navy) !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
       white-space: normal !important;
       overflow: visible !important;
       overflow-wrap: anywhere !important;
       text-overflow: clip !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-filter-secondary {
-      color: #e0e1d7 !important;
+      color: #64748b !important;
       font-size: 10px !important;
     }
-    body[data-page="city-investor"] .investment-assistant :is(.ia-filter-icon, .ia-filter-chevron) {
-      stroke: #e8e9e1 !important;
-    }
+
     body[data-page="city-investor"] .investment-assistant .ia-filter-details {
-      border-color: #d6d8cd !important;
-      border-radius: 10px !important;
-      box-shadow: none !important;
+      border: 1px solid #d7e2f0 !important;
+      border-radius: 14px !important;
+      background: #ffffff !important;
+      box-shadow: 0 14px 34px -16px rgba(15, 29, 58, 0.16) !important;
     }
+
     body[data-page="city-investor"] .investment-assistant #iaFilterEditorTitle {
-      color: var(--pe-ink) !important;
+      color: var(--ia-navy) !important;
       font-size: 17px !important;
+      font-weight: 750 !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-filter-form .ia-filter-field {
-      color: #525b47 !important;
+      color: #344663 !important;
       font-size: 12px !important;
+      font-weight: 600 !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-search-tools .ia-filter-form :is(input, select) {
       min-height: 44px !important;
-      border-color: #d9dcd1 !important;
-      background: #f9faf6 !important;
-      color: #2f3826 !important;
+      border: 1px solid #d5e0ee !important;
+      border-radius: 10px !important;
+      background: #f8fafd !important;
+      color: var(--ia-navy) !important;
       font-size: 13px !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-search-tools .ia-filter-form :is(input, select):focus {
+      border-color: var(--ia-red) !important;
+      background: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(148, 21, 29, 0.10) !important;
+    }
+
     body[data-page="city-investor"] .investment-assistant :is(.ia-filter-note, .ia-editor-kicker) {
-      color: #6d7563 !important;
+      color: #667791 !important;
       font-size: 11px !important;
     }
+
     body[data-page="city-investor"] .investment-assistant :is(.ia-chip, #iaDismissFilters) {
-      border-color: #d5d9cc !important;
-      color: #525f43 !important;
+      border-color: #d7e1ef !important;
+      border-radius: 999px !important;
+      color: var(--ia-navy) !important;
     }
+
     body[data-page="city-investor"] .investment-assistant :is(.ia-primary-button, .ia-compare-bar a) {
-      border-radius: 7px !important;
+      border-radius: 999px !important;
+      background: linear-gradient(135deg, #a81b25 0%, #800b13 100%) !important;
+      color: #ffffff !important;
       font-size: 12px !important;
+      font-weight: 700 !important;
     }
 
     body[data-page="city-investor"] .investment-assistant .ia-result-status {
-      color: #656d5a !important;
-      font-size: 11px !important;
+      color: #62738d !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      margin-bottom: 16px !important;
     }
+
+    /* ======================================================================
+       EXECUTIVE LOCUS-SF PROPERTY CARDS
+       ====================================================================== */
     body[data-page="city-investor"] .investment-assistant .ia-result-list {
-      gap: 18px !important;
+      gap: 20px !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-property-card {
-      border: 1px solid var(--pe-line) !important;
-      border-radius: 12px !important;
-      background: #fff !important;
-      box-shadow: none !important;
-      transition: border-color 220ms ease, box-shadow 220ms ease !important;
+      border: 1px solid #e2e9f3 !important;
+      border-radius: 18px !important;
+      background: #ffffff !important;
+      box-shadow: 0 4px 18px -10px rgba(15, 29, 58, 0.10) !important;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 240ms ease !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-property-card:hover {
-      border-color: #b8bbad !important;
-      box-shadow: 0 5px 15px -10px #29331926 !important;
+      transform: translateY(-3px);
+      border-color: #c5d4e8 !important;
+      box-shadow: 0 20px 38px -18px rgba(15, 29, 58, 0.20), 0 6px 14px -8px rgba(15, 29, 58, 0.08) !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-media {
       height: auto !important;
       aspect-ratio: 16 / 9 !important;
-      background: #eeeee6 !important;
+      background: #edf2f8 !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-media img {
       width: 100% !important;
       height: 100% !important;
       object-fit: cover !important;
-      transition: transform 600ms cubic-bezier(.22, 1, .36, 1) !important;
+      transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
-    body[data-page="city-investor"] .investment-assistant .ia-card-media:hover img {
-      transform: scale(1.035) !important;
+
+    body[data-page="city-investor"] .investment-assistant .ia-property-card:hover .ia-card-media img {
+      transform: scale(1.04) !important;
     }
+
+    /* Frosted Glass Purpose Badge with Status Dot */
     body[data-page="city-investor"] .investment-assistant .ia-card-purpose {
-      padding: 5px 8px !important;
-      border-radius: 5px !important;
-      color: #30382a !important;
-      font-size: 10px !important;
-      font-weight: 500 !important;
-      box-shadow: 0 1px 4px #141b0812 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      top: 12px !important;
+      left: 12px !important;
+      padding: 5px 11px !important;
+      border: 1px solid rgba(255, 255, 255, 0.72) !important;
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, 0.90) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ia-navy) !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.01em !important;
+      box-shadow: 0 4px 12px -4px rgba(15, 29, 58, 0.24) !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-purpose::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.22);
+    }
+
+    /* Circular Frosted Bookmark Button */
     body[data-page="city-investor"] .investment-assistant .ia-card-save {
-      width: 34px !important;
+      top: 10px !important;
+      right: 10px !important;
+      width: 36px !important;
       height: 36px !important;
-      border-color: #e0e2d8 !important;
-      border-radius: 6px !important;
-      color: #353d2f !important;
+      border: 1px solid rgba(255, 255, 255, 0.78) !important;
+      border-radius: 50% !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ia-navy) !important;
+      box-shadow: 0 4px 12px -4px rgba(15, 29, 58, 0.24) !important;
+      transition: transform 180ms ease, background-color 180ms ease, color 180ms ease !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-save:hover {
+      transform: scale(1.06);
+      color: var(--ia-red) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-save[aria-pressed="true"] {
+      background: var(--ia-red) !important;
+      border-color: var(--ia-red) !important;
+      color: #ffffff !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-save[aria-pressed="true"] svg {
+      fill: #ffffff !important;
+      stroke: #ffffff !important;
+    }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-content {
-      padding: 16px 16px 0 !important;
+      padding: 18px 18px 0 !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-price {
       margin-bottom: 2px !important;
-      color: var(--pe-accent) !important;
-      font-size: 16px !important;
-      font-weight: 600 !important;
-      letter-spacing: -.025em !important;
+      color: var(--ia-red) !important;
+      font-size: 18px !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.025em !important;
       font-variant-numeric: tabular-nums !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-basis {
-      margin-bottom: 9px !important;
-      color: #6f7763 !important;
-      font-size: 10px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-property-card h3 {
-      margin-bottom: 8px !important;
-      color: var(--pe-ink) !important;
-      font-size: 16px !important;
-      font-weight: 600 !important;
-      line-height: 1.25 !important;
-      letter-spacing: -.035em !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-card-location {
-      gap: 5px !important;
-      margin-bottom: 12px !important;
-      color: #636d57 !important;
+      margin-bottom: 10px !important;
+      color: #6e7f98 !important;
       font-size: 11px !important;
-      line-height: 1.6 !important;
+      font-weight: 500 !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-property-card h3 {
+      margin-bottom: 7px !important;
+      color: var(--ia-navy) !important;
+      font-size: 16.5px !important;
+      font-weight: 740 !important;
+      line-height: 1.28 !important;
+      letter-spacing: -0.03em !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-property-card h3 a:hover {
+      color: var(--ia-red) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-location {
+      gap: 6px !important;
+      margin-bottom: 13px !important;
+      color: #5c6d86 !important;
+      font-size: 12px !important;
+      line-height: 1.5 !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-location svg {
+      stroke: var(--ia-red) !important;
+    }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-facts {
-      gap: 8px !important;
-      padding-block: 10px !important;
+      gap: 7px !important;
+      padding-block: 11px !important;
       flex-wrap: wrap !important;
-      border-color: #e5e7dd !important;
-      color: #5d674f !important;
-      font-size: 10px !important;
-      line-height: 1.65 !important;
+      border-color: #edf2f8 !important;
+      color: #364966 !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      line-height: 1.45 !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-facts span {
       min-width: 0 !important;
       max-width: 100% !important;
-      padding: 2px 5px !important;
-      border: 0 !important;
-      border-radius: 4px !important;
-      background: #f0f1e9 !important;
+      padding: 4px 9px !important;
+      border: 1px solid #e3ebf5 !important;
+      border-radius: 8px !important;
+      background: #f5f8fc !important;
       overflow-wrap: anywhere !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-facts span + span {
+      border-left: 1px solid #e3ebf5 !important;
+      padding-left: 9px !important;
+    }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-facts > span:first-child {
       flex-shrink: 1 !important;
       white-space: normal !important;
     }
+
     body[data-page="city-investor"] .investment-assistant :is(.ia-card-disclosure, .ia-assessment) {
-      border-color: #e5e7dd !important;
+      border-color: #edf2f8 !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-disclosure > summary {
-      min-height: 36px !important;
-      padding-block: 9px !important;
-      color: #69765a !important;
-      font-size: 10px !important;
-      line-height: 1.65 !important;
-    }
-    body[data-page="city-investor"] .investment-assistant :is(.ia-card-unknowns, .ia-reasons ul, .ia-verification, .ia-assessment-body) {
-      color: #667259 !important;
-      font-size: 11px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-card-actions {
-      gap: 10px !important;
-      flex-wrap: wrap !important;
-      padding: 10px 16px 14px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-card-actions > a {
       min-height: 38px !important;
-      padding: 8px 13px !important;
-      border: 1px solid #242a1f !important;
+      padding-block: 9px !important;
+      color: #526480 !important;
+      font-size: 11.5px !important;
+      font-weight: 600 !important;
+      line-height: 1.5 !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-disclosure > summary:hover {
+      color: var(--ia-navy) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant :is(.ia-card-unknowns, .ia-reasons ul, .ia-verification, .ia-assessment-body) {
+      color: #5a6b84 !important;
+      font-size: 11.5px !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-actions {
+      gap: 8px !important;
+      flex-wrap: wrap !important;
+      padding: 12px 16px 15px !important;
+      border-top: 1px solid #f0f4fa !important;
+      background: #fafcff !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-actions > a {
+      gap: 6px !important;
+      min-height: 36px !important;
+      padding: 7px 14px !important;
+      border: 0 !important;
       border-radius: 999px !important;
-      background: #242a1f !important;
-      color: #fff !important;
-      font-size: 11px !important;
-      font-weight: 500 !important;
+      background: linear-gradient(135deg, #a61a24 0%, #800b13 100%) !important;
+      color: #ffffff !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.01em !important;
+      white-space: nowrap !important;
+      box-shadow: 0 6px 16px -6px rgba(148, 21, 29, 0.45) !important;
+      transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-actions > a span {
+      font-size: 14px !important;
+      line-height: 1 !important;
+    }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-actions > a:hover {
-      background: #414a38 !important;
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -6px rgba(148, 21, 29, 0.56) !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-secondary {
       margin-left: auto !important;
-      flex-wrap: wrap !important;
-      gap: 4px !important;
+      flex-wrap: nowrap !important;
+      gap: 6px !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-card-actions button {
-      min-height: 38px !important;
-      padding: 6px 3px !important;
-      color: #69765c !important;
-      font-size: 10px !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-card-actions button[aria-pressed="true"] {
-      color: var(--pe-accent) !important;
-    }
-    body[data-page="city-investor"] .investment-assistant :is(.ia-evidence-note, .ia-catalogue-link, .ia-map-panel > p) {
-      color: #717b63 !important;
+      min-height: 36px !important;
+      padding: 6px 10px !important;
+      border: 1px solid #dde5f0 !important;
+      border-radius: 999px !important;
+      background: #ffffff !important;
+      color: #364966 !important;
       font-size: 11px !important;
-      line-height: 1.7 !important;
+      font-weight: 600 !important;
+      white-space: nowrap !important;
+      text-decoration: none !important;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease !important;
     }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-actions button:hover {
+      border-color: rgba(15, 29, 58, 0.28) !important;
+      background: #f4f7fc !important;
+      color: var(--ia-navy) !important;
+      text-decoration: none !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-card-actions button[aria-pressed="true"] {
+      border-color: rgba(148, 21, 29, 0.36) !important;
+      background: #fff4f5 !important;
+      color: var(--ia-red) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant :is(.ia-evidence-note, .ia-catalogue-link, .ia-map-panel > p) {
+      color: #677790 !important;
+      font-size: 11.5px !important;
+      line-height: 1.65 !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-catalogue-link {
+      font-weight: 650 !important;
+      color: var(--ia-navy) !important;
+    }
+
+    body[data-page="city-investor"] .investment-assistant .ia-catalogue-link:hover {
+      color: var(--ia-red) !important;
+    }
+
+    /* ======================================================================
+       MAP PANEL: LOCUS-SF Civic Navy & Crimson Styling
+       ====================================================================== */
     body[data-page="city-investor"] .investment-assistant .ia-map-panel {
-      border-color: var(--pe-line) !important;
-      border-radius: 12px !important;
-      background: #f2f3ec !important;
+      border: 1px solid #dde6f2 !important;
+      border-radius: 18px !important;
+      background: #f6f9fd !important;
+      box-shadow: 0 6px 20px -12px rgba(15, 29, 58, 0.12) !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--pe-line);
-      background: #fafbf7;
+      padding: 14px 18px;
+      border-bottom: 1px solid #e2e9f3;
+      background: #ffffff;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-toolbar h3 {
       margin: 0 !important;
-      color: var(--pe-ink) !important;
+      color: var(--ia-navy) !important;
       font-size: 13px !important;
-      font-weight: 650 !important;
-      letter-spacing: -.015em !important;
+      font-weight: 750 !important;
+      letter-spacing: 0.02em !important;
       line-height: 1.4 !important;
       text-transform: uppercase;
     }
+
     body[data-page="city-investor"] .investment-assistant :is(.ia-map-toolbar p, .ia-map-feedback p) {
       margin: 4px 0 0;
-      color: #596353;
-      font-size: 11px;
-      line-height: 1.6;
+      color: #5f708a;
+      font-size: 11.5px;
+      line-height: 1.55;
     }
+
     body[data-page="city-investor"] .investment-assistant :is(#iaMapFit, #iaMapRetry) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
       flex-shrink: 0;
-      min-height: 44px;
-      padding: 9px 12px;
-      border: 1px solid #d3d7ca;
-      border-radius: 9px;
-      background: #fff;
-      color: var(--pe-ink);
-      font-size: 11px;
-      font-weight: 550;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid #d5dfed;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ia-navy);
+      font-size: 11.5px;
+      font-weight: 650;
       line-height: 1.4;
     }
+
     body[data-page="city-investor"] .investment-assistant #iaMapRetry {
-      border-color: #b99c97;
-      color: var(--pe-accent);
+      border-color: rgba(148, 21, 29, 0.35);
+      color: var(--ia-red);
     }
+
     body[data-page="city-investor"] .investment-assistant #iaMapFit svg {
       width: 16px;
       height: 16px;
@@ -538,14 +905,17 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-stage {
       position: relative;
       isolation: isolate;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-canvas {
       height: clamp(320px, 52svh, 520px) !important;
       min-width: 0;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-empty {
       position: absolute;
       z-index: 2;
@@ -554,39 +924,43 @@
       place-items: center;
       margin: 0;
       padding: 28px;
-      background: #f0f2ebf5;
-      color: #596353;
+      background: rgba(246, 249, 253, 0.95);
+      color: #5a6a84;
       font-size: 13px;
       line-height: 1.7;
       text-align: center;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-feedback {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 16px;
-      border-top: 1px solid var(--pe-line);
+      padding: 12px 18px;
+      border-top: 1px solid #e2e9f3;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-feedback p {
       margin: 0;
       min-width: 0;
       overflow-wrap: anywhere;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-locations {
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: min(82%, 260px);
       align-items: stretch;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
-      padding: 4px 16px 14px;
+      padding: 6px 18px 16px;
       overflow-x: auto;
       scroll-snap-type: x proximity;
-      scroll-padding-inline: 16px;
+      scroll-padding-inline: 18px;
       scrollbar-width: thin;
-      scrollbar-color: #bbc0b2 transparent;
+      scrollbar-color: #cbd5e1 transparent;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-location {
       display: flex;
       align-items: flex-start;
@@ -594,39 +968,46 @@
       min-width: 0;
       min-height: 68px;
       padding: 12px;
-      border: 1px solid #d6dacd;
-      border-radius: 10px;
-      background: #fafbf7;
-      color: var(--pe-ink);
+      border: 1px solid #dce5f2;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--ia-navy);
       text-align: left;
       scroll-snap-align: start;
-      transition: background .18s, border-color .18s;
+      transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-location[aria-pressed="true"] {
-      border-color: #a66562;
-      background: #f7eae6;
+      border-color: rgba(148, 21, 29, 0.45);
+      background: #fff5f6;
+      box-shadow: 0 4px 12px -6px rgba(148, 21, 29, 0.22);
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-location:focus-visible {
       outline-offset: -3px;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-location > span:last-child {
       min-width: 0;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-location strong {
       display: block;
       font-size: 11px;
-      font-weight: 600;
-      line-height: 1.5;
+      font-weight: 700;
+      line-height: 1.45;
       text-transform: uppercase;
       overflow-wrap: anywhere;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-location strong + span {
       display: block;
       margin-top: 4px;
-      color: #596353;
-      font-size: 10px;
-      line-height: 1.5;
+      color: #5f708a;
+      font-size: 10.5px;
+      line-height: 1.45;
     }
+
     body[data-page="city-investor"] .investment-assistant :is(.ia-map-number, .ia-map-marker > span) {
       display: grid;
       place-items: center;
@@ -634,10 +1015,11 @@
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      background: var(--pe-accent);
-      color: #fff;
-      font: 600 11px/1 "Inter", sans-serif;
+      background: var(--ia-red);
+      color: #ffffff;
+      font: 700 11px/1 "Inter", sans-serif;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-marker {
       width: 44px !important;
       height: 44px !important;
@@ -645,81 +1027,99 @@
       background: transparent !important;
       box-shadow: none !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-marker > span {
       width: 34px;
       height: 34px;
-      border: 3px solid #fff;
-      box-shadow: 0 2px 8px #17241e40;
-      transition: background .18s, box-shadow .18s;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 29, 58, 0.32);
+      transition: background 180ms ease, box-shadow 180ms ease;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-marker.is-selected > span {
-      background: #172c24;
-      box-shadow: 0 0 0 3px #8b1e2440, 0 3px 10px #17241e40;
+      background: var(--ia-navy);
+      box-shadow: 0 0 0 3px rgba(245, 174, 52, 0.55), 0 4px 14px rgba(15, 29, 58, 0.38);
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-popup strong {
       display: block;
       padding-right: 16px;
-      color: var(--pe-ink);
+      color: var(--ia-navy);
       font-size: 12px;
       line-height: 1.5;
       text-transform: uppercase;
       overflow-wrap: anywhere;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-popup p {
       margin: 7px 0 !important;
-      color: #596353 !important;
+      color: #586982 !important;
       font-size: 11px !important;
       line-height: 1.6 !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-popup .ia-map-price {
-      color: var(--pe-accent) !important;
-      font-weight: 600;
+      color: var(--ia-red) !important;
+      font-weight: 700;
     }
+
     body[data-page="city-investor"] .investment-assistant .ia-map-popup a {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
-      color: var(--pe-accent);
+      color: var(--ia-red);
+      font-weight: 700;
     }
+
     body[data-page="city-investor"] .investment-assistant .leaflet-control-zoom a {
       width: 44px !important;
       height: 44px !important;
       line-height: 44px !important;
     }
+
     body[data-page="city-investor"] .investment-assistant .leaflet-popup-content {
       max-width: calc(100vw - 128px);
     }
+
     body[data-page="city-investor"] .investment-assistant .leaflet-container .leaflet-popup-close-button {
       width: 44px;
       height: 44px;
       line-height: 44px;
     }
+
     @media (max-width: 380px) {
       body[data-page="city-investor"] .investment-assistant .ia-map-toolbar {
         align-items: flex-start;
         flex-wrap: wrap;
       }
     }
+
     @media (max-height: 500px) and (orientation: landscape) {
       body[data-page="city-investor"] .investment-assistant .ia-map-canvas {
         height: 280px !important;
       }
     }
+
     @media (prefers-reduced-motion: reduce) {
-      body[data-page="city-investor"] .investment-assistant :is(.ia-map-location, .ia-map-marker > span) {
-        transition: none;
+      body[data-page="city-investor"] .investment-assistant :is(.ia-map-location, .ia-map-marker > span, .ia-card-media img) {
+        transition: none !important;
       }
     }
+
     body[data-page="city-investor"] .investment-assistant :is(.ia-empty, .ia-loading) {
-      border-color: #d7dbcd !important;
-      border-radius: 12px !important;
-      background: #fafbf7 !important;
-      color: #6b755e !important;
-    }
-    body[data-page="city-investor"] .investment-assistant .ia-empty p {
-      color: #6b755e !important;
+      border-color: #d7e2f0 !important;
+      border-radius: 16px !important;
+      background: #f8fafd !important;
+      color: #5e708a !important;
     }
 
+    body[data-page="city-investor"] .investment-assistant .ia-empty p {
+      color: #5e708a !important;
+    }
+
+    /* ======================================================================
+       RESPONSIVE BREAKPOINTS (Preserving 100% of verified layout contracts)
+       ====================================================================== */
     @media (min-width: 761px) and (max-width: 1120px) {
       body[data-page="city-investor"] .investment-assistant .ia-workbench {
         grid-template-columns: 280px minmax(0, 1fr) !important;
@@ -748,8 +1148,8 @@
         height: auto !important;
         min-height: 0 !important;
         border-right: 0 !important;
-        border-bottom: 1px solid var(--pe-line) !important;
-        border-radius: 20px 20px 0 0 !important;
+        border-bottom: 1px solid var(--ia-line) !important;
+        border-radius: 24px 24px 0 0 !important;
         padding: 28px !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-conversation-body {
@@ -764,7 +1164,7 @@
       }
       body[data-page="city-investor"] .investment-assistant .ia-results {
         padding: 28px !important;
-        border-radius: 0 0 20px 20px !important;
+        border-radius: 0 0 24px 24px !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-result-list {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -780,10 +1180,29 @@
       }
       body[data-page="city-investor"] .investment-assistant .ia-conversation {
         padding: 24px 20px !important;
-        border-radius: 20px 20px 0 0 !important;
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--ia-line) !important;
+        border-radius: 22px 22px 0 0 !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-brand-line {
-        margin-bottom: 24px !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+        margin-bottom: 18px !important;
+      }
+      body[data-page="city-investor"] .investment-assistant .ia-brand-line .ia-chat-icon.ia-mascot-avatar {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        min-height: 34px !important;
+      }
+      body[data-page="city-investor"] .investment-assistant .ia-brand-line h1 {
+        font-size: 10.5px !important;
+        letter-spacing: 0.055em !important;
+        white-space: nowrap !important;
+      }
+      body[data-page="city-investor"] .investment-assistant .ia-brand-line #iaReset {
+        padding: 6px 11px !important;
+        font-size: 10.5px !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-intro h2 {
         max-width: 15ch !important;
@@ -795,7 +1214,7 @@
       }
       body[data-page="city-investor"] .investment-assistant .ia-results {
         padding: 24px 18px calc(var(--ia-active-composer-height, 120px) + 24px) !important;
-        border-radius: 0 0 20px 20px !important;
+        border-radius: 0 0 22px 22px !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-results-head h2 {
         font-size: clamp(26px, 6.2vw, 34px) !important;
@@ -810,7 +1229,7 @@
         gap: 6px !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-search-tools .ia-quick-filters {
-        scrollbar-color: #9e9f92 transparent !important;
+        scrollbar-color: #cbd5e1 transparent !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-search-tools .ia-filter-trigger {
         flex-basis: 148px !important;
@@ -819,10 +1238,10 @@
         min-height: 44px !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-compose-wrap {
-        border-color: #d5d9cb !important;
-        border-radius: 16px !important;
-        background: #fafbf8 !important;
-        box-shadow: 0 -4px 20px #2933190d !important;
+        border-color: #d6e0ee !important;
+        border-radius: 18px !important;
+        background: rgba(255, 255, 255, 0.96) !important;
+        box-shadow: 0 -8px 28px -8px rgba(15, 29, 58, 0.14) !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-composer textarea {
         font-size: 16px !important;
@@ -847,7 +1266,7 @@
 
     @media (max-width: 460px) {
       body[data-page="city-investor"] .investment-assistant .ia-brand-line #iaReset {
-        margin-left: 24px !important;
+        margin-left: auto !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-result-list {
         grid-template-columns: 1fr !important;
@@ -859,15 +1278,16 @@
         font-size: 17px !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-card-price {
-        font-size: 17px !important;
+        font-size: 18px !important;
       }
       body[data-page="city-investor"] .investment-assistant .ia-card-facts {
         font-size: 11px !important;
       }
     }
-    @media (prefers-reduced-motion: reduce) {
-      body[data-page="city-investor"] .investment-assistant .ia-card-media img {
-        transition: none !important;
+
+    @media (max-width: 360px) {
+      body[data-page="city-investor"] .investment-assistant .ia-brand-line {
+        flex-wrap: wrap !important;
       }
     }
   }

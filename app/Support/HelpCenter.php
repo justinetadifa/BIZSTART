@@ -3,18 +3,23 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+require_once __DIR__ . '/LocusMascot.php';
+
 class HelpCenter
 {
-    public static function render(): void
+    public static function render(?array $context = null): void
     {
+        $assetBase = rtrim((string) ($context['assetBase'] ?? sfc_path('/assets')), '/');
+        $e = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+        $mascotImg = $e($assetBase . '/images/locus-sf-mascot.png' . (function_exists('sfc_asset_version') ? sfc_asset_version('images/locus-sf-mascot.png') : ''));
         ?>
-        <!-- Floating (?) Help Center trigger -->
-        <button type="button" class="locus-floating-help-btn no-print" data-locus-help-trigger data-locus-help-tab="scores" aria-haspopup="dialog" aria-controls="locusHelpDialog" aria-label="Open LOCUS-SF Help &amp; FAQs" title="Help &amp; FAQs">
-            <svg class="locus-floating-help-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
+        <!-- Floating Interactive LOCUS-SF Mascot Help & Guide Companion -->
+        <button type="button" class="locus-floating-help-btn locus-mascot-fab no-print" data-locus-help-trigger data-locus-help-tab="scores" aria-haspopup="dialog" aria-controls="locusHelpDialog" aria-label="Open LOCUS-SF Guide, Help &amp; FAQs" title="LOCUS-SF Guide &amp; Help">
+            <span class="locus-mascot-fab__clip" aria-hidden="true">
+                <img class="locus-mascot-fab__portrait" src="<?= $mascotImg ?>" alt="" width="68" height="102" loading="lazy" decoding="async" draggable="false">
+            </span>
+            <span class="locus-mascot-fab__badge" aria-hidden="true">?</span>
+            <span class="locus-mascot-fab__tip" data-mascot-fab-tip aria-hidden="true">Hi! Need help exploring San Fernando?</span>
             <span class="locus-help-sr-only">Help &amp; FAQs</span>
         </button>
 
@@ -56,6 +61,26 @@ class HelpCenter
                 </div>
 
                 <div class="locus-help-content">
+                    <!-- Interactive LOCUS-SF Mascot Host Strip -->
+                    <div class="locus-help-mascot-banner">
+                        <?php LocusMascot::renderRig([
+                            'assetBase' => $assetBase,
+                            'variant' => 'dialog',
+                            'interactive' => true,
+                            'entrance' => false,
+                            'ariaLabel' => 'LOCUS-SF mascot — click to wave or fold the San Fernando City map',
+                        ]); ?>
+                        <div class="locus-help-mascot-copy">
+                            <p class="locus-help-mascot-kicker">LOCUS-SF Official Guide</p>
+                            <h3 class="locus-help-mascot-title">Here to help you navigate San Fernando City</h3>
+                            <p class="locus-help-mascot-text">Explore MCE scoring rules, walkthrough guides, or interface sound settings below — or tap me anytime!</p>
+                        </div>
+                        <div class="locus-help-mascot-actions">
+                            <button type="button" class="locus-mascot-mini-btn" data-mascot-action="wave">Wave</button>
+                            <button type="button" class="locus-mascot-mini-btn" data-mascot-action="fold">Fold map</button>
+                        </div>
+                    </div>
+
                     <!-- Tab Navigation (iOS/macOS style segmented control with responsive labels) -->
                     <div class="locus-help-tabs" role="tablist" aria-label="Help topics">
                         <button type="button" class="locus-help-tab-btn is-active" role="tab" id="locusTabScores" data-locus-tab="scores" aria-selected="true" aria-controls="locusPanelScores">

@@ -11,7 +11,7 @@ function sfc_render_investment_assistant(array $context): void
   <div class="ia-shell ia-workbench" id="iaWorkbench" aria-busy="true">
     <section class="ia-conversation" aria-labelledby="investmentAssistantTitle">
       <header class="ia-intro">
-        <div class="ia-brand-line"><span class="ia-chat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8c-1.2 0-2.3-.2-3.3-.7L4 20l1.2-4.7A8 8 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></span><h1 id="investmentAssistantTitle">Property Assistant</h1><button type="button" class="ia-text-button" id="iaReset" disabled>New conversation</button></div>
+        <div class="ia-brand-line"><span class="ia-chat-icon ia-mascot-avatar" aria-hidden="true"><img src="<?= $e($context['assetBase']) ?>/images/locus-sf-mascot.png<?= sfc_asset_version('images/locus-sf-mascot.png') ?>" alt="" width="48" height="72" loading="lazy" decoding="async" draggable="false"></span><h1 id="investmentAssistantTitle">Property Assistant</h1><button type="button" class="ia-text-button" id="iaReset" disabled>New conversation</button></div>
         <h2 id="iaConversationTitle">Find a place for <br>your next idea.</h2>
         <p class="ia-description">Explore published properties through guided search.</p>
       </header>

@@ -42,6 +42,61 @@ const cityOutsideMask = {
   }
 };
 
+// Soft multi-tone organic green relief contours (rendered strictly beneath real OSM urban blocks, beaches, sea & roads)
+function makeOrganicPatch(lng, lat, rxDeg, ryDeg, rotRad, phase, lobes = 24) {
+  const ring = [];
+  const c = Math.cos(rotRad), s = Math.sin(rotRad);
+  for (let i = 0; i <= lobes; i++) {
+    const a = (i / lobes) * Math.PI * 2;
+    const wobble = 1.0 + 0.19 * Math.sin(a * 2 + phase) + 0.12 * Math.cos(a * 3 - phase * 1.4) + 0.06 * Math.sin(a * 5 + phase * 0.7);
+    const lx = Math.cos(a) * rxDeg * wobble;
+    const ly = Math.sin(a) * ryDeg * wobble;
+    ring.push([lng + lx * c - ly * s, lat + lx * s + ly * c]);
+  }
+  return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } };
+}
+
+const botanicalMeadowsGeoJSON = collection([
+  // Biday, CSI Mall & SM City sunlit valley meadows
+  makeOrganicPatch(120.3218, 16.6298, 0.0046, 0.0028, 0.35, 0.4),
+  makeOrganicPatch(120.3274, 16.6258, 0.0052, 0.0036, -0.45, 1.2),
+  makeOrganicPatch(120.3228, 16.6224, 0.0038, 0.0025, 0.25, 2.1),
+  // Pagoda Hill, Capitol Hill, Ma-Cho & Reservoir eastern slopes
+  makeOrganicPatch(120.3198, 16.6138, 0.0036, 0.0044, -0.22, 0.9),
+  makeOrganicPatch(120.3195, 16.6215, 0.0034, 0.0028, 0.48, 2.7),
+  makeOrganicPatch(120.3256, 16.6176, 0.0054, 0.0042, 0.15, 1.8),
+  // Sevilla / Diversion Rd & southern foothills
+  makeOrganicPatch(120.3235, 16.6015, 0.0056, 0.0045, -0.30, 0.6),
+  makeOrganicPatch(120.3156, 16.5992, 0.0042, 0.0032, 0.55, 2.4),
+  makeOrganicPatch(120.3258, 16.5885, 0.0064, 0.0052, -0.18, 1.5),
+  // Poro Point headland & coastal bluffs
+  makeOrganicPatch(120.2932, 16.6114, 0.0052, 0.0034, 0.42, 0.3),
+  makeOrganicPatch(120.2988, 16.6078, 0.0038, 0.0024, -0.28, 1.9),
+  // Carlatan, Lingsat & northern greenbelts
+  makeOrganicPatch(120.3134, 16.6378, 0.0048, 0.0036, 0.20, 2.9),
+  makeOrganicPatch(120.3186, 16.6475, 0.0062, 0.0042, -0.36, 1.1),
+  makeOrganicPatch(120.3340, 16.6340, 0.0085, 0.0062, 0.28, 0.8),
+  // San Vicente / Canaoay southern coastal belt
+  makeOrganicPatch(120.3055, 16.5930, 0.0046, 0.0034, -0.40, 2.2)
+]);
+
+const botanicalWoodlandsGeoJSON = collection([
+  // Rich darker botanical canopy floors anchoring our 3D tree groves & upland slopes
+  makeOrganicPatch(120.3212, 16.6296, 0.0020, 0.0014, 0.50, 1.0),
+  makeOrganicPatch(120.3266, 16.6264, 0.0026, 0.0019, -0.35, 2.1),
+  makeOrganicPatch(120.3252, 16.6248, 0.0018, 0.0013, 0.22, 0.5),
+  makeOrganicPatch(120.3193, 16.6144, 0.0018, 0.0021, -0.25, 1.6),
+  makeOrganicPatch(120.3189, 16.6121, 0.0016, 0.0015, 0.40, 2.8),
+  makeOrganicPatch(120.3182, 16.6215, 0.0017, 0.0014, 0.12, 0.7),
+  makeOrganicPatch(120.3218, 16.6014, 0.0025, 0.0021, -0.45, 1.9),
+  makeOrganicPatch(120.3292, 16.6172, 0.0042, 0.0034, 0.30, 0.3),
+  makeOrganicPatch(120.2928, 16.6108, 0.0028, 0.0020, 0.36, 2.5),
+  makeOrganicPatch(120.2974, 16.6085, 0.0022, 0.0015, -0.18, 1.3),
+  makeOrganicPatch(120.3112, 16.6350, 0.0020, 0.0016, 0.25, 2.0),
+  makeOrganicPatch(120.3325, 16.6328, 0.0052, 0.0038, -0.20, 1.1),
+  makeOrganicPatch(120.3036, 16.5934, 0.0024, 0.0018, 0.42, 0.9)
+]);
+
 const storeKey = 'quest-atlas-v1-La Union';
 let stops = [];
 let pendingPinName = '';
@@ -158,19 +213,19 @@ const businessSymbols = (id, source, filter, minzoom, maxzoom, named = false) =>
   layout: {
     'icon-image': ['get', 'icon'],
     ...(named ? {
-      'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11,
+      'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.2,
       'text-anchor': 'top', 'text-offset': [0, 1.25], 'text-max-width': 10,
-      'text-padding': 3, 'text-optional': true
+      'text-padding': 6, 'text-optional': true
     } : {}),
-    'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.62, 16.35, 0.73, 18.5, 0.92],
-    'icon-padding': 3, 'icon-allow-overlap': false,
+    'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.64, 16.35, 0.76, 18.5, 0.94],
+    'icon-padding': 5, 'icon-allow-overlap': false,
     'symbol-sort-key': ['case', ['==', ['get', 'sourceType'], 'official'], 0, 1]
   },
   paint: {
-    'icon-opacity': ['case', ['==', ['get', 'scoutDim'], 1], 0.28, 1],
+    'icon-opacity': ['case', ['==', ['get', 'scoutDim'], 1], 0.34, 1],
     ...(named ? {
-      'text-color': '#203242', 'text-halo-color': '#fffefa', 'text-halo-width': 1.85,
-      'text-opacity': ['case', ['==', ['get', 'scoutDim'], 1], 0.28, 1]
+      'text-color': '#132620', 'text-halo-color': 'rgba(255,255,252,0.97)', 'text-halo-width': 2.15,
+      'text-opacity': ['case', ['==', ['get', 'scoutDim'], 1], 0.34, 1]
     } : {})
   }
 });
@@ -221,6 +276,8 @@ const style = {
     },
     city: { type: 'geojson', data: cityBoundary },
     cityMask: { type: 'geojson', data: cityOutsideMask },
+    botanicalMeadows: { type: 'geojson', data: botanicalMeadowsGeoJSON },
+    botanicalWoodlands: { type: 'geojson', data: botanicalWoodlandsGeoJSON },
     barangays: { type: 'geojson', data: typeof cityBarangays !== 'undefined' ? cityBarangays : collection([]) },
     barangayLabels: { type: 'geojson', data: makeBarangayLabelPoints() },
     selectedBarangay: { type: 'geojson', data: collection([]) },
@@ -244,84 +301,103 @@ const style = {
     selectedPoint: { type: 'geojson', data: collection([]) }
   },
   layers: [
-    // Land background
-    { id: 'land', type: 'background', paint: { 'background-color': '#dfdfd5' } },
+    // Sunlit architectural pistachio-meadow base land (coastal La Union botanical palette)
+    { id: 'land', type: 'background', paint: { 'background-color': '#bbd675' } },
+
+    // Layered multi-tone illustrated green meadows & woodland pockets (strictly beneath real OSM urban blocks, beaches & sea)
+    {
+      id: 'botanical-meadows',
+      type: 'fill',
+      source: 'botanicalMeadows',
+      paint: { 'fill-color': '#95c45b', 'fill-opacity': 0.56 }
+    },
+    {
+      id: 'botanical-woodlands',
+      type: 'fill',
+      source: 'botanicalWoodlands',
+      paint: { 'fill-color': '#6ba248', 'fill-opacity': 0.48 }
+    },
 
     // Natural & civic landcover / landuse anchored strictly to real OSM polygons
     layer('farmland', 'fill', 'landcover', {
-      'fill-color': '#bbcaab',
-      'fill-opacity': 0.50
+      'fill-color': '#9ec85d',
+      'fill-opacity': 0.84
     }, { filter: ['==', ['get', 'class'], 'farmland'] }),
 
     layer('woods', 'fill', 'landcover', {
-      'fill-color': '#a6bfa4',
-      'fill-opacity': 0.72
+      'fill-color': '#639d46',
+      'fill-opacity': 0.90
     }, { filter: ['==', ['get', 'class'], 'wood'] }),
 
-    // OSM land use is contextual and separate from recorded property boundaries.
+    layer('civic-greens', 'fill', 'landuse', {
+      'fill-color': '#88bc57',
+      'fill-opacity': 0.68
+    }, { filter: ['in', ['get', 'class'], ['literal', ['cemetery', 'military']]] }),
+
+    // Sunlit pale sage-cream urban blocks so 3D architectural buildings & cast shadows pop vividly
     layer('urban-commercial', 'fill', 'landuse', {
-      'fill-color': '#d6d6cb',
-      'fill-outline-color': '#d0d0c5',
-      'fill-opacity': 0.56
-    }, { filter: ['in', ['get', 'class'], ['literal', ['commercial', 'retail', 'industrial', 'residential']]] }),
+      'fill-color': '#e5ebc4',
+      'fill-outline-color': '#cdd99c',
+      'fill-opacity': 0.72
+    }, { filter: ['in', ['get', 'class'], ['literal', ['commercial', 'retail', 'industrial', 'residential', 'bus_station', 'garages']]] }),
 
     layer('campus-grounds', 'fill', 'landuse', {
-      'fill-color': '#d5dbce',
-      'fill-outline-color': '#bec7b9',
-      'fill-opacity': 0.68
-    }, { filter: ['in', ['get', 'class'], ['literal', ['school', 'college', 'university', 'hospital']]] }),
+      'fill-color': '#d1e29b',
+      'fill-outline-color': '#b3cb74',
+      'fill-opacity': 0.80
+    }, { filter: ['in', ['get', 'class'], ['literal', ['school', 'college', 'university', 'hospital', 'kindergarten']]] }),
 
     // Warm sunlit La Union coastal sand beaches
     layer('beaches', 'fill', 'landcover', {
-      'fill-color': '#e8dfc8',
-      'fill-outline-color': '#d8cebc',
-      'fill-opacity': 0.94
+      'fill-color': '#f6eed4',
+      'fill-outline-color': '#e4d7ae',
+      'fill-opacity': 0.96
     }, { filter: ['==', ['get', 'class'], 'sand'] }),
 
-    // Green parks, plazas & recreation pitches
+    // Lush botanical parks, plazas & recreation pitches
     layer('grass-parks', 'fill', 'landcover', {
-      'fill-color': '#b3c6a7',
-      'fill-outline-color': '#c4d1b8'
+      'fill-color': '#82b954',
+      'fill-outline-color': '#9ed06e'
     }, { filter: ['==', ['get', 'class'], 'grass'] }),
 
     layer('parks', 'fill', 'park', {
-      'fill-color': '#a9c29e',
-      'fill-opacity': 0.90
+      'fill-color': '#6da74a',
+      'fill-opacity': 0.92
     }),
 
     layer('pitches', 'fill', 'landuse', {
-      'fill-color': '#a2bb99',
-      'fill-outline-color': '#c4d3bc',
-      'fill-opacity': 0.94
+      'fill-color': '#5f9b43',
+      'fill-outline-color': '#a5d176',
+      'fill-opacity': 0.95
     }, { filter: ['in', ['get', 'class'], ['literal', ['pitch', 'playground', 'track']]] }),
 
-    // Coastal water and rivers
+    // Jewel-toned coastal cerulean-teal sea, shallow turquoise shelf, crisp shoreline & rivers
     layer('sea', 'fill', 'water', {
-      'fill-color': '#afcbd2'
+      'fill-color': '#3a8d9e'
     }),
     layer('sea-shallow-rim', 'line', 'water', {
-      'line-color': '#c0d8db',
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.6, 14, 5.5, 17, 10.0],
-      'line-opacity': 0.58
+      'line-color': '#5ab0be',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.0, 14, 6.2, 17, 11.5],
+      'line-opacity': 0.66
     }),
     layer('sea-shoreline', 'line', 'water', {
-      'line-color': '#dbe7e3',
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.3, 15, 2.0, 18, 2.8],
-      'line-opacity': 0.90
+      'line-color': '#e9f5f0',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.4, 15, 2.2, 18, 3.0],
+      'line-opacity': 0.92
     }),
     layer('rivers', 'line', 'waterway', {
-      'line-color': '#a2c3cb',
-      'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 10, 1.2, 14, 3.4, 17, 7.8]
+      'line-color': '#499cae',
+      'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 10, 1.3, 14, 3.6, 17, 8.2]
     }, { layout: { 'line-cap': 'round', 'line-join': 'round' } }),
 
-    // Subtle outside-city veil emphasizing San Fernando at city scale
+    // Subtle outside-city botanical veil emphasizing San Fernando at city scale
     {
       id: 'city-outside-mask',
       type: 'fill',
       source: 'cityMask',
       paint: {
-        'fill-color': '#8c9692',
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.24, 13.0, 0.14, 15.0, 0.04]
+        'fill-color': '#6e8d5e',
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.22, 13.0, 0.12, 15.0, 0.03]
       }
     },
 
@@ -358,10 +434,10 @@ const style = {
       }
     },
 
-    // San Fernando Airport (Poro Point): asphalt runway 01/19, taxiways, aprons & helipads
+    // San Fernando Airport (Poro Point): sunlit turf, asphalt runway 01/19, taxiways, aprons & helipads
     layer('aeroway-ground', 'fill', 'aeroway', {
-      'fill-color': '#adc1a7',
-      'fill-opacity': 0.55
+      'fill-color': '#98c45e',
+      'fill-opacity': 0.72
     }, { filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['==', ['get', 'class'], 'aerodrome']] }),
     layer('aeroway-apron', 'fill', 'aeroway', {
       'fill-color': '#c9cbc5',
@@ -390,16 +466,16 @@ const style = {
     }, { minzoom: 12, filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'class'], 'runway']] }),
 
     // =========================================================================
-    // Mapped roads — crisp colored asphalt hierarchy, center stripes & sidewalks
+    // Mapped roads — sunlit warm-cream sidewalks & coastal slate asphalt hierarchy
     // =========================================================================
 
     layer('roads-sidewalk-minor', 'line', 'transportation', {
-      'line-color': '#e2dfd5',
+      'line-color': '#ece8d4',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'],
-        13.2, 1.3,
-        15, ['match', ['get', 'class'], ['service', 'path', 'track'], 2.4, 5.4],
-        17, ['match', ['get', 'class'], ['service', 'path', 'track'], 5.4, 12.6],
-        19, ['match', ['get', 'class'], ['service', 'path', 'track'], 12.2, 27.5]
+        13.2, 1.4,
+        15, ['match', ['get', 'class'], ['service', 'path', 'track'], 2.5, 5.6],
+        17, ['match', ['get', 'class'], ['service', 'path', 'track'], 5.6, 13.0],
+        19, ['match', ['get', 'class'], ['service', 'path', 'track'], 12.6, 28.0]
       ]
     }, {
       minzoom: 13.2,
@@ -411,12 +487,12 @@ const style = {
     }),
 
     layer('roads-sidewalk-major', 'line', 'transportation', {
-      'line-color': '#ece8dc',
+      'line-color': '#f4f0de',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'],
-        10, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 3.5, ['secondary'], 2.4, 1.4],
-        14, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 9.2, ['secondary'], 7.0, 5.6],
-        16, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 20.6, ['secondary'], 16.0, 12.8],
-        19, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 50.0, ['secondary'], 38.5, 31.5]
+        10, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 3.6, ['secondary'], 2.5, 1.5],
+        14, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 9.6, ['secondary'], 7.4, 5.8],
+        16, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 21.4, ['secondary'], 16.6, 13.2],
+        19, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 51.0, ['secondary'], 39.5, 32.0]
       ]
     }, {
       filter: ['all',
@@ -427,7 +503,7 @@ const style = {
     }),
 
     layer('roads-bridge-parapet', 'line', 'transportation', {
-      'line-color': '#f5f9fd',
+      'line-color': '#fbf9ee',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 12, 3.0, 15, 11.5, 18, 32.0]
     }, {
       filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'brunnel'], 'bridge']],
@@ -435,7 +511,7 @@ const style = {
     }),
 
     layer('roads-surface-path', 'line', 'transportation', {
-      'line-color': '#b2aea2',
+      'line-color': '#c4c9b3',
       'line-dasharray': [2.2, 1.4],
       'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 14.0, 0.7, 16, 2.1, 19, 6.2]
     }, {
@@ -445,7 +521,7 @@ const style = {
     }),
 
     layer('roads-surface-service', 'line', 'transportation', {
-      'line-color': '#a6acb3',
+      'line-color': '#b5beb2',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 13.8, 0.85, 15.5, 2.3, 17, 4.8, 19, 10.5]
     }, {
       minzoom: 13.8,
@@ -454,7 +530,7 @@ const style = {
     }),
 
     layer('roads-surface-minor', 'line', 'transportation', {
-      'line-color': '#8c949d',
+      'line-color': '#9da8a4',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 12.8, 0.9, 14, 2.4, 16, 5.5, 19, 18.2]
     }, {
       minzoom: 12.8,
@@ -466,7 +542,7 @@ const style = {
     }),
 
     layer('roads-surface-tertiary', 'line', 'transportation', {
-      'line-color': '#717a84',
+      'line-color': '#77858e',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 11.2, 1.0, 14, 3.8, 16, 9.0, 19, 23.0]
     }, {
       minzoom: 11.2,
@@ -475,7 +551,7 @@ const style = {
     }),
 
     layer('roads-surface-secondary', 'line', 'transportation', {
-      'line-color': '#5d6671',
+      'line-color': '#5f6d78',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 10, 1.6, 14, 5.2, 16, 11.8, 19, 29.0]
     }, {
       filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'class'], 'secondary']],
@@ -483,7 +559,7 @@ const style = {
     }),
 
     layer('roads-surface-major', 'line', 'transportation', {
-      'line-color': '#4b545f',
+      'line-color': '#4b5763',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 10, 2.5, 14, 7.0, 16, 15.8, 19, 39.0]
     }, {
       filter: ['all',
@@ -494,8 +570,8 @@ const style = {
     }),
 
     layer('roads-center-secondary', 'line', 'transportation', {
-      'line-color': '#e6e3d8',
-      'line-opacity': ['interpolate', ['linear'], ['zoom'], 14.2, 0.35, 16, 0.72],
+      'line-color': '#f2efe2',
+      'line-opacity': ['interpolate', ['linear'], ['zoom'], 14.2, 0.38, 16, 0.78],
       'line-dasharray': [2.8, 2.8],
       'line-width': ['interpolate', ['linear'], ['zoom'], 14.2, 0.65, 17, 1.35]
     }, {
@@ -505,8 +581,8 @@ const style = {
     }),
 
     layer('roads-center-major', 'line', 'transportation', {
-      'line-color': '#e8b951',
-      'line-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, 0.45, 15.5, 0.88],
+      'line-color': '#f4c852',
+      'line-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, 0.48, 15.5, 0.90],
       'line-dasharray': [3.4, 2.2],
       'line-width': ['interpolate', ['linear'], ['zoom'], 12.5, 0.75, 16, 1.65, 19, 3.0]
     }, {
@@ -845,19 +921,19 @@ const style = {
       id: 'landmark-labels',
       type: 'symbol',
       source: 'landmarkPoints',
-      minzoom: 11,
+      minzoom: 12.6,
       layout: {
-        ...labelLayout('shortName', ['interpolate', ['linear'], ['zoom'], 11, 11, 16, 13]),
+        ...labelLayout('shortName', ['interpolate', ['linear'], ['zoom'], 12.6, 10.6, 16, 13]),
         'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
-        'text-radial-offset': 0.9,
-        'symbol-sort-key': ['match', ['get', 'shortName'], 'City Hall', 0, 'Cathedral', 1, 'Public Market', 2, 3],
-        'text-max-width': 11,
-        'text-padding': 5
+        'text-radial-offset': 1.05,
+        'symbol-sort-key': ['match', ['get', 'shortName'], 'City Hall', 0, 'Cathedral', 1, 'Public Market', 2, 'CSI Mall', 3, 4],
+        'text-max-width': 10,
+        'text-padding': 9
       },
       paint: {
-        'text-color': '#14324d',
-        'text-halo-color': 'rgba(255,255,255,0.96)',
-        'text-halo-width': 2.0
+        'text-color': '#102924',
+        'text-halo-color': 'rgba(255,255,252,0.97)',
+        'text-halo-width': 2.1
       }
     },
 
@@ -1155,6 +1231,13 @@ map.on('style.load', () => {
   cityBuildings3DLayer.startBackgroundIndexing(() => {
     bgIndexDone = true;
     scheduleFootprintSync(true);
+    // Keep botanical groves clear of every decoded OSM building footprint
+    if (livingCityLayer && typeof livingCityLayer.setFoliageObstacleTest === 'function') {
+      livingCityLayer.setFoliageObstacleTest((lng, lat) => {
+        const m = cityBuildings3DLayer.matchPointSync(lng, lat);
+        return m.status === 'inside_footprint' || (m.nearestDistM !== null && m.nearestDistM < 4.2);
+      });
+    }
   });
 });
 
@@ -1343,55 +1426,74 @@ function applyLightingFrame(w, n = currentNight) {
   landmark3DLayer.setLightingWarmth(w);
   if (typeof cityBuildings3DLayer.setNightFactor === 'function') cityBuildings3DLayer.setNightFactor(n);
   if (typeof landmark3DLayer.setNightFactor === 'function') landmark3DLayer.setNightFactor(n);
+  if (livingCityLayer && typeof livingCityLayer.setLightingWarmth === 'function') livingCityLayer.setLightingWarmth(w);
   if (livingCityLayer && typeof livingCityLayer.setNightFactor === 'function') livingCityLayer.setNightFactor(n);
 
   const dayMix = (dayHex, goldHex, nightHex) => lerpHex(lerpHex(dayHex, goldHex, w), nightHex, n);
   const setPaint = (id, prop, val) => { if (map.getLayer(id)) map.setPaintProperty(id, prop, val); };
 
   if (map.getStyle()) {
-    setPaint('land', 'background-color', dayMix('#dfdfd5', '#dad4c4', '#131b29'));
-    setPaint('farmland', 'fill-color', dayMix('#bbcaab', '#bcc7a5', '#172424'));
-    setPaint('woods', 'fill-color', dayMix('#a6bfa4', '#a9be9f', '#142322'));
-    setPaint('urban-commercial', 'fill-color', dayMix('#d6d6cb', '#d6d0c3', '#192334'));
-    setPaint('urban-commercial', 'fill-outline-color', dayMix('#d0d0c5', '#ccc6b8', '#223047'));
-    setPaint('campus-grounds', 'fill-color', dayMix('#d5dbce', '#d4d6c4', '#182534'));
-    setPaint('beaches', 'fill-color', dayMix('#e8dfc8', '#e9d8b7', '#252c38'));
-    setPaint('grass-parks', 'fill-color', dayMix('#b3c6a7', '#b8c6a5', '#182c27'));
-    setPaint('parks', 'fill-color', dayMix('#a9c29e', '#afc29c', '#162925'));
-    setPaint('pitches', 'fill-color', dayMix('#a2bb99', '#a7bb96', '#183029'));
-    setPaint('sea', 'fill-color', dayMix('#afcbd2', '#afc4c8', '#0a1626'));
-    setPaint('sea-shallow-rim', 'line-color', dayMix('#c0d8db', '#b8cbc9', '#142942'));
-    setPaint('sea-shoreline', 'line-color', dayMix('#dbe7e3', '#dcdcc8', '#274366'));
-    setPaint('rivers', 'line-color', dayMix('#a2c3cb', '#9fbec2', '#10243b'));
-    setPaint('city-outside-mask', 'fill-color', dayMix('#8c9692', '#9b9a8e', '#090f18'));
+    setPaint('land', 'background-color', dayMix('#bbd675', '#c7cf6c', '#13231c'));
+    setPaint('botanical-meadows', 'fill-color', dayMix('#95c45b', '#a3bf55', '#152a1f'));
+    setPaint('botanical-woodlands', 'fill-color', dayMix('#6ba248', '#739b43', '#102218'));
+    setPaint('farmland', 'fill-color', dayMix('#9bc65c', '#a8c256', '#15281f'));
+    setPaint('woods', 'fill-color', dayMix('#619b45', '#699442', '#0f2419'));
+    setPaint('civic-greens', 'fill-color', dayMix('#86ba56', '#91b651', '#14261c'));
+    setPaint('urban-commercial', 'fill-color', dayMix('#e6ecd0', '#e8e0b6', '#192632'));
+    setPaint('urban-commercial', 'fill-outline-color', dayMix('#ceda9e', '#d0cf90', '#223344'));
+    setPaint('campus-grounds', 'fill-color', dayMix('#d0e199', '#d6da8f', '#16282a'));
+    setPaint('beaches', 'fill-color', dayMix('#f6eed4', '#f4ddb4', '#252e38'));
+    setPaint('grass-parks', 'fill-color', dayMix('#80b852', '#8cb54e', '#162d22'));
+    setPaint('parks', 'fill-color', dayMix('#6ba548', '#76a145', '#13291e'));
+    setPaint('pitches', 'fill-color', dayMix('#5d9941', '#68953f', '#143022'));
+    setPaint('aeroway-ground', 'fill-color', dayMix('#96c25c', '#a1be57', '#152820'));
+    setPaint('sea', 'fill-color', dayMix('#3a8d9e', '#3b8295', '#091826'));
+    setPaint('sea-shallow-rim', 'line-color', dayMix('#5ab0be', '#5ea6b2', '#132c45'));
+    setPaint('sea-shoreline', 'line-color', dayMix('#e9f5f0', '#ece8d3', '#27486a'));
+    setPaint('rivers', 'line-color', dayMix('#499cae', '#4b92a3', '#10263c'));
+    setPaint('city-outside-mask', 'fill-color', dayMix('#6e8d5e', '#7e8e5c', '#091118'));
+
+    // Smooth atmospheric sky gradient at pitched 3D angles (Day -> Golden Hour -> Midnight)
+    if (typeof map.setSky === 'function') {
+      try {
+        map.setSky({
+          'sky-color': dayMix('#8fc4da', '#6b8eb3', '#081224'),
+          'sky-horizon-blend': 0.55,
+          'horizon-color': dayMix('#e7f2e4', '#f4c895', '#162942'),
+          'horizon-fog-blend': 0.45,
+          'fog-color': dayMix('#dce9da', '#e8d2af', '#0e1b2e'),
+          'fog-ground-blend': 0.85
+        });
+      } catch { /* Sky optional on older GPUs. */ }
+    }
 
     // Roads & sidewalks smoothly shift into sleek midnight asphalt with luminous warm amber highway lines
-    setPaint('roads-sidewalk-minor', 'line-color', dayMix('#e2dfd5', '#ddd8ca', '#263245'));
-    setPaint('roads-sidewalk-major', 'line-color', dayMix('#ece8dc', '#e7e0cf', '#2c3a50'));
-    setPaint('roads-bridge-parapet', 'line-color', dayMix('#f5f9fd', '#f3efe4', '#465c7d'));
-    setPaint('roads-surface-path', 'line-color', dayMix('#b2aea2', '#aea79a', '#242e3d'));
-    setPaint('roads-surface-service', 'line-color', dayMix('#a6acb3', '#a2a5ab', '#253042'));
-    setPaint('roads-surface-minor', 'line-color', dayMix('#8c949d', '#8a8f97', '#293548'));
-    setPaint('roads-surface-tertiary', 'line-color', dayMix('#717a84', '#70767e', '#243043'));
-    setPaint('roads-surface-secondary', 'line-color', dayMix('#5d6671', '#5c636d', '#1f2a3b'));
-    setPaint('roads-surface-major', 'line-color', dayMix('#4b545f', '#4b525c', '#182231'));
-    setPaint('roads-center-secondary', 'line-color', dayMix('#e6e3d8', '#e8e0cf', '#607696'));
-    setPaint('roads-center-major', 'line-color', dayMix('#e8b951', '#f0ba47', '#f5c556'));
+    setPaint('roads-sidewalk-minor', 'line-color', dayMix('#ece8d4', '#e6dfc7', '#263245'));
+    setPaint('roads-sidewalk-major', 'line-color', dayMix('#f4f0de', '#eee4ca', '#2c3a50'));
+    setPaint('roads-bridge-parapet', 'line-color', dayMix('#fbf9ee', '#f6f0dc', '#465c7d'));
+    setPaint('roads-surface-path', 'line-color', dayMix('#c4c9b3', '#c0c2a8', '#242e3d'));
+    setPaint('roads-surface-service', 'line-color', dayMix('#b5beb2', '#b0b5a6', '#253042'));
+    setPaint('roads-surface-minor', 'line-color', dayMix('#9da8a4', '#9aa19a', '#293548'));
+    setPaint('roads-surface-tertiary', 'line-color', dayMix('#77858e', '#768087', '#243043'));
+    setPaint('roads-surface-secondary', 'line-color', dayMix('#5f6d78', '#5e6972', '#1f2a3b'));
+    setPaint('roads-surface-major', 'line-color', dayMix('#4b5763', '#4b5560', '#182231'));
+    setPaint('roads-center-secondary', 'line-color', dayMix('#f2efe2', '#f0e7d0', '#607696'));
+    setPaint('roads-center-major', 'line-color', dayMix('#f4c852', '#f7c148', '#f5c556'));
 
     // Crisp label contrast in both Day Mode and Night Mode
     const isDarkText = n >= 0.45;
-    setPaint('landmark-labels', 'text-color', isDarkText ? '#f5ecd5' : '#14324d');
-    setPaint('landmark-labels', 'text-halo-color', isDarkText ? 'rgba(9,16,30,0.92)' : 'rgba(255,255,255,0.96)');
-    setPaint('community-names', 'text-color', isDarkText ? '#e6eefb' : '#203242');
-    setPaint('community-names', 'text-halo-color', isDarkText ? '#0b1424' : '#fffefa');
-    setPaint('official-names', 'text-color', isDarkText ? '#f8e3cb' : '#203242');
-    setPaint('official-names', 'text-halo-color', isDarkText ? '#0b1424' : '#fffefa');
-    setPaint('streetnames-minor', 'text-color', isDarkText ? '#cad6ea' : '#26303a');
-    setPaint('streetnames-minor', 'text-halo-color', isDarkText ? '#0d1727' : '#f9f8f2');
-    setPaint('place-labels', 'text-color', isDarkText ? '#d6e3f7' : '#163858');
-    setPaint('place-labels', 'text-halo-color', isDarkText ? 'rgba(10,18,32,0.90)' : 'rgba(246,251,255,0.94)');
-    setPaint('water-labels', 'text-color', isDarkText ? '#7aa4c9' : '#526d77');
-    setPaint('water-labels', 'text-halo-color', isDarkText ? '#0a1626' : '#d2e2e4');
+    setPaint('landmark-labels', 'text-color', isDarkText ? '#f5ecd5' : '#102924');
+    setPaint('landmark-labels', 'text-halo-color', isDarkText ? 'rgba(9,16,30,0.92)' : 'rgba(255,255,252,0.97)');
+    setPaint('community-names', 'text-color', isDarkText ? '#e6eefb' : '#132620');
+    setPaint('community-names', 'text-halo-color', isDarkText ? '#0b1424' : 'rgba(255,255,252,0.97)');
+    setPaint('official-names', 'text-color', isDarkText ? '#f8e3cb' : '#132620');
+    setPaint('official-names', 'text-halo-color', isDarkText ? '#0b1424' : 'rgba(255,255,252,0.97)');
+    setPaint('streetnames-minor', 'text-color', isDarkText ? '#cad6ea' : '#1e2f2b');
+    setPaint('streetnames-minor', 'text-halo-color', isDarkText ? '#0d1727' : '#f9f8f0');
+    setPaint('place-labels', 'text-color', isDarkText ? '#d6e3f7' : '#12312a');
+    setPaint('place-labels', 'text-halo-color', isDarkText ? 'rgba(10,18,32,0.90)' : 'rgba(250,253,245,0.95)');
+    setPaint('water-labels', 'text-color', isDarkText ? '#7aa4c9' : '#e6f7fa');
+    setPaint('water-labels', 'text-halo-color', isDarkText ? '#0a1626' : '#266878');
     setPaint('barangay-names', 'text-color', isDarkText ? '#c9daf5' : '#123d60');
     setPaint('barangay-names', 'text-halo-color', isDarkText ? 'rgba(10,18,32,0.92)' : 'rgba(255,253,245,0.95)');
     setPaint('selected-label', 'text-color', isDarkText ? '#fff4d6' : '#0f2a44');
