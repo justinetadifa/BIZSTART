@@ -52,6 +52,9 @@ function sfc_render_head(string $title, array $context, array $bodyData = []): v
   <script defer src="<?= $e($context['assetBase']) ?>/js/mce-active-weights.js<?= sfc_asset_version('js/mce-active-weights.js') ?>"></script>
   <?php endif; ?>
   <script src="<?= $e($context['assetBase']) ?>/js/investor-view.js<?= sfc_asset_version('js/investor-view.js') ?>"></script>
+  <?php if (in_array($page, ['city-explorer', 'broker-workspace'], true)): ?>
+  <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/zoning-land-values.css<?= sfc_asset_version('css/zoning-land-values.css') ?>">
+  <?php endif; ?>
   <?php if ($legacy): ?>
   <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/portal.css">
   <link rel="stylesheet" href="<?= $e($context['assetBase']) ?>/css/blue-button.css<?= sfc_asset_version('css/blue-button.css') ?>">

@@ -705,7 +705,7 @@ export function investorBriefReportMarkup(property, options = {}, calc) {
         ['Building / floor area', floor ? `${fmt(floor)} m²` : isBuilding ? 'Floor area not recorded' : 'Not recorded'],
         ['Boundary record', boundary ? 'Recorded outline (GIS polygon)' : 'Pin reference · boundary not drawn'],
         ['Listing review', review],
-        ['Statutory valuation (BIR)', birVal ? `PHP ${fmt(birVal)} / m² (Statutory tax baseline · distinct from commercial asking terms)` : 'Tax baseline unrecorded'],
+        ['Listing-recorded BIR valuation evidence', birVal ? `PHP ${fmt(birVal)} / m² · source applicability needs verification` : 'Unrecorded'],
         ['Coordinates · WGS 84', coords],
         ['Last updated', dateLabel(property.updatedAt)],
         ['Before committing', priorities[2]],
@@ -800,26 +800,18 @@ export function caoReportMarkup(property, options = {}, calc) {
   const frontage = numeric(property.roadFrontageM ?? property.road_frontage_m ?? parcel.observations?.road_frontage_m) ?? 12.0;
   const carriageway = numeric(property.carriagewayWidthM ?? property.carriageway_width_m ?? parcel.observations?.carriageway_width_m) ?? 8.0;
 
-  // Commercial Asking Terms vs Statutory Zonal Valuation (Clearly Distinguished)
-  const purpose = property.listingPurpose || 'sale';
-  const isLease = purpose === 'lease';
-  const commercialPrice = numeric(Object.hasOwn(property, 'salePrice') ? property.salePrice : property.price);
-  const leasePrice = numeric(property.leasePrice ?? property.lease_price);
-  const commercialQuote = isLease
-    ? (leasePrice !== null ? `PHP ${fmt(leasePrice)} / month` : 'Price on request')
-    : (commercialPrice !== null ? `PHP ${fmt(commercialPrice)}` : 'Price on request');
-  const commercialUnitRate = isLease
-    ? (leasePrice !== null && areaSqm ? `PHP ${fmt(leasePrice / areaSqm, 2)} / m² / month` : 'Rate pending')
-    : (commercialPrice !== null && areaSqm ? `PHP ${fmt(commercialPrice / areaSqm, 2)} / m²` : 'Rate pending');
+  // Listing terms and land valuation evidence are separate inputs.
+  const askingTerms = listingPriceEntries(property);
+  const askingSaleRate = salePricePerSqm(property);
 
-  // Statutory Valuation Baseline (BIR Department Order / Ordinance 2018-06)
-  const birZonalPerSqm = numeric(property.birZonalPerSqm ?? property.bir_zonal_per_sqm ?? details.property_cost_market_competitiveness?.raw?.bir_value_sqm ?? details.economic_viability?.raw?.bir_value_sqm) ?? 4500.0;
-  const birZonalTotal = numeric(property.birZonalTotal ?? property.bir_zonal_total) ?? (areaSqm ? birZonalPerSqm * areaSqm : 4500.0 * 500);
-  const rptAssessmentLevel = /industrial/i.test(property.category || '') ? 0.50 : (/residential/i.test(property.category || '') ? 0.20 : 0.50);
-  const assessedValueRpt = birZonalTotal * rptAssessmentLevel;
-  const commercialPerSqmNum = areaSqm && commercialPrice ? commercialPrice / areaSqm : null;
-  const variancePct = commercialPerSqmNum && birZonalPerSqm ? ((commercialPerSqmNum - birZonalPerSqm) / birZonalPerSqm * 100) : null;
-  const varianceText = variancePct !== null ? `${variancePct >= 0 ? '+' : ''}${variancePct.toFixed(1)}%` : 'Baseline pending';
+  const observations = parcel.observations || {};
+  const attached = property.landValueReference;
+  const attachedRate = positive(attached?.sourceRate);
+  const listedBir = positive(observations.bir_zonal_value);
+  const assessedValue = observations.lgu_valuation_type === 'assessed_value' ? positive(observations.lgu_valuation_amount) : null;
+  const referenceRate = attachedRate ? `PHP ${fmt(attachedRate)} / ${attached.sourceUnit}` : listedBir ? `PHP ${fmt(listedBir)} / m²` : 'Reference unavailable';
+  const valuationSource = attached ? [attached.source?.document, attached.source?.version, attached.worksheet, attached.row && `row ${attached.row}`].filter(Boolean).join(' · ')
+    : observations.bir_source || '';
 
   // Zoning Compatibility & Gatekeeper
   const zoning = releaseProperty.criteriaDetails?.zoning_compatibility || details.zoning_compatibility || {};
@@ -881,12 +873,12 @@ export function caoReportMarkup(property, options = {}, calc) {
       <div class="brief-section-heading">
         <span class="brief-eyebrow" style="color:#1e3a8a;">SECTION 01 · PROPERTY IDENTIFICATION &amp; VALUATION RECONCILIATION</span>
         <h1 style="font-size:22pt;margin-bottom:1mm;">${esc(property.name)}</h1>
-        <p style="font-size:8.5pt;color:#475569;margin-bottom:3mm;">Authoritative cadastral record, statutory valuation baseline, and commercial terms reconciliation.</p>
+        <p style="font-size:8.5pt;color:#475569;margin-bottom:3mm;">Property records, listing asking terms and valuation evidence.</p>
       </div>
 
       <div class="brief-listing-strip" style="background:#f8fafc;padding:2.5mm 4mm;border:1px solid #e2e8f0;border-radius:2mm;margin-bottom:4mm;">
         <div><strong>Ref:</strong> ${esc(reference)} <i>|</i> <strong>Title / Lot:</strong> ${esc(titleNo)} <i>|</i> <strong>Tax Dec:</strong> ${esc(taxDecNo)}</div>
-        <span class="brief-pill" style="background:#e0e7ff;color:#3730a3;border-color:#c7d2fe;">${esc(purpose === 'lease' ? 'For Lease' : (purpose === 'both' ? 'For Sale or Lease' : 'For Sale'))}</span>
+        <span class="brief-pill" style="background:#e0e7ff;color:#3730a3;border-color:#c7d2fe;">${esc(listingPurposeLabel(property))}</span>
       </div>
 
       <div class="brief-two-col" style="gap:6mm;margin-bottom:4mm;">
@@ -918,44 +910,28 @@ export function caoReportMarkup(property, options = {}, calc) {
       </div>
 
       <div style="margin-top:2mm;border:1.5pt solid #cbd5e1;border-radius:2.5mm;padding:4mm;background:#f8fafc;">
-        <span class="brief-eyebrow" style="color:#0f172a;margin-bottom:2mm;font-size:8pt;">VALUATION RECONCILIATION: ASKING TERMS VS. STATUTORY TAX BASE</span>
+        <span class="brief-eyebrow" style="color:#0f172a;margin-bottom:2mm;font-size:8pt;">ASKING TERMS AND LAND VALUATION EVIDENCE</span>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-bottom:3mm;">
           <div style="background:#ffffff;border:1px solid #cbd5e1;padding:3mm;border-radius:2mm;">
             <span class="brief-eyebrow" style="color:#64748b;font-size:7pt;">COMMERCIAL ASKING TERMS (OWNER / BROKER)</span>
-            <div style="font-size:14pt;font-weight:700;color:#0f172a;margin:1mm 0;">${esc(commercialQuote)}</div>
-            <div style="font-size:8pt;color:#475569;">Rate: <strong>${esc(commercialUnitRate)}</strong></div>
+            ${askingTerms.map(term => `<div style="font-size:10pt;font-weight:700;color:#0f172a;margin:1mm 0;">${term.kind === 'lease' ? 'Asking rent' : 'Asking price'} · ${esc(term.value)}</div>`).join('')}
+            ${askingSaleRate === null ? '' : `<div style="font-size:8pt;color:#475569;">Sale rate · <strong>PHP ${fmt(askingSaleRate)} / m²</strong></div>`}
             <p style="font-size:7pt;color:#64748b;margin-top:1.5mm;line-height:1.35;">Commercial terms established by private owner or listing broker. Subject to negotiation and private transaction covenants.</p>
           </div>
 
           <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:3mm;border-radius:2mm;">
-            <span class="brief-eyebrow" style="color:#1e40af;font-size:7pt;">STATUTORY ZONAL VALUATION (BIR / CAO TAX BASE)</span>
-            <div style="font-size:14pt;font-weight:700;color:#1e3a8a;margin:1mm 0;">PHP ${fmt(birZonalTotal)}</div>
-            <div style="font-size:8pt;color:#1e40af;">Statutory Benchmark: <strong>PHP ${fmt(birZonalPerSqm)} / m²</strong></div>
-            <p style="font-size:7pt;color:#3b82f6;margin-top:1.5mm;line-height:1.35;">Official statutory tax benchmark under Ordinance 2018-06 and BIR Revenue District Office No. 8 Schedule of Zonal Values.</p>
+            <span class="brief-eyebrow" style="color:#1e40af;font-size:7pt;">${attached?.kind === 'smv' ? 'CITY ASSESSOR VALUATION REFERENCE' : 'BIR VALUATION REFERENCE'}</span>
+            <div style="font-size:14pt;font-weight:700;color:#1e3a8a;margin:1mm 0;">${esc(referenceRate)}</div>
+            <p style="font-size:7pt;color:#1e40af;margin-top:1.5mm;line-height:1.35;">${attached ? 'Broker-submitted reference for city review.' : listedBir ? 'Listing-recorded evidence.' : 'Check the published schedule for this parcel.'}${attached?.source?.current === false ? ' Historical schedule.' : ''}</p>
+            ${valuationSource ? `<p style="font-size:7pt;color:#1e40af;">${esc(valuationSource)}</p>` : ''}
           </div>
         </div>
 
-        <table class="brief-table" style="font-size:8pt;width:100%;margin-top:1mm;">
-          <thead>
-            <tr><th>Valuation Parameter</th><th>Statutory Benchmark</th><th>Commercial Terms</th><th>Variance / Spread</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Unit Rate Comparison</th>
-              <td>PHP ${fmt(birZonalPerSqm)} / m²</td>
-              <td>${esc(commercialUnitRate)}</td>
-              <td><strong>${esc(varianceText)}</strong></td>
-            </tr>
-            <tr>
-              <th>Statutory RPT Assessed Value (50% Level)</th>
-              <td><strong>PHP ${fmt(assessedValueRpt)}</strong></td>
-              <td>N/A (Private Asking Price)</td>
-              <td>Statutory Assessment Base</td>
-            </tr>
-          </tbody>
-        </table>
+        <table class="brief-table" style="font-size:8pt;width:100%;margin-top:1mm;"><tbody>
+          <tr><th>Recorded RPT assessed value</th><td>${assessedValue === null ? 'Unrecorded' : `PHP ${fmt(assessedValue)}`}</td></tr>
+        </tbody></table>
         <p style="font-size:7pt;color:#64748b;margin:2mm 0 0;line-height:1.4;">
-          <strong>Statutory Appraisal Note:</strong> Commercial asking terms reflect market expectations. The statutory zonal baseline serves as the official threshold for local transfer taxes and Real Property Tax (RPT) assessments under RA 7160.
+          <strong>Valuation source:</strong> Confirm the applicable schedule, class and parcel coverage in Zoning &amp; Land Values.
         </p>
       </div>
     </section>
@@ -1137,7 +1113,7 @@ export function caoReportMarkup(property, options = {}, calc) {
           <li><strong>Republic Act No. 7160</strong> (Local Government Code of 1991, Title II: Real Property Taxation &amp; Assessment).</li>
           <li><strong>City Ordinance No. 2018-06</strong> (Comprehensive Zoning Regulations of the City of San Fernando, La Union).</li>
           <li><strong>City Comprehensive Land Use Plan (CLUP 2018–2027)</strong>, Sangguniang Panlungsod Approved.</li>
-          <li><strong>BIR Department Order No. 042-2023</strong> / Revenue District Office No. 8 Schedule of Zonal Values.</li>
+          ${attached?.source ? `<li>${esc([attached.source.issuer, attached.source.document, valuationSource].filter(Boolean).join(' · '))}</li>` : ''}
           <li><strong>Mines &amp; Geosciences Bureau (MGB) Region I</strong> 1:10,000 Scale Geohazard Assessment Framework.</li>
         </ul>
       </div>
@@ -3693,7 +3669,10 @@ export function propertyDetailsMarkup(property, options) {
         <div class="pd-m-gallery">
           <div class="pd-m-section-row">
             <h2 class="pd-m-heading">Gallery</h2>
-            <a class="pd-m-gallery-map-link" href="${sectionHref('propertyLocationSection')}">Explore 3D Map ↗</a>
+            <div class="pd-m-gallery-links">
+              <a class="pd-m-gallery-map-link" href="${sectionHref('propertyLocationSection')}">Explore 3D Map ↗</a>
+              <a class="pd-m-gallery-map-link" href="${esc(path(`property-explorer.php?zoning=1&propertyId=${encodeURIComponent(property.id)}`))}">Zoning &amp; Land Values ↗</a>
+            </div>
           </div>
           <div class="pd-m-gallery-strip" role="list" aria-label="Property gallery photos">
             ${mobileImages.map((src, idx) => `

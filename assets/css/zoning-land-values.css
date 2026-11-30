@@ -1,0 +1,95 @@
+.zlv-map-toggle { white-space: nowrap; }
+.zlv-map-toggle[aria-expanded="true"] { background: #172743 !important; color: #fff !important; }
+.zlv-map-coverage { z-index: 325; pointer-events: none; }
+.zlv-map-hatch { position: absolute; top: 0; left: 0; pointer-events: none; }
+.zlv-map-coverage[hidden], .zlv-panel[hidden], .zlv-panel [hidden] { display: none !important; }
+.zlv-is-open .locus-pin .pin-dot { display: none !important; }
+.zlv-is-open .locus-pin .pin-iai-badge { background: #e9eef5 !important; color: #243b5a !important; }
+
+.zlv-panel {
+  background: #fff;
+  color: #1d2e49;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.city-map-stage > .zlv-panel {
+  position: absolute;
+  z-index: 720;
+  inset: 61px 12px 14px auto;
+  width: min(400px, 68%);
+  border-radius: 16px;
+  border: 1px solid #dae3ef;
+  box-shadow: 0 16px 36px #14284238;
+}
+
+.zlv-heading, .zlv-section-heading, .zlv-input-row { display: flex; align-items: center; gap: 9px; }
+.zlv-heading, .zlv-section-heading { justify-content: space-between; }
+.zlv-heading { padding: 12px 16px; border-bottom: 1px solid #dfe7f2; }
+.zlv-heading h2, .zlv-section h3 { margin: 0; font-weight: 750; color: #162743; }
+.zlv-heading h2 { font-size: 19px; line-height: 1.25; }
+.zlv-section h3 { font-size: 14px; }
+.zlv-heading p, .zlv-section p, .zlv-address p { margin: 4px 0; }
+.zlv-heading p, .zlv-source, .zlv-reference-type { color: #52627a; }
+.zlv-close { flex: 0 0 36px; height: 36px; border: 1px solid #d8e2ee; border-radius: 50%; background: #fff; color: #243b5a; font: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+.zlv-scroll { padding: 12px 16px 16px; overflow-y: auto; min-height: 0; overscroll-behavior-y: contain; scrollbar-width: thin; }
+.zlv-panel label { display: block; font-weight: 650; }
+.zlv-panel input, .zlv-panel select { min-width: 0; min-height: 38px; border: 1px solid #c8d5e4; border-radius: 8px; padding: 7px 9px; color: #142745; background: #fff; font: inherit; }
+.zlv-panel input { width: 100%; }
+.zlv-panel label + input, .zlv-input-row { margin-top: 5px; }
+.zlv-panel :is(button, a, input, select, summary):focus-visible { outline: 2px solid #245d9a; outline-offset: 2px; }
+.zlv-button { display: inline-flex; align-items: center; min-height: 38px; flex-shrink: 0; padding: 6px 11px; border: 1px solid #172743; border-radius: 8px; background: #172743; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.zlv-button-secondary { margin-top: 8px; border-color: #c8d5e4; background: #fff; color: #213d62; }
+.zlv-address { margin: 8px 0; }
+.zlv-address summary { color: #224f7b; cursor: pointer; font-weight: 650; }
+.zlv-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.zlv-fields input { display: block; margin-top: 2px; }
+.zlv-legend { display: flex; flex-wrap: wrap; gap: 5px 10px; margin: 11px 0; padding: 8px; background: #f4f6f9; border-radius: 8px; font-size: 11px; }
+.zlv-legend > strong, .zlv-legend > div { flex-basis: 100%; }
+.zlv-legend > div { display: flex; flex-wrap: wrap; gap: 5px 10px; }
+.zlv-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.zlv-legend i { width: 11px; height: 11px; flex: 0 0 11px; background: var(--zlv-swatch); border: 1px solid #16274340; border-radius: 2px; }
+.zlv-legend i.zlv-unknown-swatch { background: repeating-linear-gradient(135deg, #707985 0 1px, #e5e7eb 1px 4px); }
+.zlv-legend i.zlv-price-swatch { width: 16px; flex-basis: 16px; border-radius: 8px; border-color: #52627a; background: #fff; }
+.zlv-selection { padding: 8px 10px; margin: 10px 0; border-radius: 8px; background: #eef3f9; font-weight: 700; }
+.zlv-message { margin: 6px 0; color: #52627a; }
+.zlv-section { padding: 10px 0; border-top: 1px solid #dfe7f2; }
+.zlv-district { padding: 5px 0; }
+.zlv-unit { display: inline-flex !important; align-items: center; gap: 4px; white-space: nowrap; font-size: 11px; }
+.zlv-unit select { min-height: 32px; padding: 4px; }
+.zlv-options, .zlv-issues { padding: 0; margin: 5px 0; }
+.zlv-options { list-style: none; display: grid; gap: 3px; }
+.zlv-options button { width: 100%; padding: 6px 8px; background: #f5f8fb; border: 1px solid #dfe7f2; border-radius: 7px; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.zlv-options button:hover { background: #eaf1f9; }
+.zlv-options small { display: block; color: #52627a; }
+.zlv-issues { padding-left: 17px; list-style: disc; }
+.zlv-reference { border: 1px solid #dfe7f2; border-radius: 9px; margin-top: 7px; padding: 8px; overflow-wrap: anywhere; }
+.zlv-reference > strong, .zlv-asking strong, .zlv-reference-type { display: block; }
+.zlv-reference > strong, .zlv-asking strong { font-size: 15px; }
+.zlv-reference-state { color: #774a0d; font-weight: 700; }
+.zlv-source { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding-top: 3px; font-size: 11px; }
+.zlv-source span { flex-basis: 100%; }
+.zlv-panel a { color: #164f87; text-decoration: underline; text-underline-offset: 2px; font-weight: 650; }
+.zlv-with-asking { display: grid; grid-template-columns: minmax(0, 1fr) minmax(88px, 30%); align-items: start; gap: 7px; }
+.zlv-asking { display: grid; gap: 8px; border-radius: 9px; margin-top: 7px; background: #eff3f8; padding: 9px; overflow-wrap: anywhere; }
+.zlv-asking span { display: block; font-size: 11px; font-weight: 650; }
+.zlv-use-status { display: inline-block; padding: 3px 8px; border-radius: 99px; background: #f6ecd7; color: #75470a; font-weight: 750; }
+.zlv-use-status[data-status="permitted"] { background: #e0f1e7; color: #206039; }
+.zlv-use-status[data-status="prohibited"] { background: #f8e5e8; color: #862535; }
+.zlv-broker-control { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0; }
+.zlv-dialog { width: min(565px, calc(100% - 24px)); max-height: min(780px, calc(100dvh - 32px)); padding: 0; border: 1px solid #dae3ef; border-radius: 16px; background: #fff; box-shadow: 0 18px 48px #18294444; }
+.zlv-dialog::backdrop { background: #12254170; }
+.zlv-dialog .zlv-panel { max-height: min(778px, calc(100dvh - 34px)); }
+
+@media (max-width: 760px) {
+  .city-map-stage.zlv-is-open { scroll-margin-top: 75px; }
+  .city-map-controls:has(.zlv-map-toggle) { flex-wrap: wrap !important; row-gap: 5px !important; }
+  .city-map-stage > .zlv-panel { position: fixed; inset: auto 0 0; z-index: 1500; width: 100%; max-height: min(62dvh, 580px); border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .zlv-heading { padding-block: 8px; }
+  .zlv-heading h2 { font-size: 17px; }
+  .zlv-map-toggle { text-wrap: balance; white-space: normal; line-height: 1.1; }
+}

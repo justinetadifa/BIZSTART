@@ -10,6 +10,7 @@ use App\Support\PropertyAssessment;
 use App\Support\AutomaticPropertyAssessment;
 use App\Support\PropertyNearby;
 use App\Support\PropertyParcel;
+use App\Support\ZoningLandValueService;
 use InvalidArgumentException;
 use OutOfBoundsException;
 use PDO;
@@ -192,6 +193,29 @@ final class PropertyRepository
         return $this->presentProperties($this->hydrateProperties([$this->rawPropertyRow($propertyId, $user, true)]), $user)[0];
     }
 
+    public function landValueLocation(int $propertyId, ?array $user): array
+    {
+        $row = $this->rawPropertyRow($propertyId, $user);
+        $parcel = $this->decodeJson($row['parcel_json'] ?? '{}');
+        $referenceId = (int) ($row['land_value_reference_id'] ?? 0);
+        return [
+            'id' => $propertyId,
+            'name' => $row['name'],
+            'lat' => float_or_null($row['lat']),
+            'lng' => float_or_null($row['lng']),
+            'barangay' => $row['barangay'],
+            'geometry' => $parcel['boundary']['geometry'] ?? null,
+            'askingPrices' => ListingPresentation::prices([
+                'listingPurpose' => $row['listing_purpose'] ?? 'sale',
+                'salePrice' => $row['price'],
+                'leasePrice' => $row['lease_price'],
+                'leasePeriod' => $row['lease_period'],
+                'leasePriceUnit' => $row['lease_price_unit'],
+            ]),
+            'attachedReference' => $referenceId > 0 ? (new ZoningLandValueService($this->pdo))->attachedReference($referenceId) : null,
+        ];
+    }
+
     public function create(array $payload, ?array $actor = null): array
     {
         $property = $this->normalizePropertyPayload($payload);
@@ -222,6 +246,7 @@ final class PropertyRepository
         try {
             $statement->execute($property);
             $propertyId = (int) $this->pdo->lastInsertId();
+            $this->saveLandValueReference($propertyId, $payload, $actor);
 
             $gallery = isset($payload['gallery_images']) && is_array($payload['gallery_images']) ? $payload['gallery_images'] : [];
             $this->syncPropertyMedia($propertyId, $property['image_url'], $property['name'], $gallery, null, false, $payload['cover_media_id'] ?? null, $payload['cover_image_path'] ?? null);
@@ -308,6 +333,7 @@ final class PropertyRepository
 
         try {
             $statement->execute($property);
+            $this->saveLandValueReference($propertyId, $payload, $actor);
             $gallery = isset($payload['gallery_images']) && is_array($payload['gallery_images']) ? $payload['gallery_images'] : [];
             $retainedMediaIds = isset($payload['retained_media_ids']) ? (array) $payload['retained_media_ids'] : null;
             $removeImage = filter_var($payload['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -322,6 +348,29 @@ final class PropertyRepository
             throw $exception;
         }
         return $result;
+    }
+
+    private function saveLandValueReference(int $propertyId, array $payload, ?array $actor): void
+    {
+        if (($actor['role'] ?? '') !== 'seller' || !array_key_exists('land_value_reference_id', $payload)) {
+            return;
+        }
+        $input = $payload['land_value_reference_id'];
+        $referenceId = $input === '' || $input === null ? null : filter_var($input, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($referenceId === false) {
+            throw new InvalidArgumentException('Choose a valid land value reference.');
+        }
+        $current = $this->pdo->prepare('SELECT land_value_reference_id FROM properties WHERE id = ? FOR UPDATE');
+        $current->execute([$propertyId]);
+        $existing = $current->fetchColumn();
+        if ($referenceId === ($existing === null ? null : (int) $existing)) {
+            return;
+        }
+        if ($referenceId !== null && (new ZoningLandValueService($this->pdo))->attachableReference($referenceId, true) === null) {
+            throw new InvalidArgumentException('Choose a land value reference from a current published schedule.');
+        }
+        $update = $this->pdo->prepare('UPDATE properties SET land_value_reference_id = ? WHERE id = ?');
+        $update->execute([$referenceId, $propertyId]);
     }
 
     public function delete(int $propertyId, ?array $actor = null): void
@@ -640,6 +689,8 @@ final class PropertyRepository
         }
 
         $propertyIds = array_map(static fn (array $row): int => (int) $row['id'], $rows);
+        $referenceIds = array_values(array_unique(array_filter(array_column($rows, 'land_value_reference_id'))));
+        $references = $referenceIds === [] ? [] : (new ZoningLandValueService($this->pdo))->attachedReferences($referenceIds);
         $mediaMap = $this->mediaMap($propertyIds);
         $documentRequestSummaryMap = $this->documentRequestSummaryMap($propertyIds);
         $dueDiligenceSummaryMap = $this->dueDiligenceSummaryMap($propertyIds);
@@ -647,7 +698,7 @@ final class PropertyRepository
         $priceBenchmarkMap = $this->priceBenchmarkMap();
         $assessmentRanks = $this->assessmentRanks();
 
-        return array_map(function (array $row) use ($mediaMap, $documentRequestSummaryMap, $dueDiligenceSummaryMap, $groundTruthSummaryMap, $priceBenchmarkMap, $assessmentRanks): array {
+        return array_map(function (array $row) use ($mediaMap, $documentRequestSummaryMap, $dueDiligenceSummaryMap, $groundTruthSummaryMap, $priceBenchmarkMap, $assessmentRanks, $references): array {
             $propertyId = (int) $row['id'];
             $media = $mediaMap[$propertyId] ?? [];
             $hasMedia = !empty($media) || !empty($row['image_url']);
@@ -786,6 +837,7 @@ final class PropertyRepository
                 'assessmentTags' => $this->decodeJson($row['assessment_tags_json'] ?? '[]'),
                 'nearbyProperties' => $this->decodeJson($row['nearby_properties_json'] ?? '[]'),
                 'parcel' => $this->decodeJson($row['parcel_json'] ?? '{}'),
+                'landValueReference' => $references[(int) ($row['land_value_reference_id'] ?? 0)] ?? null,
                 'contactMode' => (string) ($row['contact_mode'] ?? 'open_listing'),
                 'contactBrokerUserId' => int_or_null($row['contact_broker_user_id'] ?? null),
                 'brokerContact' => ($row['contact_broker_status'] ?? null) === 'verified' ? [

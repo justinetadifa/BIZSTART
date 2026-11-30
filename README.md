@@ -50,6 +50,8 @@ The site visit counter uses persisted visits, counted once per browser session i
 
 CLUP results are preliminary planning screens. The repository does not contain an authenticated official zoning map or cadastral parcel crosswalk. Final zoning compatibility and locational clearance require the authorized offices. See [CLUP governance](docs/CLUP_GOVERNANCE.md).
 
+Zoning & Land Values adds official-source lookup to the Map Explorer and listing workspaces. See the [migration and publishing workflow](docs/zoning-land-values.md) and [official source inventory](docs/zoning-land-values-official-sources.md).
+
 ## Run locally
 
 The application uses PHP, PDO, MySQL/MariaDB, and JavaScript modules. No Composer or npm installation is required. Enable `pdo_mysql`, `mbstring`, and `fileinfo`; optional integrations can use `curl`.

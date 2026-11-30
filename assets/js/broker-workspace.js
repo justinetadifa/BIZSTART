@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { listingPurposeLabel, listingPriceLabel } from './utils.js';
+import { setupZoningLandValues } from './zoning-land-values.js';
 import './nearby-editor.js';
 
 const byId = (id) => document.getElementById(id);
@@ -16,6 +17,52 @@ propertyWizard?.setNearby(nearby);
 let locationEditor = propertyWizard || window.SFCAdminLocation?.(form, { apiBase, dialog: editor });
 let editorLastStep = form ? Math.max(0, form.querySelectorAll('[data-editor-panel]').length - 1) : (propertyWizard ? 3 : 2);
 let editorStep = 0;
+
+const landValueDialog = byId('brokerLandValuesDialog');
+const landValueInput = form?.querySelector('[data-broker-land-value-id]');
+const landValueLabel = form?.querySelector('[data-broker-land-value-label]');
+const removeLandValue = form?.querySelector('[data-remove-broker-land-value]');
+const openLandValues = form?.querySelector('[data-open-broker-land-values]');
+
+function displayLandValueReference(value, row, modified = false) {
+  if (!landValueInput) return;
+  landValueInput.value = value || '';
+  landValueInput.disabled = !modified;
+  landValueLabel.textContent = value
+    ? [row?.kind === 'bir' ? 'BIR reference selected' : 'Land value reference selected', row?.source?.version, row?.classCode, row?.row && `row ${row.row}`].filter(Boolean).join(' · ')
+    : modified ? 'Reference removed from this draft.' : '';
+  removeLandValue.hidden = !value;
+  if (modified) landValueInput.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+if (landValueDialog && openLandValues) {
+  const view = setupZoningLandValues(byId('brokerLandValues'), {
+    broker: true,
+    close: () => landValueDialog.close(),
+    onAttach(row) {
+      displayLandValueReference(String(row.id), row, true);
+      landValueDialog.close();
+    },
+  });
+  openLandValues.addEventListener('click', () => {
+    const payload = new FormData(form);
+    propertyWizard?.append(payload);
+    let geometry;
+    try { geometry = JSON.parse(payload.get('boundary') || 'null')?.geometry; } catch { /* Existing editor validates the boundary on save. */ }
+    const lat = String(payload.get('lat') || '').trim();
+    const lng = String(payload.get('lng') || '').trim();
+    landValueDialog.showModal();
+    view.open({
+      lat: lat && lng ? lat : null,
+      lng: lat && lng ? lng : null,
+      geometry,
+      barangay: String(payload.get('barangay') || ''),
+      label: String(payload.get('property_name') || '').trim() || 'Listing location',
+    });
+  });
+  landValueDialog.addEventListener('close', () => view.hide());
+  removeLandValue.addEventListener('click', () => displayLandValueReference('', null, true));
+}
 
 function ensureWizard() {
   if (!nearby && window.SFCNearby) {
@@ -787,6 +834,9 @@ function openListing(property = null) {
   if (!form || !editor) return;
   ensureWizard();
   form.reset();
+  const originalReference = property?.landValueReference;
+  const originalReferenceId = String(originalReference?.id || '');
+  displayLandValueReference(originalReferenceId, originalReference);
   toggleSubcatPopover(false);
 
   form.elements.id.value = property?.id || '';
@@ -880,6 +930,10 @@ function openListing(property = null) {
   nearby?.set(property?.nearbyProperties || []);
   automaticAssessment?.setProperty(property);
   const restored = propertyWizard?.setProperty(property);
+  if (landValueInput) {
+    const restoredReferenceId = String(restored?.values?.land_value_reference_id ?? originalReferenceId);
+    displayLandValueReference(restoredReferenceId, restoredReferenceId === originalReferenceId ? originalReference : null, restoredReferenceId !== originalReferenceId);
+  }
   if (restored?.nearby) nearby?.set(restored.nearby);
   updateSubcategories();
   updateAreaCalculation();

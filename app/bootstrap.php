@@ -98,6 +98,7 @@ if ($autoMigrate) {
         SchemaManager::ensure($pdo);
         ClupSchemaManager::ensure($pdo);
     });
+    \App\Core\ZoningLandValueSchema::migrate($pdo);
 }
 if ($autoSeed) {
     AutoSeeder::seedIfNeeded($pdo);
@@ -179,6 +180,7 @@ return [
     'external' => $external,
     'decisionEngine' => $decisionEngine,
     'clup' => $clup,
+    'landValues' => new \App\Support\ZoningLandValueService($pdo),
     'commandCenter' => $commandCenter,
     'config' => $config,
 ];

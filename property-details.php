@@ -20,6 +20,9 @@ sfc_render_header($context, $role === 'guest' ? 'properties' : 'explorer');
             <span aria-current="page">Property details</span>
         </nav>
         <div class="listing-topbar-tools">
+            <?php if (is_string($_GET['id'] ?? null) && preg_match('/^\d{1,10}$/D', $_GET['id'])): ?>
+            <a class="city-button city-button-secondary city-button-small" href="<?= $e(sfc_path('/property-explorer.php?zoning=1&propertyId=' . $_GET['id'])) ?>"><?= sfc_icon('map') ?> Zoning &amp; Land Values</a>
+            <?php endif; ?>
             <?php sfc_investor_view_control($context); ?>
         </div>
     </div>

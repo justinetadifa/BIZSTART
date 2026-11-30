@@ -5,6 +5,7 @@ import { propertyDetailsMarkup, assessmentCalculation, assessmentPresentation, s
 import { initBusinessOpportunities } from './business-opportunities.js';
 import { setupHomeDiscovery } from './home-discovery.js';
 import { createBrowseRestoration } from './browse-restoration.js';
+import { setupExplorerLandValues } from './zoning-land-values.js';
 
 const config = window.SFC_APP_CONFIG || {};
 const page = document.body.dataset.page;
@@ -35,6 +36,7 @@ let mobileCompareMode = 'side';
 let mobileComparePair = [null, null];
 let currentRankingView = 'list';
 let map, markers, tileLayer;
+let explorerLandValues;
 let businessLayer;
 let detailsBusinessLayer;
 let floodLayer, faultLayer;
@@ -1737,6 +1739,7 @@ function createPopupContent(property) {
         ` : ''}
         <div class="locus-popup-footer">
           <a class="locus-popup-btn" href="${path(`property-details.php?id=${property.id}`)}">View details &amp; contact &rarr;</a>
+          <button class="locus-popup-sub-btn" type="button" data-open-zlv-property="${property.id}">Zoning &amp; Land Values</button>
           <a class="locus-popup-sub-btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${property.lat},${property.lng}`)}" target="_blank" rel="noopener" title="Open this location in Google Maps">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             <span>Open in Google Maps &nearr;</span>
@@ -1807,6 +1810,20 @@ function setupMap() {
     maxZoom: 19,
     minZoom: 9,
   }).setView([16.6159, 120.3166], 13);
+  if (page === 'city-explorer') {
+    explorerLandValues = setupExplorerLandValues(map, () => properties);
+    map.getContainer().addEventListener('click', event => {
+      const button = event.target.closest('[data-open-zlv-property]');
+      if (!button) return;
+      map.closePopup();
+      explorerLandValues?.open({ propertyId: Number(button.dataset.openZlvProperty) });
+    });
+    if (params.get('zoning') === '1') {
+      const id = params.get('propertyId');
+      explorerLandValues?.open(/^\d+$/.test(id || '') ? { propertyId: Number(id) } : null, false);
+      document.querySelector('.city-map-stage')?.scrollIntoView({ block: 'nearest' });
+    }
+  }
 
   L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
@@ -2149,6 +2166,11 @@ function renderMarkers() {
     });
 
     marker.on('click', () => {
+      if (explorerLandValues?.isOpen()) {
+        marker.closePopup();
+        explorerLandValues.open({ propertyId: marker.propertyId, label: marker.propertyData.name }, false);
+        return;
+      }
       flyToPropertyMarker(marker.propertyData, marker, true);
     });
 
@@ -3267,9 +3289,9 @@ async function initialize() {
     }
   }
   setupFilters();restoreBrowsingState(browsing?.data);synchronizeInvestorSort();render();
-  if (map) fitMap();
+  if (map && params.get('zoning') !== '1') fitMap();
   else setupMap();
-  restoreBrowsingMap(browsing?.data);
+  if (params.get('zoning') !== '1') restoreBrowsingMap(browsing?.data);
   browsing?.ready();
 }
 

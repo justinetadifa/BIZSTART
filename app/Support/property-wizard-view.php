@@ -635,6 +635,14 @@ $pwSectionIcons = [
 
               <p class="pw-map-status-line" data-location-status role="status">Click the map or enter coordinates above to position the property marker.</p>
               <p class="pw-map-feedback" data-map-feedback="location" role="status" hidden></p>
+              <?php if ($pwUserRole === 'seller'): ?>
+              <div class="zlv-broker-control">
+                <button type="button" class="pw-button pw-button-light pw-button-small" data-open-broker-land-values aria-haspopup="dialog">Check zoning &amp; land value</button>
+                <input type="hidden" name="land_value_reference_id" data-broker-land-value-id disabled>
+                <span data-broker-land-value-label role="status"></span>
+                <button type="button" class="pw-button pw-button-light pw-button-small" data-remove-broker-land-value hidden>Remove reference</button>
+              </div>
+              <?php endif; ?>
 
               <!-- Optional Manual Polygon Vertex Coordinates Drawer -->
               <div class="pw-vertex-editor-drawer" data-vertex-drawer hidden>
@@ -1802,10 +1810,10 @@ $pwSectionIcons = [
                       <!-- 1. BIR Zonal Valuation -->
                       <div class="pw-econ-item" style="border-top: none; padding-top: 0;">
                         <h4 class="pw-econ-section-title">1. BIR Zonal Valuation</h4>
-                        <p class="pw-econ-section-desc">Statutory baseline for conveyance taxes. Enter only if applicable and known.</p>
+                        <p class="pw-econ-section-desc">Listing-recorded evidence. Use Zoning &amp; Land Values to find published source rows.</p>
                         <div class="pw-econ-field-group">
                           <label for="pwBirZonalValue" class="pw-econ-label">BIR zonal value (&#8369;/m&sup2;)</label>
-                          <input id="pwBirZonalValue" name="bir_zonal_value" type="number" min="0" step="0.01" class="pw-econ-input" placeholder="e.g. 7000" data-econ-input="bir_zonal_value">
+                          <input id="pwBirZonalValue" name="bir_zonal_value" type="number" min="0" step="0.01" class="pw-econ-input" data-econ-input="bir_zonal_value">
                         </div>
                         <div class="pw-econ-hint-row">
                           <span class="pw-badge pw-badge-source-req">Source required for verification</span>
@@ -1814,7 +1822,7 @@ $pwSectionIcons = [
 
                         <div class="pw-fields-two-col" style="margin-top: 10px;">
                           <label class="pw-field">BIR Schedule / Department Order Reference
-                            <input name="bir_source" maxlength="500" placeholder="e.g. BIR Department Order No. 042-2024, RDO 003">
+                            <input name="bir_source" maxlength="500" placeholder="Enter the department order and RDO">
                           </label>
                           <label class="pw-field">Reference / Schedule effective date
                             <input name="bir_date" type="date">

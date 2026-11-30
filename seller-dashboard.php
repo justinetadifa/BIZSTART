@@ -212,6 +212,9 @@ $brokerAvatar = $rawAvatar !== '' ? (preg_match('#^(https?:)?/#', $rawAvatar) ? 
   </div>
 </main>
 <?php require __DIR__ . '/app/Support/property-wizard-view.php'; ?>
+<dialog id="brokerLandValuesDialog" class="zlv-dialog" aria-labelledby="brokerLandValues-title">
+    <?php require_once __DIR__ . '/app/Support/zoning-land-values-view.php'; sfc_zoning_land_values_panel(true); ?>
+</dialog>
 <script type="application/json" id="cityAssessmentWeights"><?= json_encode(\App\Support\PropertyAssessment::WEIGHTS) ?></script>
 <script type="application/json" id="brokerCategoryData"><?= json_encode($categories, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
 <script src="<?= htmlspecialchars($context['assetBase'], ENT_QUOTES, 'UTF-8') ?>/js/nearby-editor.js<?= sfc_asset_version('js/nearby-editor.js') ?>" defer></script>

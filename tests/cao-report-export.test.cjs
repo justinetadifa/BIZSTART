@@ -1,15 +1,10 @@
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { resolve } = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 (async () => {
-  const source = readFileSync('assets/js/property-details-view.js', 'utf8')
-    .replace('./utils.js', pathToFileURL(resolve('assets/js/utils.js')).href)
-    .replace('./business-opportunities.js', pathToFileURL(resolve('assets/js/business-opportunities.js')).href);
-  
-  const { caoReportMarkup, getCaoPdfFilename, assessmentCalculation } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+  const { caoReportMarkup, getCaoPdfFilename } = await import(pathToFileURL(resolve('assets/js/property-details-view.js')).href);
   const fixture = JSON.parse(execFileSync(process.env.PHP_BINARY || 'C:/xampp/php/php.exe', ['tests/locus-v3-pipeline.test.php', '--json'], { encoding: 'utf8', windowsHide: true }));
 
   let checks = 0;
@@ -35,10 +30,9 @@ const { execFileSync } = require('node:child_process');
   check(markup.includes('LOCUS-SF-PRP-') || markup.includes('Ref:'), 'Displays official property reference.');
   check(markup.includes('m²') && markup.includes('ha'), 'Displays area with units in both square meters and hectares.');
 
-  // Check Valuation Reconciliation (Asking Terms vs Statutory Tax Base)
-  check(markup.includes('COMMERCIAL ASKING TERMS') && markup.includes('STATUTORY ZONAL VALUATION'), 'Clearly distinguishes commercial asking terms from statutory zonal valuation.');
-  check(markup.includes('Statutory RPT Assessed Value'), 'Computes Real Property Tax (RPT) statutory assessment baseline.');
-  check(markup.includes('Statutory Appraisal Note'), 'Explains distinction between private asking terms and statutory tax base.');
+  check(markup.includes('COMMERCIAL ASKING TERMS') && markup.includes('BIR VALUATION REFERENCE'), 'Distinguishes asking terms from the BIR reference.');
+  check(markup.includes('Recorded RPT assessed value'), 'Keeps the recorded assessed value separate.');
+  check(markup.includes('Valuation source:') && !markup.includes('Revenue District Office No. 8') && !markup.includes('PHP 4,500'), 'Uses source-backed evidence and omits the old hardcoded valuation.');
 
   // Check Zoning Compatibility & Gatekeeper Rule
   check(markup.includes('ORDINANCE 2018-06 ZONING DISTRICT'), 'References Ordinance 2018-06 zoning classification.');

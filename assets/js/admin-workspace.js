@@ -52,6 +52,24 @@
   };
   const path = (route) => `${config.basePath || ''}/${route}`;
   const propertyUrl = (id) => path(`property-details.php?id=${encodeURIComponent(id)}`);
+  const landValueReview = (reference) => {
+    if (!reference || !reference.source) return '<p>No valuation reference attached.</p>';
+    const { source } = reference;
+    const kind = { bir: 'BIR valuation reference', smv: 'Schedule of Market Values' }[reference.kind];
+    const place = [reference.barangay, reference.effectiveStreet || reference.street, reference.effectiveVicinity || reference.vicinity].filter(Boolean).join(' · ');
+    const fileLocation = [reference.worksheet, reference.row ? `row ${reference.row}` : ''].filter(Boolean).join(', ');
+    const sourceLink = /^https:\/\//i.test(source.sourceUrl || '')
+      ? `<a href="${escape(source.sourceUrl)}" target="_blank" rel="noopener noreferrer">View source</a>`
+      : '';
+    const rate = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', minimumFractionDigits: 0, maximumFractionDigits: 8 }).format(Number(reference.sourceRate ?? reference.rate));
+    const sourceState = source.current === false ? 'Historical version' : 'For city review';
+    return `
+      <p><strong>${escape(kind)} · ${escape(rate)} ${escape(reference.sourceUnit)}</strong> · ${escape(sourceState)}</p>
+      <p>${escape(place)} · Class ${escape(reference.classCode)}</p>
+      <p>${escape(source.issuer)} · ${escape(source.document)} · ${escape(source.version)} · Effective ${escape(source.effectiveDate)}</p>
+      <p>${escape(fileLocation)}${source.verifiedAt ? ` · Source verified ${escape(listingDate(source.verifiedAt))}` : ''} ${sourceLink}</p>
+    `;
+  };
   const imageUrl = (source) => {
     if (/^https?:\/\//i.test(source || '')) return source;
     if (/^assets\//.test(source || '')) return path(source);
@@ -1413,6 +1431,11 @@
           <p class="${screening?.technical_review_hold ? 'is-hold' : ''}">${escape(riskMessage)}</p>
         </div>
       `;
+    }
+
+    const valuationContainer = reviewForm.querySelector('[data-review-land-value-reference]');
+    if (valuationContainer) {
+      valuationContainer.innerHTML = landValueReview(property.landValueReference);
     }
 
     // --- Section 4: Reviewer Decision ---

@@ -390,6 +390,7 @@ function sfc_render_city_workspace(array $context, string $heading, string $desc
             <button type="button" data-layer-btn="satellite">Satellite</button>
           </div>
           <div class="city-map-ctrl-actions">
+            <button type="button" id="cityZoningLandValues" class="city-map-btn zlv-map-toggle" aria-controls="explorerLandValues" aria-expanded="false">Zoning &amp; Land Values</button>
             <button type="button" id="cityMapFit" class="city-map-btn" title="Fit all properties">
               <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
               <span>Fit view</span>
@@ -397,6 +398,7 @@ function sfc_render_city_workspace(array $context, string $heading, string $desc
           </div>
         </div>
         <div class="city-map-canvas tw-h-[clamp(240px,65vh,640px)]" id="cityPropertyMap"></div>
+        <?php require_once __DIR__ . '/zoning-land-values-view.php'; sfc_zoning_land_values_panel(); ?>
       </div>
       <div class="city-map-options">
         <div class="city-map-layer-chips">

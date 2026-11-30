@@ -307,6 +307,10 @@ sfc_render_header($context, 'admin-properties');
         </span>
       </div>
       <div data-review-zoning-risk-content></div>
+      <section class="city-evidence" aria-labelledby="cityReviewLandValueTitle">
+        <strong id="cityReviewLandValueTitle">Attached land valuation reference</strong>
+        <div data-review-land-value-reference></div>
+      </section>
     </div>
 
     <!-- Section 4: Reviewer Decision -->

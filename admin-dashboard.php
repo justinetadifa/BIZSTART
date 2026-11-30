@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/app/Support/web.php';
+require_once __DIR__ . '/app/Support/land-value-source-admin.php';
 sfc_require_role('admin', sfc_path('/admin-login.php'));
 $context = sfc_web_context();
 $department = sfc_admin_department($context['user']);
@@ -104,6 +105,13 @@ sfc_render_header($context, 'admin');
           <svg class="hero-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
           <span>CAO Reports</span>
         </a>
+
+        <?php if (sfc_can_manage_land_value_sources($context['user'])): ?>
+        <a href="<?= $escape(sfc_path('/admin-zoning-land-values.php')) ?>" class="admin-hero-btn">
+          <svg class="hero-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>
+          <span>Zoning &amp; Land Value Sources</span>
+        </a>
+        <?php endif; ?>
 
         <!-- 4. MCE Weight Configuration (Configurator only) -->
         <?php if ($mceConfigurator): ?>

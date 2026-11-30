@@ -457,6 +457,12 @@
       }
 
       /* Image-2 Inspired Horizontal Gallery Strip */
+      .pd-m-gallery-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 3px 10px;
+      }
       body[data-page="city-details"] #cityPropertyDetails .pd-m-gallery-map-link {
         color: #94151d !important;
         font-size: 12px !important;
