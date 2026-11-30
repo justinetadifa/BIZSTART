@@ -712,10 +712,10 @@ function priorityListCard(property, idx) {
     </div>
 
     <!-- Right Side: IAI Score & Action Controls -->
-    <div class="tw-flex tw-flex-wrap sm:tw-flex-nowrap xl:tw-flex-col tw-items-stretch sm:tw-items-center xl:tw-items-end tw-justify-between xl:tw-justify-center tw-gap-3 sm:tw-gap-4 tw-shrink-0 tw-pt-3 xl:tw-pt-0 tw-border-t xl:tw-border-t-0 tw-border-slate-100 tw-w-full xl:tw-w-auto">
+    <div class="priority-card-rail tw-flex tw-flex-col sm:tw-flex-row xl:tw-flex-col tw-items-stretch sm:tw-items-center xl:tw-items-stretch tw-justify-between xl:tw-justify-center tw-gap-3 tw-shrink-0 tw-pt-3 xl:tw-pt-0 tw-border-t xl:tw-border-t-0 tw-border-slate-100 tw-w-full xl:tw-w-56">
       
       <!-- Use the same IAI calculation and release decision as property details. -->
-      <div class="tw-w-full sm:tw-w-52 xl:tw-w-56 priority-score-box ${hasScore ? '' : 'is-pending'} tw-shrink-0" data-listing-assessment>
+      <div class="tw-w-full priority-score-box ${hasScore ? '' : 'is-pending'} tw-shrink-0" data-listing-assessment>
         <div class="locus-seg-gauge is-sm" data-score-arch data-score-fraction="${hasScore ? Math.max(0, Math.min(1, Number(assessment.index) / 100)) : 0}" style="--score-fraction:${hasScore ? Math.max(0, Math.min(1, Number(assessment.index) / 100)) : 0}" data-pending="${!hasScore}">
           <div class="locus-seg-arch-stage">
             ${typeof globalThis !== 'undefined' && globalThis.LocusScoreGauge ? globalThis.LocusScoreGauge.buildSvgMarkup(hasScore ? Number(assessment.index) / 100 : 0) : '<svg class="locus-seg-arch-svg" viewBox="0 0 200 116" aria-hidden="true"></svg>'}
@@ -732,21 +732,21 @@ function priorityListCard(property, idx) {
       </div>
 
       <!-- Action Buttons -->
-      <div class="tw-flex tw-flex-col sm:tw-flex-row xl:tw-flex-col tw-items-stretch sm:tw-items-end tw-gap-2 tw-shrink-0 tw-w-full sm:tw-w-auto">
-        <a href="${path(`property-details.php?id=${property.id}`)}" class="locus-btn-primary tw-w-full tw-inline-flex tw-items-center tw-justify-center tw-gap-2 tw-py-2.5 tw-px-6 tw-rounded-full tw-bg-[#11224D] hover:tw-bg-[#1B367A] active:tw-bg-[#0A1633] tw-text-white tw-text-xs tw-font-semibold tw-no-underline tw-shadow-sm hover:tw-shadow-md hover:tw--translate-y-0.5 tw-transition-all tw-cursor-pointer">
+      <div class="priority-card-actions tw-flex tw-flex-col tw-items-stretch tw-gap-2 tw-shrink-0 tw-w-full">
+        <a href="${path(`property-details.php?id=${property.id}`)}" class="locus-btn-primary tw-w-full tw-inline-flex tw-items-center tw-justify-center tw-gap-2 tw-py-2.5 tw-px-4 tw-rounded-xl tw-bg-[#11224D] hover:tw-bg-[#1B367A] active:tw-bg-[#0A1633] tw-text-white tw-text-xs tw-font-semibold tw-no-underline tw-shadow-sm hover:tw-shadow-md hover:tw--translate-y-0.5 tw-transition-all tw-cursor-pointer">
           <span>View details</span>
           <span aria-hidden="true">&rarr;</span>
         </a>
 
-        <div class="tw-flex tw-items-center tw-gap-2 tw-w-full sm:tw-w-auto">
-          <button type="button" class="locus-compare-btn ${isCompared ? 'is-selected tw-bg-blue-50 tw-border-blue-300 tw-text-[#11224D] tw-font-semibold' : 'tw-bg-white hover:tw-bg-slate-50 tw-border-slate-200 hover:tw-border-slate-300 tw-text-slate-700 tw-font-medium'} tw-flex-1 tw-inline-flex tw-items-center tw-justify-center tw-gap-1.5 tw-py-2 tw-px-4 tw-rounded-full tw-border tw-text-xs tw-transition-all tw-cursor-pointer tw-shadow-2xs" data-compare="${property.id}" aria-pressed="${isCompared}">
-            <svg class="tw-w-3.5 tw-h-3.5 ${isCompared ? 'tw-text-[#11224D]' : 'tw-text-slate-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <div class="priority-card-secondary-actions tw-flex tw-items-center tw-gap-2 tw-w-full">
+          <button type="button" class="locus-compare-btn ${isCompared ? 'is-selected tw-bg-blue-50 tw-border-blue-300 tw-text-[#11224D] tw-font-semibold' : 'tw-bg-white hover:tw-bg-slate-50 tw-border-slate-200 hover:tw-border-slate-300 tw-text-slate-700 tw-font-medium'} tw-flex-1 tw-inline-flex tw-items-center tw-justify-center tw-gap-1.5 tw-py-2 tw-px-3 tw-rounded-xl tw-border tw-text-xs tw-transition-all tw-cursor-pointer tw-shadow-2xs" data-compare="${property.id}" aria-pressed="${isCompared}">
+            <svg class="tw-w-3.5 tw-h-3.5 tw-shrink-0 ${isCompared ? 'tw-text-[#11224D]' : 'tw-text-slate-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
             </svg>
             <span>${isCompared ? 'In compare' : 'Add to compare'}</span>
           </button>
 
-          <button type="button" class="locus-save-btn ${isSaved ? 'is-saved tw-text-[#9E1B22] tw-bg-rose-50 tw-border-rose-200' : 'tw-text-slate-400 hover:tw-text-[#9E1B22] hover:tw-bg-rose-50/50 tw-bg-white tw-border-slate-200 hover:tw-border-slate-300'} tw-w-9 tw-h-9 tw-rounded-full tw-border tw-flex tw-items-center tw-justify-center tw-cursor-pointer tw-transition-all tw-shadow-2xs" data-save="${property.id}" aria-pressed="${isSaved}" title="${isSaved ? 'Saved to favorites' : 'Save property'}">
+          <button type="button" class="locus-save-btn ${isSaved ? 'is-saved tw-text-[#9E1B22] tw-bg-rose-50 tw-border-rose-200' : 'tw-text-slate-400 hover:tw-text-[#9E1B22] hover:tw-bg-rose-50/50 tw-bg-white tw-border-slate-200 hover:tw-border-slate-300'} tw-w-9 tw-h-9 tw-shrink-0 tw-rounded-xl tw-border tw-flex tw-items-center tw-justify-center tw-cursor-pointer tw-transition-all tw-shadow-2xs" data-save="${property.id}" aria-pressed="${isSaved}" title="${isSaved ? 'Saved to favorites' : 'Save property'}">
             <svg class="tw-w-4 tw-h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
             </svg>

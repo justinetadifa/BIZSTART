@@ -5,7 +5,132 @@
   const dialog = document.getElementById('profilePhotoDialog');
   if (!input || !dialog) return;
   const form = document.getElementById('profileForm');
+  const board = document.querySelector('.pf-board');
+  const dirtyDot = document.getElementById('pfDirtyDot');
+
+  const activateTab = (tabName) => {
+    const target = tabName || 'overview';
+    const showAll = target === 'all' || target === 'overview';
+    document.querySelectorAll('[data-pf-tab]').forEach((btn) => {
+      const active = btn.dataset.pfTab === target;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    document.querySelectorAll('[data-pf-subpill]').forEach((btn) => {
+      const active = target === 'all' ? false : btn.dataset.pfSubpill === target;
+      btn.classList.toggle('is-active', active);
+    });
+    document.querySelectorAll('[data-pf-panel]').forEach((panel) => {
+      const panelName = panel.dataset.pfPanel;
+      panel.hidden = showAll ? false : panelName !== target;
+    });
+    const prcDetails = document.getElementById('profileRegistration');
+    if (prcDetails && (target === 'credentials' || target === 'all')) {
+      prcDetails.open = true;
+    }
+  };
+
+  document.querySelectorAll('[data-pf-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => activateTab(btn.dataset.pfTab));
+  });
+  document.querySelectorAll('[data-pf-subpill]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.pfSubpill;
+      activateTab(key);
+      const panel = document.querySelector(`[data-pf-panel="${key}"]`);
+      panel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+
+  const syncIdentityShowcase = () => {
+    if (!form) return;
+    const nameVal = String(form.elements.name?.value || '').trim();
+    const phoneVal = String(form.elements.phone?.value || '').trim();
+    const addressVal = String(form.elements.address_line?.value || '').trim();
+    const prcNoVal = String(form.elements.prc_registration_no?.value || '').trim();
+    const prcValidVal = String(form.elements.prc_valid_until?.value || '').trim();
+    const agencyVal = String(form.elements.company_name?.value || '').trim();
+    const cityVal = String(form.elements.city?.value || '').trim();
+
+    const tokens = nameVal ? nameVal.split(/\s+/) : ['Member'];
+    const firstEl = document.getElementById('pfHeroFirst');
+    const secondEl = document.getElementById('pfHeroSecond');
+    const initEl = document.getElementById('profileAvatarInitial');
+    if (firstEl) firstEl.textContent = tokens[0] || 'Member';
+    if (secondEl) {
+      const rest = tokens.slice(1).join(' ');
+      secondEl.textContent = rest;
+      secondEl.hidden = !rest;
+    }
+    if (initEl) {
+      const mono = ((tokens[0]?.[0] || 'U') + (tokens.length > 1 ? (tokens[tokens.length - 1]?.[0] || '') : '')).toUpperCase();
+      initEl.textContent = mono || 'U';
+    }
+
+    const snapPhone = document.getElementById('pfSnapPhone');
+    const snapAddr = document.getElementById('pfSnapAddress');
+    const heroSub = document.getElementById('pfHeroSub');
+    const roleMeta = document.getElementById('pfRoleMeta');
+    if (snapPhone) snapPhone.textContent = phoneVal || 'Not provided';
+    if (snapAddr) snapAddr.textContent = addressVal || 'Not provided';
+    if (heroSub && board?.dataset.profileRole === 'seller') {
+      heroSub.textContent = agencyVal || cityVal || 'San Fernando, La Union';
+    }
+    if (roleMeta && board?.dataset.profileRole === 'seller' && prcNoVal) {
+      roleMeta.textContent = `PRC #${prcNoVal}`;
+    }
+
+    const avatarEl = document.getElementById('profileAvatarPhoto');
+    const removeEl = document.getElementById('profilePhotoRemove');
+    const hasPhoto = Boolean(avatarEl && !avatarEl.hidden && avatarEl.getAttribute('src') && !removeEl?.checked);
+    const isSeller = board?.dataset.profileRole === 'seller';
+    const emailVerified = board?.dataset.emailVerified === '1';
+    const prcVerified = board?.dataset.prcVerified === '1';
+    const existingDocs = board?.dataset.prcDocs === '1';
+    const prcInputs = Array.from(form.querySelectorAll('[data-broker-id-upload] input[type="file"]'));
+    const allDocsReady = existingDocs || (prcInputs.length >= 2 && prcInputs.every((f) => f.files?.length > 0 || f.dataset.existingDocument === 'true'));
+    const credentialDone = isSeller ? (prcVerified || (Boolean(prcNoVal) && Boolean(prcValidVal) && allDocsReady)) : emailVerified;
+
+    const states = {
+      identity: Boolean(nameVal),
+      photo: hasPhoto,
+      contact: Boolean(phoneVal),
+      address: Boolean(addressVal),
+      credential: credentialDone,
+    };
+
+    let score = 0;
+    document.querySelectorAll('#pfReadinessList [data-meter-key]').forEach((row) => {
+      const done = Boolean(states[row.dataset.meterKey]);
+      if (done) score += 20;
+      row.classList.toggle('is-complete', done);
+      row.classList.toggle('is-missing', !done);
+      const valEl = row.querySelector('[data-meter-val]');
+      if (valEl) valEl.textContent = done ? '+20%' : '0%';
+      const fillEl = row.querySelector('.pf-hatch-fill');
+      if (fillEl) fillEl.style.width = done ? '100%' : '32%';
+    });
+
+    const pctEl = document.getElementById('pfReadinessPct');
+    const subEl = document.getElementById('pfReadinessSub');
+    if (pctEl) pctEl.textContent = `${score}%`;
+    if (subEl) subEl.textContent = score >= 100 ? 'Complete Profile' : (score >= 80 ? 'Almost Complete' : 'Needs Details');
+  };
+
+  form?.addEventListener('input', (event) => {
+    if (event.target?.id === 'profileSoundToggle' || event.target?.id === 'profileSoundScrollToggle') return;
+    if (dirtyDot) dirtyDot.hidden = false;
+    syncIdentityShowcase();
+  });
+  form?.addEventListener('change', (event) => {
+    if (event.target?.id === 'profileSoundToggle' || event.target?.id === 'profileSoundScrollToggle') return;
+    if (dirtyDot) dirtyDot.hidden = false;
+    syncIdentityShowcase();
+  });
+
   form.addEventListener('invalid', (event) => {
+    const panel = event.target.closest('[data-pf-panel]');
+    if (panel && panel.hidden) activateTab(panel.dataset.pfPanel);
     const section = event.target.closest('details');
     if (section) section.open = true;
   }, true);
@@ -60,6 +185,7 @@
     else avatar.removeAttribute('src');
     avatar.hidden = !url;
     initial.hidden = Boolean(url);
+    syncIdentityShowcase();
   };
 
   const scale = () => Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight) * zoom;

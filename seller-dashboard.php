@@ -19,144 +19,196 @@ sfc_render_head('Broker dashboard | LOCUS-SF', $context, ['page' => 'broker-work
 <?php sfc_render_header($context, 'seller'); ?>
 <?php
 $user = $context['user'] ?? [];
-$userName = (string) ($user['name'] ?? 'Maria');
-$nameParts = preg_split('/\s+/', trim($userName));
-$brokerFirstName = !empty($nameParts[0]) ? $nameParts[0] : 'Maria';
-$brokerFirstName = trim((string) ($user['firstName'] ?? '')) ?: $brokerFirstName;
+$userName = trim((string) ($user['name'] ?? 'Broker'));
+$nameParts = preg_split('/\s+/', $userName);
+$brokerFirstName = trim((string) ($user['firstName'] ?? '')) ?: (!empty($nameParts[0]) ? $nameParts[0] : 'Broker');
 $brokerGreeting = ($_SESSION['sfc_account_greeting'] ?? '') === 'new' ? 'Welcome' : 'Welcome back';
+$brokerInitials = strtoupper(substr($brokerFirstName, 0, 1) . (count($nameParts) > 1 ? substr((string) end($nameParts), 0, 1) : ''));
+$rawAvatar = trim((string) ($user['profileImageUrl'] ?? $user['avatarUrl'] ?? $user['avatar_url'] ?? ''));
+$brokerAvatar = $rawAvatar !== '' ? (preg_match('#^(https?:)?/#', $rawAvatar) ? $rawAvatar : sfc_path('/' . ltrim($rawAvatar, '/'))) : '';
 ?>
-<main class="broker-workspace site-shell">
-  <!-- Hero Section with BidayLocation.png panorama -->
-  <section class="broker-hero" style="background-image: linear-gradient(90deg, rgba(10, 20, 42, 0.95) 0%, rgba(10, 20, 42, 0.88) 36%, rgba(10, 20, 42, 0.5) 65%, rgba(10, 20, 42, 0.15) 100%), url('<?= htmlspecialchars($context['assetBase'], ENT_QUOTES, 'UTF-8') ?>/images/BidayLocation.png');">
-    <div class="broker-hero-content">
-      <span class="broker-hero-pill">Broker workspace</span>
-      <h1 class="broker-hero-title"><?= $brokerGreeting ?>, <span id="brokerHeroName"><?= htmlspecialchars($brokerFirstName, ENT_QUOTES, 'UTF-8') ?></span>!</h1>
-      <p class="broker-hero-subtitle">Manage your listings, track reviews, and stay ready for investor interest.</p>
-      <div class="broker-hero-actions">
-        <a class="broker-btn-profile" href="<?= htmlspecialchars(sfc_path('/profile.php'), ENT_QUOTES, 'UTF-8') ?>">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
+<main class="broker-workspace broker-insight-shell site-shell" data-broker-avatar="<?= htmlspecialchars($brokerAvatar, ENT_QUOTES, 'UTF-8') ?>">
+  <!-- Frameless Editorial Display Header + Notched Tab Bar (Image 2 Top Architecture) -->
+  <header class="bk-top-header">
+    <div class="bk-title-row">
+      <div class="bk-title-block">
+        <span class="bk-kicker">BROKER WORKSPACE · SAN FERNANDO, LA UNION</span>
+        <h1 class="bk-display-title"><?= $brokerGreeting ?>, <span id="brokerHeroName"><?= htmlspecialchars($brokerFirstName, ENT_QUOTES, 'UTF-8') ?></span></h1>
+      </div>
+      <div class="bk-top-actions">
+        <a class="bk-btn-subtle" href="<?= htmlspecialchars(sfc_path('/profile.php'), ENT_QUOTES, 'UTF-8') ?>">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span>Edit profile</span>
         </a>
-        <button class="broker-btn-submit" id="brokerAddListing" type="button" disabled>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
+        <button class="broker-btn-submit bk-btn-primary" id="brokerAddListing" type="button" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>Submit listing</span>
         </button>
       </div>
     </div>
-    <div class="broker-hero-location">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-        <circle cx="12" cy="10" r="3"></circle>
-      </svg>
-      <span>San Fernando, La Union</span>
+
+    <div class="bk-subnav-line">
+      <nav class="bk-tabs" aria-label="Broker workspace views">
+        <button type="button" class="bk-tab is-active" data-broker-tab="listings" aria-pressed="true">
+          My Listings <span id="brokerListingCount" class="bk-tab-count">0</span>
+        </button>
+        <button type="button" class="bk-tab" data-broker-tab="messages" aria-pressed="false">
+          Messages &amp; Visits <span id="brokerTabMsgCount" class="bk-tab-count">0</span>
+        </button>
+        <button type="button" class="bk-tab" data-broker-tab="documents" aria-pressed="false">
+          Document Requests <span id="brokerTabDocCount" class="bk-tab-count">0</span>
+        </button>
+      </nav>
+
+      <div class="bk-header-meta" aria-label="Broker credential summary">
+        <div class="bk-meta-col">
+          <span>License</span>
+          <strong id="brokerMetaLicense">Licensed Broker</strong>
+        </div>
+        <div class="bk-meta-col">
+          <span>Validity</span>
+          <strong id="brokerMetaValidity">Checking…</strong>
+        </div>
+        <div class="bk-meta-col">
+          <span>Status</span>
+          <strong id="brokerMetaStatus">Pending</strong>
+        </div>
+        <a class="bk-owner-pill" href="<?= htmlspecialchars(sfc_path('/profile.php'), ENT_QUOTES, 'UTF-8') ?>" title="Manage broker profile">
+          <?php if ($brokerAvatar !== ''): ?>
+            <img class="bk-owner-avatar" src="<?= htmlspecialchars($brokerAvatar, ENT_QUOTES, 'UTF-8') ?>" alt="">
+          <?php else: ?>
+            <span class="bk-owner-initials" aria-hidden="true"><?= htmlspecialchars($brokerInitials ?: 'B', ENT_QUOTES, 'UTF-8') ?></span>
+          <?php endif; ?>
+          <span class="bk-owner-copy">
+            <small>Broker</small>
+            <strong id="brokerMetaOwner"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></strong>
+          </span>
+        </a>
+      </div>
     </div>
-  </section>
+  </header>
 
   <div id="brokerFeedback" class="broker-feedback" role="status" hidden></div>
 
-  <!-- PRC Verification Alert Card -->
-  <section id="brokerVerification" class="broker-verification-card" aria-label="Broker verification">
-    <span>Loading verification…</span>
-  </section>
-
-  <!-- KPI Stats 4-Card Grid -->
-  <section id="brokerStats" class="broker-kpi-grid" aria-label="Listing statistics" aria-live="polite">
+  <!-- 5 Sculpted Matte Alabaster Metric Tiles (Image 2 KPI Row) -->
+  <section id="brokerStats" class="broker-kpi-grid bk-kpi-strip" aria-label="Listing statistics" aria-live="polite">
     <!-- Populated dynamically by renderStats() -->
   </section>
 
-  <!-- Main 2-Column Section: Listings + Sidebar -->
-  <div class="broker-main-grid">
-    <!-- Left Column: My Listings -->
-    <section class="broker-panel broker-listings-panel" aria-labelledby="brokerListingsTitle">
-      <div class="broker-section-head">
-        <h2 id="brokerListingsTitle" class="broker-title-with-count">
-          My listings <span id="brokerListingCount" class="broker-count">0</span>
-        </h2>
-        <a class="broker-rankings-link" href="<?= htmlspecialchars(sfc_path('/property-ranking.php'), ENT_QUOTES, 'UTF-8') ?>">MCE &amp; IAI rankings &rarr;</a>
+  <!-- Asymmetric Split: Left Matte Architectural Rail + Right Atmospheric Frosted-Glass Stage -->
+  <div class="bk-split-grid">
+    <!-- LEFT MATTE RAIL -->
+    <aside class="bk-left-rail">
+      <!-- Handshake Credential Pass Card (Image 2 Participant Capsule Motif) -->
+      <section id="brokerVerification" class="broker-verification-card bk-handshake-card" aria-label="Broker verification">
+        <span>Loading verification…</span>
+      </section>
+
+      <!-- Faceted Filter Chips + Inbox & Documents Card (Image 2 Left Facets Motif) -->
+      <div class="bk-facets-card">
+        <div class="bk-facet-group">
+          <div class="bk-facet-head">
+            <h3>Review Status <span id="bkStatusTotal">(0)</span></h3>
+            <button type="button" class="bk-filter-reset-ico" id="bkResetFilterBtn" title="Show all listings" aria-label="Reset status filter">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </button>
+          </div>
+          <div id="bkStatusChips" class="bk-chip-cloud" role="group" aria-label="Filter listings by review status">
+            <!-- Populated dynamically by renderStats() -->
+          </div>
+        </div>
+
+        <div class="bk-facet-divider"></div>
+
+        <!-- Messages & Visits Drawer -->
+        <details class="broker-sidebar-card bk-rail-drawer" id="brokerMessagesDetails" open>
+          <summary class="broker-sidebar-summary bk-drawer-head">
+            <span class="bk-drawer-title">
+              Messages &amp; Visits <span id="brokerMessageCount" class="bk-drawer-count">0</span>
+            </span>
+            <span class="bk-drawer-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="broker-sidebar-body bk-drawer-body">
+            <div class="broker-message-grid">
+              <div id="brokerThreadList" class="broker-thread-list"></div>
+              <div id="brokerThreadView" class="broker-thread-view" hidden>
+                <p class="broker-empty">Choose a conversation.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="bk-facet-divider"></div>
+
+        <!-- Document Requests Drawer -->
+        <details class="broker-sidebar-card bk-rail-drawer" id="brokerDocumentsDetails" open>
+          <summary class="broker-sidebar-summary bk-drawer-head">
+            <span class="bk-drawer-title">
+              Document Requests <span id="brokerDocumentCount" class="bk-drawer-count">0</span>
+            </span>
+            <span class="bk-drawer-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="broker-sidebar-body bk-drawer-body">
+            <div id="brokerDocumentList" class="broker-document-list"></div>
+          </div>
+        </details>
+
+        <div class="bk-facet-divider"></div>
+
+        <!-- Quick Workspace Shortcuts -->
+        <div class="bk-facet-group">
+          <div class="bk-facet-head">
+            <h3>Quick Links</h3>
+          </div>
+          <div class="bk-chip-cloud">
+            <a class="bk-chip-pill" href="<?= htmlspecialchars(sfc_path('/property-ranking.php'), ENT_QUOTES, 'UTF-8') ?>">Priority board &nearr;</a>
+            <a class="bk-chip-pill" href="<?= htmlspecialchars(sfc_path('/property-explorer.php'), ENT_QUOTES, 'UTF-8') ?>">3D City Map &nearr;</a>
+            <a class="bk-chip-pill" href="<?= htmlspecialchars(sfc_path('/profile.php'), ENT_QUOTES, 'UTF-8') ?>">PRC Credentials &nearr;</a>
+          </div>
+        </div>
       </div>
-      <div class="broker-list-toolbar">
-        <div class="broker-search-box">
-          <svg class="broker-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    </aside>
+
+    <!-- RIGHT ATMOSPHERIC FROSTED-GLASS STAGE (Image 2 Signature Coastal Teal-Slate Glass Panel) -->
+    <section class="broker-panel broker-listings-panel bk-glass-stage" aria-labelledby="brokerListingsTitle">
+      <!-- Oversized Frosted Search Header (Image 2 'Search in Transcript' Motif) -->
+      <div class="bk-stage-search-bar">
+        <div class="bk-stage-search-input-wrap">
+          <svg class="bk-stage-search-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="brokerSearch" type="search" placeholder="Search listings by title, location, or reference no." aria-label="Search your listings">
+          <input id="brokerSearch" type="search" placeholder="Search listings by title, barangay, or reference…" aria-label="Search your listings">
         </div>
-        <div class="broker-select-wrap">
-          <select id="brokerStatusFilter" aria-label="Listing review status">
-            <option value="all">All statuses</option>
-            <option value="approved">Accepted</option>
-            <option value="pending_review">Pending</option>
-            <option value="rejected">Declined</option>
-            <option value="archived">Archived</option>
-          </select>
-          <svg class="broker-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
+        <div class="bk-stage-controls">
+          <div class="broker-select-wrap bk-glass-select-wrap">
+            <select id="brokerStatusFilter" aria-label="Listing review status">
+              <option value="all">All statuses</option>
+              <option value="approved">Accepted</option>
+              <option value="pending_review">Pending</option>
+              <option value="rejected">Declined</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+          <a class="bk-stage-rank-link" href="<?= htmlspecialchars(sfc_path('/property-ranking.php'), ENT_QUOTES, 'UTF-8') ?>">Rankings &nearr;</a>
         </div>
       </div>
-      <div id="brokerListings" aria-live="polite">
+
+      <!-- Hatched Glass Pipeline Bar (Image 2 'Customer sentiment' Timeline Motif) -->
+      <div class="bk-pipeline-section" id="brokerPipelineTrack" aria-label="Listing review pipeline">
+        <!-- Populated dynamically by renderStats() -->
+      </div>
+
+      <!-- Frosted Glass Listings Stream (Image 2 Translucent Rows Motif) -->
+      <div class="bk-stage-list-head">
+        <h2 id="brokerListingsTitle">Your Portfolio</h2>
+        <span class="bk-stage-note">LEBDO &amp; CAO review every submission · MCE &amp; IAI scores appear after city assessment</span>
+      </div>
+
+      <div id="brokerListings" class="bk-glass-listings" aria-live="polite">
         <p class="broker-empty">Loading your listings…</p>
       </div>
-      <p class="broker-panel-note">LEBDO and CAO review every submission. MCE and IAI scores appear after city assessment.</p>
     </section>
-
-    <!-- Right Column: Sidebar (Messages & Documents) -->
-    <aside class="broker-sidebar-column">
-      <!-- Messages & visits -->
-      <details class="broker-sidebar-card" id="brokerMessagesDetails" open>
-        <summary class="broker-sidebar-summary">
-          <div class="broker-sidebar-title">
-            <div class="broker-sidebar-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
-            </div>
-            <span>Messages &amp; visits</span>
-            <span id="brokerMessageCount" class="broker-count tw-hidden">0</span>
-          </div>
-          <span class="broker-sidebar-link">View all &rarr;</span>
-        </summary>
-        <div class="broker-sidebar-body">
-          <div class="broker-message-grid">
-            <div id="brokerThreadList" class="broker-thread-list"></div>
-            <div id="brokerThreadView" class="broker-thread-view" hidden>
-              <p class="broker-empty">Choose a conversation.</p>
-            </div>
-          </div>
-        </div>
-      </details>
-
-      <!-- Document requests -->
-      <details class="broker-sidebar-card" id="brokerDocumentsDetails" open>
-        <summary class="broker-sidebar-summary">
-          <div class="broker-sidebar-title">
-            <div class="broker-sidebar-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-                <polyline points="10 9 9 9 8 9"></polyline>
-              </svg>
-            </div>
-            <span>Document requests</span>
-            <span id="brokerDocumentCount" class="broker-count tw-hidden">0</span>
-          </div>
-          <span class="broker-sidebar-link">View all &rarr;</span>
-        </summary>
-        <div class="broker-sidebar-body">
-          <div id="brokerDocumentList" class="broker-document-list"></div>
-        </div>
-      </details>
-    </aside>
   </div>
 </main>
 <?php require __DIR__ . '/app/Support/property-wizard-view.php'; ?>

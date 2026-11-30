@@ -146,128 +146,177 @@ function renderVerification() {
       </svg>`;
   }
 
-  byId('brokerVerification').className = `broker-verification-card is-${escape(status)}`;
+  const needsAction = ['draft', 'rejected', 'corrections_requested'].includes(status);
+  const prcNo = profile.prcRegistrationNo || profile.prcRegistrationNumber || '';
+
+  // Sync top header inline metadata (Image 2 top-right columns)
+  const metaLic = byId('brokerMetaLicense');
+  const metaVal = byId('brokerMetaValidity');
+  const metaStat = byId('brokerMetaStatus');
+  const metaOwner = byId('brokerMetaOwner');
+  if (metaLic) metaLic.textContent = prcNo ? `PRC #${prcNo}` : 'Licensed Broker';
+  if (metaVal) metaVal.textContent = profile.prcValidUntil || 'Not set';
+  if (metaStat) {
+    metaStat.textContent = statusLabels[status] || status;
+    metaStat.className = `bk-meta-status is-${status}`;
+  }
+  if (metaOwner) metaOwner.textContent = profile.displayName || profile.legalName || user.name || 'Broker';
+
+  const initials = String(profile.displayName || profile.legalName || user.name || 'B')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(w => w[0]?.toUpperCase() || '')
+    .join('') || 'B';
+  const avatarUrl = document.querySelector('[data-broker-avatar]')?.dataset.brokerAvatar
+    || (user.profileImageUrl ? `${basePath}/${String(user.profileImageUrl).replace(/^\/+/, '')}` : '');
+  const fullNameRaw = String(profile.displayName || profile.legalName || user.name || 'Broker').trim();
+  const shortParts = fullNameRaw.split(/\s+/);
+  const handshakeName = shortParts.length > 2 ? `${shortParts[0]} ${shortParts[shortParts.length - 1]}` : fullNameRaw;
+
+  byId('brokerVerification').className = `broker-verification-card bk-handshake-card is-${escape(status)}`;
   byId('brokerVerification').innerHTML = `
-    <div class="broker-verify-badge-icon is-${escape(status)}">
-      ${iconSvg}
-    </div>
-    <div class="broker-verify-info">
-      <div class="broker-verify-title-row">
-        <span class="broker-verify-pill is-${escape(status)}">
-          <span class="broker-pill-dot"></span>
-          ${escape(statusLabels[status] || status)}
-        </span>
-        <strong class="broker-verify-name">${displayName}</strong>
-        ${profile.prcRegistrationNumber ? `<span class="broker-license-tag">PRC #${escape(profile.prcRegistrationNumber)}</span>` : '<span class="broker-license-tag">Licensed Broker</span>'}
-      </div>
-      <p class="broker-verify-headline">${escape(copy[status] || copy.draft)}</p>
-      
-      <div class="broker-verify-chips-row">
-        <span class="broker-verify-chip ${isEmailVerified ? 'is-success' : 'is-warning'}">
-          ${isEmailVerified 
-            ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Email ownership: Verified`
-            : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> Email ownership: Not yet verified &bull; <a href="${basePath}/profile.php" class="broker-chip-action">Verify in profile &rarr;</a>`
-          }
-        </span>
-        ${requirements.length ? `
-          <span class="broker-verify-chip is-info">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-            ${escape(requirements.join(' '))}
-          </span>
-        ` : ''}
-      </div>
-
-      ${profile.reviewNotes ? `
-        <div class="broker-review-callout">
-          <div class="broker-review-callout-kicker">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-            <span>City Review Feedback (LEBDO / CAO):</span>
-          </div>
-          <span class="broker-review-callout-text">&ldquo;${escape(profile.reviewNotes)}&rdquo;</span>
+    <div class="bk-handshake-row">
+      <div class="bk-actor-pill">
+        ${avatarUrl
+          ? `<img class="bk-actor-photo" src="${escape(avatarUrl)}" alt="">`
+          : `<span class="bk-actor-badge is-${escape(status)}">${escape(initials)}</span>`}
+        <div class="bk-actor-copy">
+          <strong title="${displayName}">${escape(handshakeName)}</strong>
+          <small>${prcNo ? `PRC #${escape(prcNo)}` : 'Licensed Broker'}</small>
         </div>
-      ` : ''}
+      </div>
+      <span class="bk-handshake-arrow" aria-hidden="true">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </span>
+      <div class="bk-actor-pill">
+        <span class="bk-actor-badge is-city">${iconSvg}</span>
+        <div class="bk-actor-copy">
+          <strong>LEBDO / CAO</strong>
+          <small>${escape(statusLabels[status] || status)}</small>
+        </div>
+      </div>
     </div>
-    <a class="broker-verify-cta-btn" href="${basePath}/profile.php">
-      <span>${linkText}</span>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-    </a>
-  `;
-}
 
-function sparklineSvg(color) {
-  const hexMap = {
-    emerald: '#10b981',
-    rose: '#ef4444',
-    amber: '#f59e0b',
-    blue: '#3b82f6',
-  };
-  const hex = hexMap[color] || '#3b82f6';
-  const gradId = `kpiWave_${color}`;
-  return `
-    <svg class="broker-kpi-wave" viewBox="0 0 120 40" fill="none" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${hex}" stop-opacity="0.25"/>
-          <stop offset="100%" stop-color="${hex}" stop-opacity="0.0"/>
-        </linearGradient>
-      </defs>
-      <path d="M0,32 C28,32 38,20 62,23 C86,26 96,8 120,6 L120,40 L0,40 Z" fill="url(#${gradId})"/>
-      <path d="M0,32 C28,32 38,20 62,23 C86,26 96,8 120,6" stroke="${hex}" stroke-width="2" stroke-linecap="round"/>
-    </svg>`;
+    <div class="bk-handshake-meta">
+      <span class="broker-verify-chip ${isEmailVerified ? 'is-success' : 'is-warning'}">
+        ${isEmailVerified
+          ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Email verified`
+          : `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Email unverified`
+        }
+      </span>
+      ${needsAction ? `<a class="bk-action-inline" href="${basePath}/profile.php">Complete profile &rarr;</a>` : `<span class="bk-handshake-note">${escape(copy[status] || copy.draft)}</span>`}
+    </div>
+
+    ${requirements.length ? `<p class="bk-req-alert">${escape(requirements.join(' '))}</p>` : ''}
+
+    ${profile.reviewNotes ? `
+      <div class="broker-review-callout">
+        <span class="broker-review-callout-kicker">City feedback</span>
+        <span class="broker-review-callout-text">&ldquo;${escape(profile.reviewNotes)}&rdquo;</span>
+      </div>
+    ` : ''}
+  `;
 }
 
 function renderStats() {
   const properties = ownProperties();
+  const total = properties.length;
+  const approvedCount = properties.filter((p) => p.approvalState === 'approved').length;
+  const pendingCount = properties.filter((p) => p.approvalState === 'pending_review').length;
+  const rejectedCount = properties.filter((p) => p.approvalState === 'rejected').length;
+  const archivedCount = properties.filter((p) => p.approvalState === 'archived').length;
+  const savesCount = properties.reduce((sum, p) => sum + Number(p.saveCount || 0), 0);
+  const liveShare = total > 0 ? Math.round((approvedCount / total) * 100) : 0;
+
+  // 5 Sculpted Matte Alabaster Metric Tiles with subtle semantic accent hairlines
   const stats = [
-    {
-      key: 'approved',
-      label: 'Accepted',
-      value: properties.filter((p) => p.approvalState === 'approved').length,
-      desc: 'Listings approved and live',
-      color: 'emerald',
-      icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
-    },
-    {
-      key: 'rejected',
-      label: 'Declined',
-      value: properties.filter((p) => p.approvalState === 'rejected').length,
-      desc: 'Listings not approved',
-      color: 'rose',
-      icon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
-    },
-    {
-      key: 'pending_review',
-      label: 'Pending',
-      value: properties.filter((p) => p.approvalState === 'pending_review').length,
-      desc: 'Under city review',
-      color: 'amber',
-      icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`
-    },
-    {
-      key: 'saves',
-      label: 'Investor saves',
-      value: properties.reduce((sum, p) => sum + Number(p.saveCount || 0), 0),
-      desc: 'Saved by potential investors',
-      color: 'blue',
-      icon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`
-    }
+    { key: 'approved', filter: 'approved', label: 'Accepted listings', tag: 'Live', tone: 'is-emerald', value: number(approvedCount), unit: 'live', pct: total > 0 ? Math.round((approvedCount / total) * 100) : 0 },
+    { key: 'pending_review', filter: 'pending_review', label: 'Pending city review', tag: 'Queue', tone: 'is-amber', value: number(pendingCount), unit: 'in queue', pct: total > 0 ? Math.round((pendingCount / total) * 100) : 0 },
+    { key: 'rejected', filter: 'rejected', label: 'Declined listings', tag: 'Audit', tone: 'is-rose', value: number(rejectedCount), unit: 'returned', pct: total > 0 ? Math.round((rejectedCount / total) * 100) : 0 },
+    { key: 'saves', filter: null, label: 'Investor saves', tag: 'Demand', tone: 'is-navy', value: number(savesCount), unit: 'saved', pct: savesCount > 0 ? Math.min(100, savesCount * 15) : 0 },
+    { key: 'portfolio', filter: 'all', label: 'Approval ratio', tag: `${total} total`, tone: 'is-teal', value: total > 0 ? `${liveShare}` : '0', unit: '% live', pct: liveShare },
   ];
 
-  byId('brokerStats').innerHTML = stats.map((stat) => `
-    <article class="broker-kpi-card is-${stat.color}">
-      <div class="broker-kpi-head">
-        <div class="broker-kpi-icon is-${stat.color}">${stat.icon}</div>
-        <span class="broker-kpi-label">${stat.label}</span>
-      </div>
-      <strong class="broker-kpi-value">${number(stat.value)}</strong>
-      <span class="broker-kpi-desc">${stat.desc}</span>
-      <div class="broker-kpi-wave-wrap">
-        ${sparklineSvg(stat.color)}
-      </div>
-    </article>
-  `).join('');
+  byId('brokerStats').innerHTML = stats.map((stat) => {
+    const isFiltered = stat.filter && stat.filter !== 'all' && state.filter === stat.filter;
+    const interactive = stat.filter ? `data-kpi-filter="${stat.filter}" role="button" tabindex="0" aria-pressed="${isFiltered}"` : '';
+    return `
+      <article class="broker-kpi-card bk-kpi-tile ${stat.tone} ${stat.filter ? 'is-interactive' : ''} ${isFiltered ? 'is-active-filter' : ''}" ${interactive}>
+        <div class="bk-kpi-top">
+          <span class="bk-kpi-label">${escape(stat.label)}</span>
+          <span class="bk-kpi-tag"><i aria-hidden="true"></i>${escape(stat.tag)}</span>
+        </div>
+        <div class="bk-kpi-readout">
+          <strong class="bk-kpi-num">${escape(stat.value)}</strong>
+          <span class="bk-kpi-unit">${escape(stat.unit)}</span>
+        </div>
+        <span class="bk-kpi-hairline" aria-hidden="true"><em style="width:${stat.pct}%"></em></span>
+      </article>
+    `;
+  }).join('');
 
-  byId('brokerListingCount').textContent = String(properties.length);
+  byId('brokerListingCount').textContent = String(total);
+  const statusTotalEl = byId('bkStatusTotal');
+  if (statusTotalEl) statusTotalEl.textContent = `(${total})`;
+
+  // Left Rail Status Pill Chips
+  const chipsEl = byId('bkStatusChips');
+  if (chipsEl) {
+    const chips = [
+      { key: 'all', label: `All (${total})` },
+      { key: 'approved', label: `Accepted (${approvedCount})` },
+      { key: 'pending_review', label: `Pending (${pendingCount})` },
+      { key: 'rejected', label: `Declined (${rejectedCount})` },
+      { key: 'archived', label: `Archived (${archivedCount})` },
+    ];
+    chipsEl.innerHTML = chips.map(c => `
+      <button type="button" class="bk-chip-pill ${state.filter === c.key ? 'is-active' : ''}" data-kpi-filter="${c.key}" aria-pressed="${state.filter === c.key}">
+        ${escape(c.label)}
+      </button>
+    `).join('');
+  }
+
+  // Right Atmospheric Glass Stage Hatched Pipeline Track
+  const pipelineEl = byId('brokerPipelineTrack');
+  if (pipelineEl) {
+    const pApproved = total > 0 ? Math.max(approvedCount > 0 ? 12 : 0, Math.round((approvedCount / total) * 100)) : 0;
+    const pPending = total > 0 ? Math.max(pendingCount > 0 ? 12 : 0, Math.round((pendingCount / total) * 100)) : 0;
+    const pRejected = total > 0 ? Math.max(rejectedCount > 0 ? 12 : 0, Math.round((rejectedCount / total) * 100)) : 0;
+    const markerPct = total === 0 ? 16.6 : Math.min(92, Math.max(10, pApproved > 0 ? Math.round(pApproved / 2) : 28));
+    pipelineEl.innerHTML = `
+      <div class="bk-pipe-head">
+        <span class="bk-pipe-title">Review pipeline</span>
+        <div class="bk-pipe-legend">
+          <span><i class="is-ok"></i>Accepted (${approvedCount})</span>
+          <span><i class="is-pend"></i>Pending (${pendingCount})</span>
+          <span><i class="is-rej"></i>Declined (${rejectedCount})</span>
+        </div>
+      </div>
+      <div class="bk-pipe-track-wrap">
+        <div class="bk-pipe-pointer" style="left:${markerPct}%" aria-hidden="true">
+          <span class="bk-pipe-tri"></span>
+          <span class="bk-pipe-stem"></span>
+        </div>
+        <div class="bk-pipe-capsule ${total === 0 ? 'is-idle-grid' : ''}">
+          ${total > 0 ? `
+            ${pApproved > 0 ? `<span class="bk-pipe-seg is-ok" style="width:${pApproved}%" title="Accepted: ${approvedCount}"></span>` : ''}
+            ${pPending > 0 ? `<span class="bk-pipe-seg is-pend" style="width:${pPending}%" title="Pending review: ${pendingCount}"></span>` : ''}
+            ${pRejected > 0 ? `<span class="bk-pipe-seg is-rej" style="width:${pRejected}%" title="Declined: ${rejectedCount}"></span>` : ''}
+          ` : `
+            <span class="bk-pipe-seg is-idle is-active-stage" title="Step 1: Submit listing"></span>
+            <span class="bk-pipe-seg is-idle" title="Step 2: LEBDO & CAO review"></span>
+            <span class="bk-pipe-seg is-idle" title="Step 3: Live to investors"></span>
+          `}
+        </div>
+      </div>
+      <div class="bk-pipe-axis ${total === 0 ? 'is-three-col' : ''}">
+        <span>${total === 0 ? '01 Submit listing' : `${total} submitted`}</span>
+        <span>${total === 0 ? '02 LEBDO & CAO review' : `${liveShare}% approved`}</span>
+        <span>${total === 0 ? '03 Live to investors' : `${savesCount} investor saves`}</span>
+      </div>
+    `;
+  }
 }
 
 function score(property, key) {
@@ -350,43 +399,32 @@ function renderListings() {
         <button class="broker-button" data-broker-edit="${Number(property.id)}" ${canSubmit() ? '' : 'disabled'}>Edit</button>
       </div>
     </article>`).join('') : own.length ? '<p class="broker-empty">No matching listings. Try a different search or status.</p>' : `
-    <div class="broker-empty-opportunity">
-      <svg class="broker-empty-illus" width="160" height="88" viewBox="0 0 160 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M28 32 C28 26 33 22 39 22 C43 22 47 24 49 27 C51 26 53 25 56 25 C61 25 65 29 65 34 C65 34 66 34 67 34 C70 34 72 36 72 39 C72 42 70 44 67 44 L28 44 C24 44 21 41 21 37 C21 34 24 32 28 32 Z" fill="#EEF2F6" opacity="0.8"/>
-        <path d="M106 28 C106 24 110 20 114 20 C117 20 120 22 121 24 C123 23 125 22 127 22 C131 22 134 25 134 29 C134 29 135 29 136 29 C138 29 140 31 140 33 C140 36 138 38 136 38 L106 38 C103 38 100 35 100 32 C100 30 102 28 106 28 Z" fill="#EEF2F6" opacity="0.8"/>
-        <ellipse cx="44" cy="54" rx="9" ry="15" fill="#CBD5E1"/>
-        <rect x="42.5" y="62" width="3" height="12" fill="#94A3B8"/>
-        <ellipse cx="120" cy="56" rx="8" ry="13" fill="#CBD5E1"/>
-        <rect x="119" y="63" width="2" height="11" fill="#94A3B8"/>
-        <line x1="16" y1="74" x2="144" y2="74" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
-        <path d="M62 74 L62 48 L80 34 L98 48 L98 74 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5" stroke-linejoin="round"/>
-        <rect x="74" y="58" width="12" height="16" rx="2" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.8"/>
-        <rect x="76" y="44" width="8" height="8" rx="1.5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.8"/>
-        <circle cx="98" cy="34" r="11" fill="#FEF3C7" stroke="#FDE68A" stroke-width="2"/>
-        <path d="M98 29 L98 39 M93 34 L103 34" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <h3 class="broker-empty-title">Your next opportunity starts here</h3>
-      <p class="broker-empty-subtitle">
-        ${canSubmit() ? 'Add property details to start connecting with investors.' : 'Complete broker verification to start submitting properties and connect with investors.'}
-      </p>
-      <div class="broker-stepper">
-        <div class="broker-step">
-          <div class="broker-step-num">1</div>
-          <div class="broker-step-label">Submit listing</div>
-          <div class="broker-step-sub">Add property details</div>
+    <div class="bk-glass-onboarding">
+      <div class="bk-glass-row is-cta-row">
+        <span class="bk-glass-step-ico is-accent">01</span>
+        <div class="bk-glass-row-copy">
+          <strong>Submit your first San Fernando property</strong>
+          <span>Add parcel coordinates, pricing, and supporting documents for LEBDO &amp; CAO assessment.</span>
         </div>
-        <div class="broker-step-line"></div>
-        <div class="broker-step">
-          <div class="broker-step-num">2</div>
-          <div class="broker-step-label">City review</div>
-          <div class="broker-step-sub">LEBDO &bull; CAO assesses your listing</div>
+        ${canSubmit()
+          ? `<button type="button" class="bk-glass-row-btn is-primary" data-empty-submit>+ Submit listing</button>`
+          : `<a class="bk-glass-row-btn is-primary" href="${basePath}/profile.php">Verify profile &rarr;</a>`}
+      </div>
+      <div class="bk-glass-row">
+        <span class="bk-glass-step-ico">02</span>
+        <div class="bk-glass-row-copy">
+          <strong>City assessment &amp; CLUP zoning screening</strong>
+          <span>Authorized LEBDO &amp; CAO officers validate zoning eligibility and publish MCE / IAI ratings.</span>
         </div>
-        <div class="broker-step-line"></div>
-        <div class="broker-step">
-          <div class="broker-step-num">3</div>
-          <div class="broker-step-label">Reach investors</div>
-          <div class="broker-step-sub">Get discovered by interested buyers</div>
+        <span class="bk-glass-step-pill">LEBDO · CAO</span>
+      </div>
+      <div class="bk-glass-row">
+        <span class="bk-glass-step-ico">03</span>
+        <div class="bk-glass-row-copy">
+          <strong>Connect directly with San Fernando investors</strong>
+          <span>Receive inquiries, site visit schedules, and document requests right in your workspace.</span>
         </div>
+        <span class="bk-glass-step-pill">Live catalog</span>
       </div>
     </div>`;
   byId('brokerListings').innerHTML = approvalBannerHtml + listingsHtml;
@@ -854,6 +892,8 @@ function openListing(property = null) {
 
 function renderThreads() {
   byId('brokerMessageCount').textContent = String(state.threads.length);
+  const tabMsg = byId('brokerTabMsgCount');
+  if (tabMsg) tabMsg.textContent = String(state.threads.length);
   byId('brokerThreadList').innerHTML = state.threads.length ? state.threads.map((thread) => `
     <button type="button" class="broker-thread-button ${Number(thread.id) === Number(state.activeThread) ? 'is-active' : ''}" data-broker-thread="${Number(thread.id)}">
       <strong>${escape(thread.propertyName)}</strong>
@@ -942,6 +982,8 @@ async function openThread(threadId) {
 function renderDocuments() {
   const activeCount = state.requests.filter((request) => ['requested', 'in_review'].includes(request.status)).length;
   byId('brokerDocumentCount').textContent = String(activeCount);
+  const tabDoc = byId('brokerTabDocCount');
+  if (tabDoc) tabDoc.textContent = String(activeCount);
   byId('brokerDocumentList').innerHTML = state.requests.length ? state.requests.map((request) => `
     <article class="broker-document">
       <strong>${escape(request.documentName)}</strong>
@@ -1045,8 +1087,80 @@ async function revealLinkedTarget() {
 
 byId('brokerAddListing').addEventListener('click', () => openListing());
 byId('brokerSearch').addEventListener('input', (event) => { state.query = event.target.value.trim().toLowerCase(); renderListings(); });
-byId('brokerStatusFilter').addEventListener('change', (event) => { state.filter = event.target.value; renderListings(); });
+byId('brokerStatusFilter').addEventListener('change', (event) => { state.filter = event.target.value; renderStats(); renderListings(); });
+const toggleKpiFilter = (card) => {
+  const next = card?.dataset?.kpiFilter;
+  if (!next) return;
+  state.filter = next === 'all' ? 'all' : (state.filter === next ? 'all' : next);
+  const sel = byId('brokerStatusFilter');
+  if (sel) sel.value = state.filter;
+  renderStats();
+  renderListings();
+};
+byId('brokerStats')?.addEventListener('click', (event) => {
+  const card = event.target.closest('[data-kpi-filter]');
+  if (card) toggleKpiFilter(card);
+});
+byId('brokerStats')?.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const card = event.target.closest('[data-kpi-filter]');
+  if (!card) return;
+  event.preventDefault();
+  toggleKpiFilter(card);
+});
+byId('bkStatusChips')?.addEventListener('click', (event) => {
+  const chip = event.target.closest('[data-kpi-filter]');
+  if (!chip) return;
+  state.filter = chip.dataset.kpiFilter || 'all';
+  const sel = byId('brokerStatusFilter');
+  if (sel) sel.value = state.filter;
+  renderStats();
+  renderListings();
+});
+byId('bkResetFilterBtn')?.addEventListener('click', () => {
+  state.filter = 'all';
+  state.query = '';
+  const sel = byId('brokerStatusFilter');
+  const search = byId('brokerSearch');
+  if (sel) sel.value = 'all';
+  if (search) search.value = '';
+  renderStats();
+  renderListings();
+});
+document.querySelectorAll('[data-broker-tab]').forEach((tabBtn) => {
+  tabBtn.addEventListener('click', () => {
+    const tab = tabBtn.dataset.brokerTab;
+    document.querySelectorAll('[data-broker-tab]').forEach((b) => {
+      const active = b.dataset.brokerTab === tab;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    if (tab === 'messages') {
+      const msg = byId('brokerMessagesDetails');
+      if (msg) {
+        msg.open = true;
+        msg.classList.add('is-tab-focus');
+        setTimeout(() => msg.classList.remove('is-tab-focus'), 1100);
+        msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } else if (tab === 'documents') {
+      const doc = byId('brokerDocumentsDetails');
+      if (doc) {
+        doc.open = true;
+        doc.classList.add('is-tab-focus');
+        setTimeout(() => doc.classList.remove('is-tab-focus'), 1100);
+        doc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } else {
+      byId('brokerSearch')?.focus({ preventScroll: true });
+    }
+  });
+});
 byId('brokerListings').addEventListener('click', (event) => {
+  if (event.target.closest('[data-empty-submit]')) {
+    if (canSubmit()) openListing();
+    return;
+  }
   const button = event.target.closest('[data-broker-edit]');
   if (button) openListing(ownProperties().find((property) => Number(property.id) === Number(button.dataset.brokerEdit)));
 });

@@ -1678,28 +1678,73 @@ export function propertyAssessmentMarkup(property, calc = assessmentCalculation(
     </div>
 
     <div data-site-price-explanation>${propertyCostExplanationMarkup(property, calc)}</div>
-    <nav class="property-assessment-subnav site-assessment-links" aria-label="Explore the assessment"><button type="button" class="property-assessment-tab-link is-active" data-assessment-tab="overview" aria-pressed="true">Overview</button><button type="button" class="property-assessment-tab-link" data-assessment-tab="calculation" aria-pressed="false">Calculation</button><button type="button" class="property-assessment-tab-link" data-assessment-tab="evidence" aria-pressed="false">Evidence &amp; sources</button><button type="button" class="property-assessment-tab-link" data-assessment-tab="v2" aria-pressed="false">V2 Evidence-Backed <span class="v2-version-pill v2-pill-new">NEW</span></button><button type="button" class="property-score-card-action" data-scenario-report-btn>Download brief <span aria-hidden="true">↗</span></button></nav>
-    <div class="property-assessment-disclosures">
-      <details class="property-disclosure" data-print-expand data-disclosure-calc>
-        <summary>
-          <span>01 &nbsp; View calculation breakdown</span>
-          <small>Multi-Criteria Evaluation (MCE) Methodology</small>
+    <div class="assess-subnav-bar">
+      <nav class="property-assessment-subnav site-assessment-links assess-tab-track" aria-label="Explore the assessment">
+        <button type="button" class="property-assessment-tab-link is-active" data-assessment-tab="overview" aria-pressed="true">Overview</button>
+        <button type="button" class="property-assessment-tab-link" data-assessment-tab="calculation" aria-pressed="false">Calculation</button>
+        <button type="button" class="property-assessment-tab-link" data-assessment-tab="evidence" aria-pressed="false">Evidence &amp; sources</button>
+        <button type="button" class="property-assessment-tab-link" data-assessment-tab="v2" aria-pressed="false"><span>V2 Evidence-Backed</span><span class="v2-version-pill v2-pill-new">NEW</span></button>
+      </nav>
+      <button type="button" class="property-score-card-action assess-brief-btn" data-scenario-report-btn>
+        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+        <span>Download brief</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+    <div class="property-assessment-disclosures assess-audit-list">
+      <details class="property-disclosure assess-audit-item" data-print-expand data-disclosure-calc>
+        <summary class="assess-audit-summary">
+          <div class="assess-audit-left">
+            <span class="assess-audit-index" aria-hidden="true">01</span>
+            <div class="assess-audit-copy">
+              <span class="assess-audit-title">View calculation breakdown</span>
+              <span class="assess-audit-sub">Multi-Criteria Evaluation (MCE) methodology</span>
+            </div>
+          </div>
+          <div class="assess-audit-right">
+            <span class="assess-audit-tag">MCE Formula</span>
+            <span class="assess-audit-chevron" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </div>
         </summary>
         <div class="property-disclosure-body" data-site-calculation>${calculationMarkup(property)}</div>
       </details>
 
-      <details class="property-disclosure" data-print-expand data-disclosure-evidence>
-        <summary>
-          <span>02 &nbsp; Evidence &amp; data sources audit</span>
-          <small>Authoritative dataset references, layer hashes, verification dates and missing information</small>
+      <details class="property-disclosure assess-audit-item" data-print-expand data-disclosure-evidence>
+        <summary class="assess-audit-summary">
+          <div class="assess-audit-left">
+            <span class="assess-audit-index" aria-hidden="true">02</span>
+            <div class="assess-audit-copy">
+              <span class="assess-audit-title">Evidence &amp; data sources audit</span>
+              <span class="assess-audit-sub">Authoritative dataset references, layer hashes, verification dates and missing information</span>
+            </div>
+          </div>
+          <div class="assess-audit-right">
+            <span class="assess-audit-tag">Source Audit</span>
+            <span class="assess-audit-chevron" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </div>
         </summary>
         <div class="property-disclosure-body" data-site-evidence>${evidenceMarkup(property, calc)}</div>
       </details>
 
-      <details class="property-disclosure" data-print-expand data-disclosure-radar>
-        <summary>
-          <span>03 &nbsp; Criterion ratings &mdash; before weighting (radar profile)</span>
-          <small>Comparative radar visualization of all evaluated location criteria</small>
+      <details class="property-disclosure assess-audit-item" data-print-expand data-disclosure-radar>
+        <summary class="assess-audit-summary">
+          <div class="assess-audit-left">
+            <span class="assess-audit-index" aria-hidden="true">03</span>
+            <div class="assess-audit-copy">
+              <span class="assess-audit-title">Criterion ratings &mdash; before weighting (radar profile)</span>
+              <span class="assess-audit-sub">Comparative radar visualization of all evaluated location criteria</span>
+            </div>
+          </div>
+          <div class="assess-audit-right">
+            <span class="assess-audit-tag">Radar Profile</span>
+            <span class="assess-audit-chevron" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </div>
         </summary>
         <div class="property-disclosure-body">${radarMarkup(calc)}</div>
       </details>
@@ -1709,7 +1754,7 @@ export function propertyAssessmentMarkup(property, calc = assessmentCalculation(
       ${v2AssessmentPanelMarkup(property)}
     </div>
 
-    <p class="property-assessment-footnote">${esc(property.weightStatus || 'Provisional model · subject to technical and LGU validation')}. Decision support only; no guarantee of returns or regulatory clearance.</p>
+    <p class="property-assessment-footnote assess-footnote"><span class="assess-footnote-dot" aria-hidden="true">i</span><span>${esc(property.weightStatus || 'Provisional model · subject to technical and LGU validation')}. Decision support only; no guarantee of returns or regulatory clearance.</span></p>
   </section>`;
 }
 
@@ -2301,38 +2346,574 @@ export function transportationAccessibilityMarkup(property) {
 
 function marketSourceMarkup(source) {
   if (!source?.title || !/^https:\/\//i.test(source.url || '')) return '';
-  return `<div class="market-metric-source"><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)} ↗</a><span>${esc(source.reference || '')}</span></div>`;
+  const ref = source.reference ? `<span class="lmi-source-sep" aria-hidden="true"> · </span><span class="lmi-source-ref">${esc(source.reference)}</span>` : '';
+  return `<div class="market-metric-source lmi-source"><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)} ↗</a>${ref}</div>`;
 }
 
-function marketMetricMarkup(metric, kind) {
-  const population = kind === 'population';
-  const titles = { population: 'Resident Population', income: 'Family Income', spending: 'Family Expenditure' };
-  const rawValue = population ? metric?.total : metric?.value;
+function lmiCompactNum(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return '—';
+  if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
+  if (Math.abs(n) >= 10_000) return `${(n / 1_000).toFixed(1)}k`;
+  if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+  return fmt(n, 0);
+}
+
+function lmiCompactPeso(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return '—';
+  if (Math.abs(n) >= 1_000_000) return `₱${(n / 1_000_000).toFixed(2)}M`;
+  if (Math.abs(n) >= 1_000) return `₱${(n / 1_000).toFixed(1)}k`;
+  return `₱${fmt(n, 0)}`;
+}
+
+function lmiPolar(cx, cy, r, deg) {
+  const rad = (deg * Math.PI) / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
+function lmiArcPath(cx, cy, r, startDeg, endDeg) {
+  const span = Math.max(0.6, Math.min(359.4, endDeg - startDeg));
+  const [sx, sy] = lmiPolar(cx, cy, r, startDeg);
+  const [ex, ey] = lmiPolar(cx, cy, r, startDeg + span);
+  const large = span > 180 ? 1 : 0;
+  return `M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`;
+}
+
+function lmiSmoothPath(pts) {
+  if (!pts.length) return '';
+  if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function lmiCardIcon(kind) {
+  if (kind === 'population') {
+    return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+  }
+  if (kind === 'income') {
+    return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`;
+  }
+  if (kind === 'spending') {
+    return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`;
+  }
+  return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+}
+
+function lmiUnavailableCard(title, kind, reason) {
+  return `
+    <article class="demographic-chart-card market-metric-card lmi-card is-unavailable">
+      <div class="lmi-card-head">
+        <div class="lmi-card-title-group">
+          <span class="lmi-icon-badge">${lmiCardIcon(kind)}</span>
+          <h3 class="demographic-chart-title lmi-card-title">${esc(title)}</h3>
+        </div>
+        <div class="lmi-head-stat"><strong>—</strong></div>
+      </div>
+      <div class="lmi-empty-body">
+        <span class="lmi-status-pill is-muted">Data unavailable</span>
+        <p class="market-metric-note lmi-card-note">${esc(reason || 'A sourced record for this indicator has not been added.')}</p>
+      </div>
+    </article>
+  `;
+}
+
+function lmiPopulationCardMarkup(intel, scope, scopeKey) {
+  const metric = scope?.population;
+  const rawValue = metric?.total;
   const hasValue = rawValue !== null && rawValue !== undefined && Number.isFinite(Number(rawValue)) && Number(rawValue) >= 0;
-  const supported = population ? metric?.statistic === 'resident_population' : metric?.statistic === 'mean' && metric?.period === 'annual' && metric?.unit === 'PHP per family per year';
+  const available = metric?.available === true && hasValue && metric?.statistic === 'resident_population' && Boolean(marketSourceMarkup(metric.source));
+  if (!available) {
+    return lmiUnavailableCard('Resident Population', 'population', metric?.reason);
+  }
+
+  const pop = Number(rawValue);
+  const formattedPop = fmt(pop, 0);
+  const scopes = intel?.scopes || {};
+  const cityPop = Number(scopes.city?.population?.total || 0);
+  const provPop = Number(scopes.province?.population?.total || 0);
+  const regPop = Number(scopes.region?.population?.total || 0);
+
+  let topRightVal = 'PSA 2020';
+  let topRightSub = 'Census count';
+  let shareNote = 'Administrative boundary';
+  if (scopeKey === 'barangay' && cityPop > 0) {
+    topRightVal = fmt(cityPop, 0);
+    topRightSub = 'San Fernando City';
+    shareNote = `${((pop / cityPop) * 100).toFixed(2)}% of city residents`;
+  } else if (scopeKey === 'city' && provPop > 0) {
+    topRightVal = fmt(provPop, 0);
+    topRightSub = 'La Union Province';
+    shareNote = `${((pop / provPop) * 100).toFixed(1)}% of provincial residents`;
+  } else if (scopeKey === 'province' && regPop > 0) {
+    topRightVal = fmt(regPop, 0);
+    topRightSub = 'Region I (Ilocos)';
+    shareNote = `${((pop / regPop) * 100).toFixed(1)}% of regional residents`;
+  } else if (scopeKey === 'region') {
+    topRightVal = '4 provinces';
+    topRightSub = 'Ilocos Region';
+    shareNote = 'PSA 2020 CPH aggregate';
+  }
+
+  // Build accurate dot-matrix distribution curve (14 tracked San Fernando barangays on barangay scope; 4 verified geo tiers otherwise)
+  const plotLeft = 14;
+  const plotRight = 234;
+  const plotTop = 22;
+  const plotBottom = 78;
+  const dotGrid = [];
+  for (let row = 0; row < 4; row++) {
+    const y = plotTop + (row * (plotBottom - plotTop)) / 3;
+    for (let col = 0; col < 13; col++) {
+      const x = plotLeft + (col * (plotRight - plotLeft)) / 12;
+      dotGrid.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.1" fill="#d8dce4"/>`);
+    }
+  }
+
+  let series = [];
+  let activeIdx = 0;
+  let calloutText = `${metric.geography}`;
+  let axisStart = '';
+  let axisEnd = '';
+
+  const brgyList = Array.isArray(intel?.benchmarks?.barangays) ? intel.benchmarks.barangays.filter(b => Number.isFinite(Number(b.total))) : [];
+  if (scopeKey === 'barangay' && brgyList.length >= 3) {
+    const sorted = [...brgyList].sort((a, b) => Number(a.total) - Number(b.total));
+    const maxVal = Math.max(...sorted.map(b => Number(b.total)), pop, 1);
+    const minVal = Math.min(...sorted.map(b => Number(b.total)), pop);
+    const span = Math.max(1, maxVal - minVal);
+    series = sorted.map((b, i) => ({
+      label: b.name,
+      value: Number(b.total),
+      x: plotLeft + (i * (plotRight - plotLeft)) / Math.max(1, sorted.length - 1),
+      y: plotBottom - ((Number(b.total) - minVal) / span) * (plotBottom - plotTop - 4) - 2,
+    }));
+    const matchIdx = sorted.findIndex(b => String(b.name).toLowerCase() === String(metric.geography || '').toLowerCase());
+    activeIdx = matchIdx >= 0 ? matchIdx : 0;
+    const rankDesc = sorted.length - activeIdx;
+    calloutText = `#${rankDesc} of ${sorted.length} tracked (${lmiCompactNum(pop)})`;
+    axisStart = `${sorted[0].name} ${lmiCompactNum(sorted[0].total)}`;
+    axisEnd = `${sorted[sorted.length - 1].name} ${lmiCompactNum(sorted[sorted.length - 1].total)}`;
+  } else {
+    const tiers = [
+      { key: 'barangay', label: 'Brgy', value: Number(scopes.barangay?.population?.total || 0) },
+      { key: 'city', label: 'City', value: cityPop },
+      { key: 'province', label: 'Province', value: provPop },
+      { key: 'region', label: 'Region I', value: regPop },
+    ].filter(t => t.value > 0);
+    const logs = tiers.map(t => Math.log10(Math.max(10, t.value)));
+    const minLog = Math.min(...logs);
+    const maxLog = Math.max(...logs);
+    const spanLog = Math.max(0.1, maxLog - minLog);
+    series = tiers.map((t, i) => ({
+      label: t.label,
+      value: t.value,
+      x: plotLeft + (i * (plotRight - plotLeft)) / Math.max(1, tiers.length - 1),
+      y: plotBottom - ((Math.log10(Math.max(10, t.value)) - minLog) / spanLog) * (plotBottom - plotTop - 8) - 4,
+    }));
+    activeIdx = Math.max(0, tiers.findIndex(t => t.key === scopeKey));
+    calloutText = `${tiers[activeIdx]?.label || metric.geography} · ${lmiCompactNum(pop)}`;
+    axisStart = tiers[0]?.label || '';
+    axisEnd = tiers[tiers.length - 1]?.label || '';
+  }
+
+  const curveD = lmiSmoothPath(series);
+  const activePt = series[activeIdx] || { x: 124, y: 60 };
+  const areaD = series.length > 1
+    ? `${curveD} L ${series[series.length - 1].x.toFixed(1)} ${plotBottom} L ${series[0].x.toFixed(1)} ${plotBottom} Z`
+    : '';
+  const anchor = activePt.x < 84 ? 'start' : activePt.x > 168 ? 'end' : 'middle';
+  const labelX = anchor === 'start' ? Math.max(plotLeft, activePt.x - 2) : anchor === 'end' ? Math.min(plotRight, activePt.x + 2) : activePt.x;
+  const stemEndY = Math.max(20, activePt.y - 7);
+
+  const numLenClass = formattedPop.length >= 9 ? 'is-compact' : formattedPop.length >= 6 ? 'is-medium' : 'is-hero';
+
+  return `
+    <article class="demographic-chart-card market-metric-card lmi-card lmi-card-population">
+      <div class="lmi-card-head">
+        <div class="lmi-card-title-group">
+          <span class="lmi-icon-badge">${lmiCardIcon('population')}</span>
+          <h3 class="demographic-chart-title lmi-card-title">Resident Population</h3>
+        </div>
+        <div class="lmi-head-stat">
+          <strong>${esc(topRightVal)}</strong>
+          <span>${esc(topRightSub)}</span>
+        </div>
+      </div>
+      <p class="lmi-card-sub">Residents · 1 May 2020 · ${esc(metric.geography)} · ${esc(metric.reference_year)}</p>
+
+      <div class="lmi-pop-stage">
+        <div class="lmi-pop-hero">
+          <div class="lmi-big-num ${numLenClass}">${esc(formattedPop)}</div>
+          <div class="lmi-pop-share">${esc(shareNote)}</div>
+        </div>
+        <div class="lmi-pop-chart">
+          <svg class="lmi-svg" viewBox="0 0 248 96" role="img" aria-label="Population position curve: ${esc(calloutText)}">
+            <defs>
+              <linearGradient id="lmiPopFade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e03131" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#e03131" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+            ${dotGrid.join('')}
+            ${areaD ? `<path d="${areaD}" fill="url(#lmiPopFade)"/>` : ''}
+            ${curveD ? `<path d="${curveD}" fill="none" stroke="#e03131" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+            <line x1="${activePt.x.toFixed(1)}" y1="16" x2="${activePt.x.toFixed(1)}" y2="${stemEndY.toFixed(1)}" stroke="#e03131" stroke-opacity="0.45" stroke-width="1.15" stroke-dasharray="2.5 2.5"/>
+            <circle cx="${activePt.x.toFixed(1)}" cy="${activePt.y.toFixed(1)}" r="8" fill="#e03131" fill-opacity="0.15"/>
+            <circle cx="${activePt.x.toFixed(1)}" cy="${activePt.y.toFixed(1)}" r="4.1" fill="#e03131" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="${labelX.toFixed(1)}" y="11" text-anchor="${anchor}" class="lmi-svg-callout">${esc(calloutText)}</text>
+            ${axisStart ? `<text x="${plotLeft}" y="92" text-anchor="start" class="lmi-svg-axis">${esc(axisStart)}</text>` : ''}
+            ${axisEnd ? `<text x="${plotRight}" y="92" text-anchor="end" class="lmi-svg-axis">${esc(axisEnd)}</text>` : ''}
+          </svg>
+        </div>
+      </div>
+
+      <div class="lmi-card-foot-row">
+        <p class="market-metric-note lmi-card-note">People living within this administrative boundary. Commuters and visitors are not measured by this count.</p>
+        <span class="lmi-status-pill is-verified"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Census count</span>
+      </div>
+      ${marketSourceMarkup(metric.source)}
+    </article>
+  `;
+}
+
+function lmiIncomeCardMarkup(intel, scope) {
+  const metric = scope?.income;
+  const rawValue = metric?.value;
+  const hasValue = rawValue !== null && rawValue !== undefined && Number.isFinite(Number(rawValue)) && Number(rawValue) >= 0;
+  const supported = metric?.statistic === 'mean' && metric?.period === 'annual' && metric?.unit === 'PHP per family per year';
   const available = metric?.available === true && hasValue && supported && Boolean(marketSourceMarkup(metric.source));
   if (!available) {
-    return `<div class="demographic-chart-card market-metric-card"><h3 class="demographic-chart-title">${titles[kind]}</h3><span class="market-data-status is-unavailable">Data unavailable</span><p class="market-metric-note">${esc(metric?.reason || 'A sourced record for this indicator has not been added.')}</p></div>`;
+    return lmiUnavailableCard('Family Income', 'income', metric?.reason);
   }
-  const value = population ? fmt(rawValue, 0) : `₱${fmt(rawValue, 0)}`;
-  const badge = population ? 'Census count' : metric.is_proxy ? 'Provincial reference' : 'Survey average';
+
+  const incomeVal = Number(rawValue);
+  const monthlyVal = incomeVal / 12;
   const year = `${metric.reference_year}${metric.preliminary ? ' · Preliminary' : ''}`;
-  const note = population
-    ? 'People living within this administrative boundary. Commuters and visitors are not measured by this count.'
-    : metric.is_proxy
-      ? 'La Union average shown as wider market context. A barangay or city average has not been established.'
-      : 'Published average across families in this geography.';
+  const isRegionLevel = metric.geographic_level === 'region';
+
+  const fin = intel?.benchmarks?.financial || {};
+  const provInc = Number(fin.province?.income || intel?.scopes?.province?.income?.value || incomeVal);
+  const provSpd = Number(fin.province?.spending || intel?.scopes?.province?.spending?.value || scope?.spending?.value || 0);
+  const regInc = Number(fin.region?.income || intel?.scopes?.region?.income?.value || 0);
+  const regSpd = Number(fin.region?.spending || intel?.scopes?.region?.spending?.value || 0);
+
+  const stems = [
+    { key: 'reg_spd', label: 'Reg. I Spend', value: regSpd, active: false },
+    { key: 'prov_spd', label: 'LU Spend', value: provSpd, active: false },
+    { key: 'reg_inc', label: 'Reg. I Inc.', value: regInc, active: isRegionLevel },
+    { key: 'prov_inc', label: 'LU Income', value: provInc, active: !isRegionLevel },
+  ].filter(s => s.value > 0);
+
+  const refValue = isRegionLevel ? provInc : regInc;
+  const refTag = isRegionLevel ? `LU ${lmiCompactPeso(provInc)}` : `Reg I ${lmiCompactPeso(regInc)}`;
+  const deltaPct = refValue > 0 ? (((incomeVal - refValue) / refValue) * 100) : null;
+  const deltaLabel = deltaPct !== null
+    ? `${deltaPct >= 0 ? '+' : ''}${deltaPct.toFixed(1)}% vs ${isRegionLevel ? 'La Union' : 'Region I'}`
+    : '';
+
+  const maxScale = Math.max(...stems.map(s => s.value), refValue, 100000) * 1.15;
+  const baseY = 76;
+  const topY = 20;
+  const toY = v => baseY - (v / maxScale) * (baseY - topY);
+  const refY = refValue > 0 ? toY(refValue) : 36;
+
+  const xs = stems.length === 4 ? [116, 186, 256, 326] : stems.map((_, i) => 116 + i * 74);
+  const minorXs = [81, 151, 221, 291, 358];
+
+  const stemMarkup = stems.map((s, idx) => {
+    const x = xs[idx];
+    const y = toY(s.value);
+    if (s.active) {
+      return `
+        <line x1="${x}" y1="${baseY}" x2="${x}" y2="${(y + 7.5).toFixed(1)}" stroke="#e03131" stroke-width="1.9"/>
+        <circle cx="${x}" cy="${y.toFixed(1)}" r="12" fill="#e03131" fill-opacity="0.14"/>
+        <circle cx="${x}" cy="${y.toFixed(1)}" r="8.2" fill="#e03131"/>
+        <text x="${x}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" class="lmi-svg-stem-icon">₱</text>
+        <text x="${x}" y="${Math.max(10, y - 12).toFixed(1)}" text-anchor="middle" class="lmi-svg-callout">${esc(lmiCompactPeso(s.value))}</text>
+        <text x="${x}" y="91" text-anchor="middle" class="lmi-svg-axis is-active">${esc(s.label)}</text>
+      `;
+    }
+    return `
+      <line x1="${x}" y1="${baseY}" x2="${x}" y2="${(y + 3.5).toFixed(1)}" stroke="#9da3b0" stroke-width="1.4"/>
+      <circle cx="${x}" cy="${y.toFixed(1)}" r="3.4" fill="#7c828f"/>
+      <text x="${x}" y="${(y - 6.5).toFixed(1)}" text-anchor="middle" class="lmi-svg-stem-val">${esc(lmiCompactPeso(s.value))}</text>
+      <text x="${x}" y="91" text-anchor="middle" class="lmi-svg-axis">${esc(s.label)}</text>
+    `;
+  }).join('');
+
+  const note = metric.is_proxy
+    ? 'La Union average shown as wider market context. A barangay or city average has not been established.'
+    : 'Published average across families in this geography.';
+  const badge = metric.is_proxy ? 'Provincial reference' : 'Survey average';
+
   return `
-    <div class="demographic-chart-card market-metric-card">
-      <h3 class="demographic-chart-title">${titles[kind]}</h3>
-      <span class="market-data-status ${metric.is_proxy ? 'is-reference' : ''}">${badge}</span>
-      <p class="market-metric-value">${esc(value)}</p>
-      <p class="market-metric-unit">${population ? 'Residents · 1 May 2020' : 'Annual average per family'}</p>
-      <p class="market-metric-geography">${esc(metric.geography)} · ${esc(year)}</p>
-      ${population ? '' : `<p class="market-metric-monthly">₱${fmt(Number(rawValue) / 12, 0)} / month equivalent <span>(annual average ÷ 12)</span></p>`}
-      <p class="market-metric-note">${note}</p>
+    <article class="demographic-chart-card market-metric-card lmi-card lmi-card-income">
+      <div class="lmi-card-head">
+        <div class="lmi-card-title-group">
+          <span class="lmi-icon-badge">${lmiCardIcon('income')}</span>
+          <h3 class="demographic-chart-title lmi-card-title">Family Income</h3>
+        </div>
+        <div class="lmi-head-stat">
+          <strong>₱${fmt(monthlyVal, 0)}/mo</strong>
+          <span>Annual average ÷ 12</span>
+        </div>
+      </div>
+      <p class="lmi-card-sub">Annual average per family · ${esc(metric.geography)} · ${esc(year)}</p>
+
+      <div class="lmi-income-summary">
+        <div class="lmi-inline-hero"><strong>₱${fmt(incomeVal, 0)}</strong><span>/ year</span></div>
+        ${deltaLabel ? `<span class="lmi-delta-chip ${deltaPct >= 0 ? 'is-positive' : 'is-neutral'}">${esc(deltaLabel)}</span>` : ''}
+      </div>
+
+      <div class="lmi-lollipop-wrap">
+        <svg class="lmi-svg" viewBox="0 0 380 98" role="img" aria-label="Official PSA 2023 FIES income benchmark comparison: ${esc(metric.geography)} ₱${fmt(incomeVal, 0)} per year">
+          ${refValue > 0 ? `
+            <line x1="92" y1="${refY.toFixed(1)}" x2="368" y2="${refY.toFixed(1)}" stroke="#cbd0da" stroke-width="1.15" stroke-dasharray="3.5 3.5"/>
+            <rect x="4" y="${(refY - 9.5).toFixed(1)}" width="86" height="19" rx="5.5" fill="#111317"/>
+            <polygon points="89,${(refY - 3.8).toFixed(1)} 95,${refY.toFixed(1)} 89,${(refY + 3.8).toFixed(1)}" fill="#111317"/>
+            <text x="47" y="${(refY + 3.2).toFixed(1)}" text-anchor="middle" class="lmi-svg-tag-text">${esc(refTag)}</text>
+          ` : ''}
+          ${minorXs.map(mx => `<line x1="${mx}" y1="${baseY}" x2="${mx}" y2="${baseY - 12}" stroke="#e2e5ec" stroke-width="1.15"/>`).join('')}
+          <line x1="68" y1="${baseY}" x2="368" y2="${baseY}" stroke="#c9ced8" stroke-width="1.2"/>
+          ${stemMarkup}
+        </svg>
+      </div>
+
+      <div class="lmi-card-foot-row">
+        <p class="market-metric-note lmi-card-note">${note}</p>
+        <span class="lmi-status-pill ${metric.is_proxy ? 'is-reference' : 'is-verified'}">${esc(badge)}</span>
+      </div>
       ${marketSourceMarkup(metric.source)}
-    </div>
+    </article>
+  `;
+}
+
+function lmiExpenditureCardMarkup(intel, scope) {
+  const metric = scope?.spending;
+  const rawValue = metric?.value;
+  const hasValue = rawValue !== null && rawValue !== undefined && Number.isFinite(Number(rawValue)) && Number(rawValue) >= 0;
+  const supported = metric?.statistic === 'mean' && metric?.period === 'annual' && metric?.unit === 'PHP per family per year';
+  const available = metric?.available === true && hasValue && supported && Boolean(marketSourceMarkup(metric.source));
+  if (!available) {
+    return lmiUnavailableCard('Family Expenditure', 'spending', metric?.reason);
+  }
+
+  const spendVal = Number(rawValue);
+  const monthlyVal = spendVal / 12;
+  const incomeVal = Number(scope?.income?.value || 0);
+  const spendRatio = incomeVal > 0 ? Math.max(0, Math.min(1, spendVal / incomeVal)) : 0;
+  const spendPct = incomeVal > 0 ? (spendRatio * 100).toFixed(1) : '—';
+  const year = `${metric.reference_year}${metric.preliminary ? ' · Preliminary' : ''}`;
+  const isRegionLevel = metric.geographic_level === 'region';
+
+  const fin = intel?.benchmarks?.financial || {};
+  const peerSpend = isRegionLevel
+    ? Number(fin.province?.spending || intel?.scopes?.province?.spending?.value || 0)
+    : Number(fin.region?.spending || intel?.scopes?.region?.spending?.value || 0);
+  const peerLabel = isRegionLevel ? 'La Union spend' : 'Region I spend';
+
+  // Calibrated 180-degree semicircle dial with outer radial micro-ticks & bottom indicator needle
+  const cx = 112;
+  const cy = 112;
+  const rArc = 72;
+  const tickCount = 50;
+  const activeTickIdx = Math.round(spendRatio * tickCount);
+  const ticks = Array.from({ length: tickCount + 1 }, (_, i) => {
+    const deg = -180 + (i / tickCount) * 180;
+    const [x1, y1] = lmiPolar(cx, cy, 86, deg);
+    const [x2, y2] = lmiPolar(cx, cy, 92, deg);
+    const stroke = i <= activeTickIdx ? '#252932' : '#d5d9e2';
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="1.2"/>`;
+  }).join('');
+
+  const endDeg = -180 + spendRatio * 180;
+  const trackD = lmiArcPath(cx, cy, rArc, -180, 0);
+  const fillD = spendRatio > 0 ? lmiArcPath(cx, cy, rArc, -180, endDeg) : '';
+  const [nx, ny] = lmiPolar(cx, cy + 2, 23, endDeg);
+
+  const note = metric.is_proxy
+    ? 'La Union average shown as wider market context. A barangay or city average has not been established.'
+    : 'Published average across families in this geography.';
+  const badge = metric.is_proxy ? 'Provincial reference' : 'Survey average';
+
+  return `
+    <article class="demographic-chart-card market-metric-card lmi-card lmi-card-spending">
+      <div class="lmi-card-head">
+        <div class="lmi-card-title-group">
+          <span class="lmi-icon-badge">${lmiCardIcon('spending')}</span>
+          <h3 class="demographic-chart-title lmi-card-title">Family Expenditure</h3>
+        </div>
+        <div class="lmi-head-stat">
+          <strong>₱${fmt(monthlyVal, 0)}/mo</strong>
+          <span>Annual average ÷ 12</span>
+        </div>
+      </div>
+      <p class="lmi-card-sub">Annual average per family · ${esc(metric.geography)} · ${esc(year)}</p>
+
+      <div class="lmi-dial-split">
+        <div class="lmi-stat-stack">
+          <div class="lmi-stat-row">
+            <strong>${esc(spendPct)}%</strong>
+            <span>of family income</span>
+          </div>
+          <div class="lmi-stat-row">
+            <strong>₱${fmt(monthlyVal, 0)}</strong>
+            <span>monthly equiv.</span>
+          </div>
+          ${peerSpend > 0 ? `
+            <div class="lmi-stat-row">
+              <strong>${esc(lmiCompactPeso(peerSpend))}</strong>
+              <span>${esc(peerLabel)}</span>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="lmi-semidial-wrap">
+          <svg class="lmi-svg" viewBox="0 0 224 124" role="img" aria-label="Mean family expenditure ₱${fmt(spendVal, 0)} per year, ${esc(spendPct)}% of mean family income">
+            ${ticks}
+            <path d="${trackD}" fill="none" stroke="#e6e8ee" stroke-width="15" stroke-linecap="butt"/>
+            ${fillD ? `<path d="${fillD}" fill="none" stroke="#e03131" stroke-width="15" stroke-linecap="butt"/>` : ''}
+            <text x="${cx}" y="82" text-anchor="middle" class="lmi-svg-dial-val">₱${fmt(spendVal, 0)}</text>
+            <text x="${cx}" y="95" text-anchor="middle" class="lmi-svg-dial-unit">annual average / family</text>
+            <line x1="${cx}" y1="${cy + 2}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#111317" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M ${cx - 13} ${cy + 4} A 13 13 0 0 1 ${cx + 13} ${cy + 4} Z" fill="#e03131"/>
+            <circle cx="${cx}" cy="${cy + 2}" r="3.2" fill="#ffffff"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="lmi-card-foot-row">
+        <p class="market-metric-note lmi-card-note">${note}</p>
+        <span class="lmi-status-pill ${metric.is_proxy ? 'is-reference' : 'is-verified'}">${esc(badge)}</span>
+      </div>
+      ${marketSourceMarkup(metric.source)}
+    </article>
+  `;
+}
+
+function lmiBalanceCardMarkup(intel, scope) {
+  const inc = scope?.income;
+  const spd = scope?.spending;
+  const incVal = Number(inc?.value);
+  const spdVal = Number(spd?.value);
+  const available = inc?.available === true && spd?.available === true
+    && Number.isFinite(incVal) && incVal > 0
+    && Number.isFinite(spdVal) && spdVal >= 0
+    && Boolean(marketSourceMarkup(inc.source));
+
+  if (!available) {
+    return lmiUnavailableCard('Income–Spend Balance', 'balance', 'Requires verified income and expenditure records for this scope.');
+  }
+
+  const surplusAnnual = Math.max(0, incVal - spdVal);
+  const surplusMonthly = surplusAnnual / 12;
+  const spendRatio = Math.max(0, Math.min(1, spdVal / incVal));
+  const marginPct = ((1 - spendRatio) * 100).toFixed(1);
+  const pop = scope?.population?.available ? Number(scope.population.total) : null;
+  const estHh = pop && Number.isFinite(pop) && pop > 0 ? Math.round(pop / 4.1) : null;
+
+  const isRegionLevel = inc.geographic_level === 'region';
+  const fin = intel?.benchmarks?.financial || {};
+  const peerInc = isRegionLevel
+    ? Number(fin.province?.income || intel?.scopes?.province?.income?.value || 0)
+    : Number(fin.region?.income || intel?.scopes?.region?.income?.value || 0);
+  const peerSpd = isRegionLevel
+    ? Number(fin.province?.spending || intel?.scopes?.province?.spending?.value || 0)
+    : Number(fin.region?.spending || intel?.scopes?.region?.spending?.value || 0);
+  const peerMargin = peerInc > 0 ? `${(((peerInc - peerSpd) / peerInc) * 100).toFixed(1)}%` : '';
+  const peerCaption = peerMargin ? `${isRegionLevel ? 'La Union' : 'Region I'}: ${peerMargin}` : '';
+
+  // Open 260-degree calibrated ring dial (Image 2 'Walking' motif)
+  const cx = 92;
+  const cy = 78;
+  const rBand = 51;
+  const startDeg = -125;
+  const totalSweep = 260;
+  const spendEndDeg = startDeg + spendRatio * totalSweep;
+
+  const haloD = spendRatio > 0 ? lmiArcPath(cx, cy, 64, startDeg, spendEndDeg) : '';
+  const trackD = lmiArcPath(cx, cy, rBand, startDeg, startDeg + totalSweep);
+  const spendD = spendRatio > 0 ? lmiArcPath(cx, cy, rBand, startDeg, spendEndDeg) : '';
+
+  const marks = [10, 30, 50, 70, 90].map(pct => {
+    const deg = startDeg + (pct / 100) * totalSweep;
+    const [tx1, ty1] = lmiPolar(cx, cy, 56, deg);
+    const [tx2, ty2] = lmiPolar(cx, cy, 60, deg);
+    const [lx, ly] = lmiPolar(cx, cy, rBand, deg);
+    const onActive = pct <= spendRatio * 100;
+    return `
+      <line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="${onActive ? '#7f1d1d' : '#64748b'}" stroke-width="1.15"/>
+      <text x="${lx.toFixed(1)}" y="${(ly + 2.6).toFixed(1)}" text-anchor="middle" class="lmi-svg-ring-tick ${onActive ? 'is-on-red' : ''}">${pct}</text>
+    `;
+  }).join('');
+
+  return `
+    <article class="demographic-chart-card market-metric-card lmi-card lmi-card-balance">
+      <div class="lmi-card-head">
+        <div class="lmi-card-title-group">
+          <span class="lmi-icon-badge">${lmiCardIcon('balance')}</span>
+          <h3 class="demographic-chart-title lmi-card-title">Income–Spend Balance</h3>
+        </div>
+        <div class="lmi-head-stat">
+          <strong>${esc(marginPct)}%</strong>
+          <span>Unspent share</span>
+        </div>
+      </div>
+      <p class="lmi-card-sub">Derived from PSA ${esc(inc.reference_year)} FIES · ${esc(inc.geography)} (Income − Spend)</p>
+
+      <div class="lmi-ring-split">
+        <div class="lmi-stat-stack">
+          <div class="lmi-stat-row">
+            <strong>₱${fmt(surplusMonthly, 0)}</strong>
+            <span>/mo balance</span>
+          </div>
+          <div class="lmi-stat-row">
+            <strong>${esc(lmiCompactPeso(surplusAnnual))}</strong>
+            <span>/yr unspent</span>
+          </div>
+          ${estHh ? `
+            <div class="lmi-stat-row">
+              <strong>~${fmt(estHh, 0)}</strong>
+              <span>est. HH (÷4.1)</span>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="lmi-ringdial-wrap">
+          <svg class="lmi-svg" viewBox="16 8 158 136" role="img" aria-label="Income to spend balance: ${(spendRatio * 100).toFixed(1)}% spent, ${esc(marginPct)}% unspent headroom">
+            ${haloD ? `<path d="${haloD}" fill="none" stroke="#ebe7e0" stroke-width="7" stroke-linecap="butt"/>` : ''}
+            <path d="${trackD}" fill="none" stroke="#d9dce3" stroke-width="18" stroke-linecap="butt"/>
+            ${spendD ? `<path d="${spendD}" fill="none" stroke="#e03131" stroke-width="18" stroke-linecap="butt"/>` : ''}
+            ${marks}
+            <g transform="translate(${cx - 26}, ${cy - 4})" aria-hidden="true">
+              <circle cx="0" cy="0" r="6" fill="none" stroke="#6b7280" stroke-width="1.2"/>
+              <circle cx="0" cy="0" r="3" fill="none" stroke="#6b7280" stroke-width="1.1"/>
+              <circle cx="0" cy="0" r="1.2" fill="#111317"/>
+            </g>
+            <text x="${cx + 7}" y="${cy + 4}" text-anchor="middle" class="lmi-svg-ring-val">${esc(marginPct)}<tspan class="lmi-svg-ring-pct">%</tspan></text>
+            <text x="${cx}" y="${cy + 17}" text-anchor="middle" class="lmi-svg-ring-sub">headroom</text>
+            ${peerCaption ? `<text x="170" y="140" text-anchor="end" class="lmi-svg-axis">${esc(peerCaption)}</text>` : ''}
+          </svg>
+        </div>
+      </div>
+
+      <div class="lmi-card-foot-row">
+        <p class="market-metric-note lmi-card-note">Implied gap between mean family income (₱${fmt(incVal, 0)}) and expenditure (₱${fmt(spdVal, 0)}). Wider market context only.</p>
+        <span class="lmi-status-pill is-derived">Derived · FIES</span>
+      </div>
+      ${marketSourceMarkup(inc.source)}
+    </article>
   `;
 }
 
@@ -2594,15 +3175,19 @@ function demographicProfileMarkup(data) {
   `;
 }
 
-function marketScopeContentMarkup(intel, scope) {
+function marketScopeContentMarkup(intel, scope, scopeKey = 'barangay') {
   const unavailable = intel.available === false || !scope;
   const data = unavailable ? {} : scope;
   return `
-    <p class="market-scope-meta" id="demographicScopeMeta">${unavailable ? esc(intel.reason || 'Sourced market context is unavailable.') : `Coverage: <strong>${esc(data.default_scope_name)}</strong> · ${esc(data.coverage)}`}</p>
-    <div class="demographic-charts-grid" id="demographicChartsGrid">
-      ${marketMetricMarkup(data.population, 'population')}
-      ${marketMetricMarkup(data.income, 'income')}
-      ${marketMetricMarkup(data.spending, 'spending')}
+    <div class="lmi-scope-meta-bar">
+      <p class="market-scope-meta" id="demographicScopeMeta">${unavailable ? esc(intel.reason || 'Sourced market context is unavailable.') : `Coverage: <strong>${esc(data.default_scope_name)}</strong> · ${esc(data.coverage)}`}</p>
+      ${unavailable ? '' : `<span class="lmi-scope-verified-tag">PSA 2020 CPH · 2023 FIES</span>`}
+    </div>
+    <div class="demographic-charts-grid lmi-swiss-grid" id="demographicChartsGrid">
+      ${lmiPopulationCardMarkup(intel, data, scopeKey)}
+      ${lmiIncomeCardMarkup(intel, data)}
+      ${lmiExpenditureCardMarkup(intel, data)}
+      ${lmiBalanceCardMarkup(intel, data)}
     </div>
     ${demographicProfileMarkup(data)}
     <div class="market-intel-footer-bar">
@@ -2631,7 +3216,7 @@ export function localMarketIntelligenceMarkup(property) {
         </div>
         ${scopeKeys.length ? `<div class="demographic-scope-selector-wrap"><label for="demographicScopeSelect" class="demographic-scope-label">Geographic Scope:</label><select id="demographicScopeSelect" class="demographic-scope-select" data-property-id="${esc(property.id)}">${options}</select></div>` : ''}
       </div>
-      <div data-market-scope-content aria-live="polite" aria-atomic="true">${marketScopeContentMarkup(intel, scopes[currentScopeKey])}</div>
+      <div data-market-scope-content aria-live="polite" aria-atomic="true">${marketScopeContentMarkup(intel, scopes[currentScopeKey], currentScopeKey)}</div>
     </section>
   `;
 }
@@ -2642,7 +3227,8 @@ export function setupLocalMarketIntelligence(root, property) {
   if (!scopeSelect || !content) return;
   const intel = property.localMarketIntelligence || {};
   scopeSelect.addEventListener('change', () => {
-    content.innerHTML = marketScopeContentMarkup(intel, intel.scopes?.[scopeSelect.value]);
+    const key = scopeSelect.value;
+    content.innerHTML = marketScopeContentMarkup(intel, intel.scopes?.[key], key);
   });
 }
 
@@ -2685,41 +3271,212 @@ export function propertyHazardAssessment(property) {
   return { findings, recorded, authenticated, elevated, hold, hasStructuredFindings: findings.some(item => item.hasStructuredFinding), summary: parts.join(' · ') };
 }
 
+function hazardTierTone(raw, assessed) {
+  const level = hazardMeterLevel(raw, assessed);
+  if (!assessed || level === 0) return { level: 0, tone: 'unassessed', color: '#94a3b8', soft: '#f1f5f9', label: 'Unassessed' };
+  if (level <= 2) return { level, tone: 'low', color: '#16a34a', soft: '#dcfce7', label: `Level ${level} / 5` };
+  if (level === 3) return { level, tone: 'moderate', color: '#d97706', soft: '#fef3c7', label: `Level ${level} / 5` };
+  return { level, tone: 'alert', color: '#e03131', soft: '#fee2e2', label: `Level ${level} / 5` };
+}
+
+function floodScaleSvgMarkup(findingLabel, raw, assessed) {
+  const { level, color } = hazardTierTone(raw, assessed);
+  const tiers = ['None', 'Low', 'Mod', 'High', 'Crit'];
+  const segW = 36;
+  const gap = 5;
+  const startX = 6;
+  const barY = 26;
+  const segs = tiers.map((lbl, i) => {
+    const n = i + 1;
+    const x = startX + i * (segW + gap);
+    const active = level > 0 && n <= level;
+    const isCurrent = level > 0 && n === level;
+    const segFill = active ? color : '#e5e7eb';
+    const cx = x + segW / 2;
+    return `
+      <rect x="${x}" y="${barY}" width="${segW}" height="10" rx="5" fill="${segFill}" fill-opacity="${isCurrent ? '1' : active ? '0.68' : '1'}"/>
+      ${isCurrent ? `
+        <line x1="${cx}" y1="15" x2="${cx}" y2="${barY - 2}" stroke="${color}" stroke-width="1.35"/>
+        <circle cx="${cx}" cy="12" r="4" fill="${color}" stroke="#ffffff" stroke-width="1.4"/>
+      ` : ''}
+      <text x="${cx}" y="51" text-anchor="middle" class="haz-svg-tier ${isCurrent ? 'is-active' : ''}">${lbl}</text>
+    `;
+  }).join('');
+  return `
+    <div class="haz-scale-wrap" data-hazard-meter data-hlevel="${level}" role="img" aria-label="${esc(findingLabel)} (severity level ${level} of 5)">
+      <svg class="haz-svg" viewBox="0 0 212 58" aria-hidden="true">
+        ${segs}
+      </svg>
+    </div>
+  `;
+}
+
+function fireDistanceRulerSvgMarkup(distanceMeters, formattedDistance, stationName) {
+  const dist = Math.max(0, Number(distanceMeters) || 0);
+  const maxScale = dist <= 1600 ? 2000 : dist <= 4200 ? 5000 : dist <= 8500 ? 10000 : Math.ceil(dist / 5000) * 5000;
+  const ratio = Math.max(0.06, Math.min(0.96, dist / maxScale));
+  const leftX = 24;
+  const rightX = 336;
+  const trackW = rightX - leftX;
+  const pinX = leftX + ratio * trackW;
+  const lineY = 38;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => {
+    const tx = leftX + t * trackW;
+    const mVal = maxScale * t;
+    const label = mVal === 0 ? 'Site (0 m)' : mVal >= 1000 ? `${(mVal / 1000).toFixed(mVal % 1000 === 0 ? 0 : 1)} km` : `${Math.round(mVal)} m`;
+    const anchor = t === 0 ? 'start' : t === 1 ? 'end' : 'middle';
+    return `
+      <line x1="${tx.toFixed(1)}" y1="${lineY - 4}" x2="${tx.toFixed(1)}" y2="${lineY + 4}" stroke="#cbd1dc" stroke-width="1.2"/>
+      <text x="${tx.toFixed(1)}" y="56" text-anchor="${anchor}" class="haz-svg-axis">${esc(label)}</text>
+    `;
+  }).join('');
+
+  const tagW = Math.max(54, Math.min(82, String(formattedDistance || '').length * 7.2 + 18));
+  const tagX = Math.max(leftX + 12, Math.min(rightX - tagW, pinX - tagW / 2));
+
+  return `
+    <div class="haz-ruler-wrap" role="img" aria-label="Straight-line distance ${esc(formattedDistance)} from site to ${esc(stationName || 'reference fire station')}">
+      <svg class="haz-svg" viewBox="0 0 360 62" aria-hidden="true">
+        <line x1="${leftX}" y1="${lineY}" x2="${rightX}" y2="${lineY}" stroke="#e2e5ec" stroke-width="3" stroke-linecap="round"/>
+        <line x1="${leftX}" y1="${lineY}" x2="${pinX.toFixed(1)}" y2="${lineY}" stroke="#e03131" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 3.5"/>
+        ${ticks}
+        <circle cx="${leftX}" cy="${lineY}" r="7.5" fill="#e03131" fill-opacity="0.16"/>
+        <circle cx="${leftX}" cy="${lineY}" r="4.2" fill="#e03131" stroke="#ffffff" stroke-width="1.5"/>
+        <rect x="${tagX.toFixed(1)}" y="4" width="${tagW.toFixed(1)}" height="19" rx="5.5" fill="#111317"/>
+        <polygon points="${(pinX - 3.6).toFixed(1)},23 ${(pinX + 3.6).toFixed(1)},23 ${pinX.toFixed(1)},27.5" fill="#111317"/>
+        <text x="${(tagX + tagW / 2).toFixed(1)}" y="16.5" text-anchor="middle" class="haz-svg-tag-text">${esc(formattedDistance)}</text>
+        <circle cx="${pinX.toFixed(1)}" cy="${lineY}" r="6.5" fill="#111317" fill-opacity="0.12"/>
+        <circle cx="${pinX.toFixed(1)}" cy="${lineY}" r="4.4" fill="#111317" stroke="#ffffff" stroke-width="1.5"/>
+      </svg>
+    </div>
+  `;
+}
+
 export function floodAndFireAssessmentMarkup(property) {
   const climate = property.climateRisk || {};
   const flood = hazardFinding(property, 'flood_susceptibility');
   const fire = climate.fire_factor || {};
-  const { recorded, authenticated, hold } = propertyHazardAssessment(property);
+  const { findings, recorded, authenticated, hold } = propertyHazardAssessment(property);
   const critical = ['high', 'very_high', 'critical'].includes(flood.raw);
   const isLowRisk = ['none', 'outside_mapped', 'low'].includes(flood.raw);
   const isModerateRisk = flood.raw === 'moderate';
   const riskClass = critical ? 'is-alert' : isLowRisk ? 'is-low-risk' : isModerateRisk ? 'is-moderate' : 'is-unassessed';
+  const floodTier = hazardTierTone(flood.raw, flood.assessed);
   const source = flood.entry.source || flood.entry.evidence?.[0]?.source;
   const date = flood.entry.date || flood.entry.evidence?.[0]?.verifiedAt;
   const hasDistance = fire.available === true && numeric(fire.distance_to_station_m) !== null && fire.label === 'Station distance reference';
-  return `<section class="property-panel property-safety locus-risk-section" id="propertyHazardsSection" data-climate-risk aria-labelledby="propertyHazardsTitle">
-    <div class="property-section-heading"><div><span class="site-eyebrow">ENVIRONMENTAL &amp; LIFE SAFETY</span><h2 id="propertyHazardsTitle">Site hazards &amp; emergency access</h2></div><span class="risk-coverage-badge">${recorded} / 6 findings recorded</span></div>
-    <p class="property-hazard-summary">${esc(propertyHazardSummary(property))}</p>
-    <p class="property-note">Unassessed hazards remain unknown. A recorded finding does not establish low risk or safety.</p>
-    <p class="site-safety-intro" data-investor-advanced>${esc(property.barangay || 'San Fernando City')} · ${authenticated} of 6 findings have authenticated evidence. A recorded finding does not establish low risk or safety.</p>
+
+  const registerDots = findings.map(item => {
+    const t = hazardTierTone(item.raw, item.assessed);
+    return `<span class="haz-reg-dot is-${t.tone}" title="${esc(`${item.label}: ${item.finding}`)}"></span>`;
+  }).join('');
+
+  return `<section class="property-panel property-safety locus-risk-section haz-swiss-section" id="propertyHazardsSection" data-climate-risk aria-labelledby="propertyHazardsTitle">
+    <div class="property-section-heading haz-section-head">
+      <div>
+        <span class="site-eyebrow">ENVIRONMENTAL &amp; LIFE SAFETY</span>
+        <h2 id="propertyHazardsTitle">Site hazards &amp; emergency access</h2>
+      </div>
+      <div class="haz-head-pills">
+        <span class="risk-coverage-badge haz-coverage-pill">${recorded} / 6 findings recorded</span>
+        <span class="haz-auth-pill ${authenticated > 0 ? 'is-verified' : ''}">${authenticated} / 6 authenticated</span>
+      </div>
+    </div>
+
+    <div class="haz-summary-ribbon" data-investor-advanced>
+      <p class="property-hazard-summary haz-summary-main"><strong>${esc(property.barangay || 'San Fernando City')}</strong> · ${esc(propertyHazardSummary(property))}</p>
+      <span class="haz-caveat-chip">Unassessed hazards remain unknown · Recorded findings do not establish low risk or safety</span>
+    </div>
+
     ${hold ? `<div class="site-hold-notice"><strong>Technical review required</strong><span>${esc((property.technical_review_reasons || []).join(' ') || property.reason || 'A recorded hazard finding requires site-specific review.')}</span></div>` : ''}
-    <div class="climate-factors-grid" data-investor-advanced>
-      <article class="risk-context-card ${riskClass}">
-        <span class="risk-card-kicker">FLOOD SUSCEPTIBILITY</span><h3 class="risk-finding-value">${esc(flood.finding)}</h3>
-        ${hazardMeterMarkup(flood.finding, flood.raw, flood.assessed, 'is-hero', false)}
-        <span class="risk-evidence-badge ${flood.authenticated ? 'is-authenticated' : flood.assessed ? 'is-reported' : 'is-unrecorded'}">${flood.authenticated ? 'Authenticated finding' : flood.assessed ? 'Reported · source verification pending' : 'Evidence not recorded'}</span>
-        <p>The flood finding comes from the Risk Constraints assessment. ${critical ? 'This finding requires technical review before the IAI can be released.' : 'Confirm the source and its coverage for the whole parcel.'}</p>
-        <dl class="risk-source-facts"><div><dt>Recorded source</dt><dd>${esc(source || 'No source attachment recorded')}</dd></div><div><dt>Evidence date</dt><dd>${date ? esc(dateLabel(date)) : 'Not recorded'}</dd></div></dl>
-        ${climate.flood_factor?.has_overlay ? '<button type="button" class="risk-map-button" data-toggle-flood-overlay>View recorded flood layer <span aria-hidden="true">↗</span></button>' : ''}
+
+    <div class="climate-factors-grid haz-swiss-grid" data-investor-advanced>
+      <article class="risk-context-card haz-card ${riskClass}">
+        <div class="haz-card-head">
+          <div class="haz-card-title-group">
+            <span class="haz-icon-badge is-${floodTier.tone}" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </span>
+            <h3 class="haz-card-title">Flood Susceptibility</h3>
+          </div>
+          <div class="haz-head-stat">
+            <strong>${esc(floodTier.label)}</strong>
+            <span>Risk Constraints</span>
+          </div>
+        </div>
+        <p class="haz-card-sub">Parcel exposure rating · ${critical ? 'Technical review required prior to release' : 'Confirm whole-parcel source coverage'}</p>
+
+        <div class="haz-flood-stage">
+          <div class="haz-flood-readout">
+            <div class="risk-finding-value haz-finding-hero">${esc(flood.finding)}</div>
+            <span class="risk-evidence-badge haz-status-pill ${flood.authenticated ? 'is-authenticated' : flood.assessed ? 'is-reported' : 'is-unrecorded'}">${flood.authenticated ? 'Authenticated finding' : flood.assessed ? 'Reported · verification pending' : 'Evidence not recorded'}</span>
+          </div>
+          ${floodScaleSvgMarkup(flood.finding, flood.raw, flood.assessed)}
+        </div>
+
+        <dl class="risk-source-facts haz-facts-grid">
+          <div><dt>Recorded source</dt><dd>${esc(source || 'No source attachment recorded')}</dd></div>
+          <div><dt>Evidence date</dt><dd>${date ? esc(dateLabel(date)) : 'Not recorded'}</dd></div>
+        </dl>
+
+        <div class="haz-card-foot">
+          <p class="haz-foot-note">From Risk Constraints assessment. ${critical ? 'Requires technical review before IAI release.' : 'Confirm source coverage for the whole parcel.'}</p>
+          ${climate.flood_factor?.has_overlay ? '<button type="button" class="risk-map-button haz-action-btn" data-toggle-flood-overlay>View flood layer <span aria-hidden="true">↗</span></button>' : ''}
+        </div>
       </article>
-      <article class="risk-context-card is-station-card">
-        <span class="risk-card-kicker">EMERGENCY ACCESS CONTEXT</span><h3 class="risk-finding-value">${hasDistance ? esc(fire.distance_to_station_formatted) : 'Distance unavailable'}</h3>
-        <span class="risk-evidence-badge is-station">Station distance reference</span><p>${hasDistance ? 'Straight-line distance from the recorded location to the configured fire station point.' : 'A valid recorded location is needed to calculate a distance reference.'}</p>
-        <dl class="risk-source-facts"><div><dt>Reference station</dt><dd>${esc(fire.nearest_fire_station || 'Station reference unavailable')}</dd></div><div><dt>Response time &amp; hydrant access</dt><dd>Not verified</dd></div></dl>
-        <p class="risk-context-note">Distance does not establish a response time, fire risk rating or compliance clearance.</p>
+
+      <article class="risk-context-card haz-card is-station-card">
+        <div class="haz-card-head">
+          <div class="haz-card-title-group">
+            <span class="haz-icon-badge is-station" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <h3 class="haz-card-title">Emergency Access</h3>
+          </div>
+          <div class="haz-head-stat">
+            <strong>BFP Station</strong>
+            <span>Straight-line ref.</span>
+          </div>
+        </div>
+        <p class="haz-card-sub">${hasDistance ? 'Straight-line distance from recorded site pin to configured fire station point' : 'A valid recorded location is needed to calculate a distance reference'}</p>
+
+        <div class="haz-fire-stage">
+          <div class="haz-fire-hero-row">
+            <div class="risk-finding-value haz-distance-num">${hasDistance ? esc(fire.distance_to_station_formatted) : 'Distance unavailable'}</div>
+            <span class="risk-evidence-badge haz-status-pill is-station">Station distance reference</span>
+          </div>
+          ${hasDistance ? fireDistanceRulerSvgMarkup(fire.distance_to_station_m, fire.distance_to_station_formatted, fire.nearest_fire_station) : ''}
+        </div>
+
+        <dl class="risk-source-facts haz-facts-grid">
+          <div><dt>Reference station</dt><dd>${esc(fire.nearest_fire_station || 'Station reference unavailable')}</dd></div>
+          <div><dt>Response &amp; hydrants</dt><dd>Not verified</dd></div>
+        </dl>
+
+        <div class="haz-card-foot">
+          <p class="risk-context-note haz-foot-note">Distance does not establish a response time, fire risk rating or compliance clearance.</p>
+        </div>
       </article>
     </div>
-    <details class="property-disclosure" data-investor-advanced data-print-expand><summary><span>Six-hazard screening register</span><small>${recorded} recorded · ${authenticated} authenticated</small></summary><div class="property-disclosure-body">${siteSafetyGridMarkup(property)}</div></details>
+
+    <details class="property-disclosure haz-register-disclosure" data-investor-advanced data-print-expand>
+      <summary class="haz-register-summary">
+        <div class="haz-register-left">
+          <span class="haz-icon-badge is-neutral" aria-hidden="true">
+            <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </span>
+          <span class="haz-register-title">Six-hazard screening register</span>
+          <span class="haz-reg-dots" aria-hidden="true">${registerDots}</span>
+        </div>
+        <div class="haz-register-right">
+          <small class="haz-register-meta">${recorded} recorded · ${authenticated} authenticated</small>
+          <span class="haz-register-chevron" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </div>
+      </summary>
+      <div class="property-disclosure-body">${siteSafetyGridMarkup(property)}</div>
+    </details>
   </section>`;
 }
 
@@ -3162,234 +3919,476 @@ export function potentialIncentive(capital, policy) {
   return { badge: 'Small enterprise review', copy: 'Ask LEBDO about small-enterprise or BMBE registration. Capitalization alone does not establish statutory tax exemption eligibility.', eligible: false };
 }
 
+function scenarioAuraArchSvgMarkup(fraction, pending = false, status = '') {
+  const f = pending ? 0 : Math.max(0, Math.min(1, Number(fraction) || 0));
+  const cx = 110;
+  const cy = 104;
+  const ticks = 44;
+  const startDeg = -196;
+  const sweepDeg = 212;
+  const filledTicks = f > 0 ? Math.max(1, Math.round(f * ticks)) : 0;
+
+  const activeColor = status === 'prohibited'
+    ? ['#dc2626', '#f87171']
+    : status === 'conditional'
+      ? ['#d97706', '#fbbf24']
+      : ['#b7d646', '#72c987'];
+
+  const tickLines = Array.from({ length: ticks }, (_, i) => {
+    const t = i / (ticks - 1);
+    const deg = startDeg + t * sweepDeg;
+    const rad = (deg * Math.PI) / 180;
+    const x1 = cx + 68 * Math.cos(rad);
+    const y1 = cy + 68 * Math.sin(rad);
+    const x2 = cx + 86 * Math.cos(rad);
+    const y2 = cy + 86 * Math.sin(rad);
+    const isActive = i < filledTicks;
+    const stroke = isActive ? (t < 0.55 ? activeColor[0] : activeColor[1]) : 'rgba(255, 255, 255, 0.34)';
+    const op = isActive ? (0.72 + t * 0.28).toFixed(2) : '0.42';
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-opacity="${op}" stroke-width="2.1" stroke-linecap="round"/>`;
+  }).join('');
+
+  return `
+    <svg class="scn-aura-arch-svg" viewBox="0 0 220 120" aria-hidden="true">
+      <polygon points="105,6 115,6 110,14" fill="#ffffff" fill-opacity="0.92"/>
+      ${tickLines}
+    </svg>
+  `;
+}
+
+function scenarioMceBarsMarkup(calc) {
+  const shortLabels = {
+    spatial_accessibility: 'Spatial',
+    infrastructure_readiness: 'Infra',
+    cost_market: 'Market',
+    nearby_businesses: 'Nearby',
+    risk_constraints: 'Risk',
+    zoning_compatibility: 'Zoning',
+  };
+  const tones = ['is-rose', 'is-coral', 'is-violet', 'is-amber', 'is-emerald'];
+  const rows = (calc?.rows || []).slice(0, 5);
+  if (!rows.length) {
+    return `<p class="scn-mce-empty">Physical site criteria ratings will appear once recorded.</p>`;
+  }
+  return rows.map((row, idx) => {
+    const score = row.score !== null && Number.isFinite(Number(row.score)) ? Math.max(0, Math.min(100, Number(row.score))) : null;
+    const pct = score !== null ? score.toFixed(1) : '0';
+    const lbl = shortLabels[row.key] || row.label;
+    const weightPct = row.weight ? `${Math.round(Number(row.weight) * 100)}%` : '';
+    return `
+      <div class="scn-hatch-row" title="${esc(`${row.label}${weightPct ? ` (${weightPct} weight)` : ''}: ${score !== null ? `${fixed(score)} / 100` : 'Pending'}`)}">
+        <span class="scn-hatch-label">${esc(lbl)}</span>
+        <div class="scn-hatch-track" role="progressbar" aria-label="${esc(row.label)}" aria-valuenow="${score !== null ? Math.round(score) : 0}" aria-valuemin="0" aria-valuemax="100">
+          <div class="scn-hatch-fill ${tones[idx % tones.length]}" style="width:${pct}%">
+            ${score !== null && score > 0 ? '<span class="scn-hatch-knob" aria-hidden="true"></span>' : ''}
+          </div>
+        </div>
+        <span class="scn-hatch-val">${score !== null ? esc(fixed(score)) : '—'}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function scenarioNearbyDotHistogramSvg(property) {
+  const businesses = Array.isArray(property.nearbyBusinesses) ? property.nearbyBusinesses : [];
+  const counts = { commercial_anchor: 0, complementary: 0, competitor: 0, nearby_place: 0 };
+  businesses.forEach(b => {
+    const t = nearbyPlaceType(b);
+    counts[t] = (counts[t] || 0) + 1;
+  });
+  const total = businesses.length;
+  // 14 subtle vertical dot-columns representing the real category density profile across the 4 mapped place classes
+  const cols = 14;
+  const maxRows = 7;
+  const rawHeights = total > 0
+    ? [
+        counts.commercial_anchor,
+        counts.commercial_anchor * 0.72,
+        counts.complementary * 0.65,
+        counts.complementary,
+        counts.complementary * 0.8,
+        counts.competitor * 0.6,
+        counts.competitor,
+        counts.competitor * 0.75,
+        counts.nearby_place * 0.55,
+        counts.nearby_place * 0.85,
+        counts.nearby_place,
+        counts.nearby_place * 0.7,
+        (counts.commercial_anchor + counts.complementary) * 0.45,
+        (counts.nearby_place + counts.competitor) * 0.35,
+      ]
+    : [1, 2, 1, 3, 2, 2, 4, 2, 3, 2, 1, 2, 1, 1];
+  const peak = Math.max(...rawHeights, 1);
+  const peakCol = rawHeights.indexOf(Math.max(...rawHeights));
+  const dots = [];
+  for (let c = 0; c < cols; c++) {
+    const activeRows = Math.max(1, Math.min(maxRows, Math.round((rawHeights[c] / peak) * maxRows)));
+    const x = 10 + c * 11;
+    for (let r = 0; r < activeRows; r++) {
+      const y = 52 - r * 6.5;
+      const isPeak = c === peakCol && r === activeRows - 1;
+      const fill = isPeak ? '#9e1b22' : (c % 3 === 0 ? '#a855f7' : '#c084fc');
+      const op = isPeak ? '1' : (0.35 + (r / maxRows) * 0.5).toFixed(2);
+      dots.push(`<circle cx="${x}" cy="${y.toFixed(1)}" r="${isPeak ? '2.4' : '1.75'}" fill="${fill}" fill-opacity="${op}"/>`);
+    }
+  }
+  return `<svg class="scn-micro-svg" viewBox="0 0 164 58" aria-hidden="true">${dots.join('')}</svg>`;
+}
+
+function scenarioCapitalBarsSvg(capitalAmount = 0) {
+  const cap = Math.max(0, Number(capitalAmount) || 0);
+  const maxCap = 18_000_000;
+  const barCount = 16;
+  const activeRatio = Math.min(1, cap / maxCap);
+  const activeIdx = cap > 0 ? Math.min(barCount - 1, Math.max(1, Math.round(activeRatio * (barCount - 1)))) : -1;
+  // Statutory threshold markers at ₱3M (~idx 3), ₱5M (~idx 5), ₱15M (~idx 13)
+  const bars = Array.from({ length: barCount }, (_, i) => {
+    const x = 9 + i * 9.8;
+    const isTier = i === 3 || i === 5 || i === 13;
+    const isActive = i === activeIdx;
+    const baseH = isActive ? 38 : isTier ? 28 : 11 + ((i * 7) % 13);
+    const y = 52 - baseH;
+    const stroke = isActive ? '#e03131' : (i <= activeIdx && cap > 0 ? '#f08c8c' : isTier ? '#cbd5e1' : '#e5e7eb');
+    return `
+      <line x1="${x.toFixed(1)}" y1="52" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${stroke}" stroke-width="${isActive ? '2.5' : '2'}" stroke-linecap="round"/>
+      ${isActive ? `<circle cx="${x.toFixed(1)}" cy="${(y - 3).toFixed(1)}" r="2.6" fill="#e03131"/>` : ''}
+    `;
+  }).join('');
+  return `<svg class="scn-micro-svg" viewBox="0 0 164 58" aria-hidden="true">${bars}</svg>`;
+}
+
+function scenarioWaveBackdropSvg() {
+  return `
+    <svg class="scn-grad-bg-svg" viewBox="0 0 280 76" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 0 54 C 34 22, 66 22, 98 48 C 130 74, 162 20, 196 42 C 228 64, 256 26, 280 38" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 0 38 C 38 68, 72 18, 112 44 C 150 68, 186 24, 224 46 C 250 60, 268 38, 280 30" fill="none" stroke="rgba(215,230,115,0.72)" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="112" cy="44" r="3.5" fill="#ffffff" stroke="rgba(17,19,23,0.18)" stroke-width="1.2"/>
+    </svg>
+  `;
+}
+
+function scenarioBarWaveBackdropSvg() {
+  const lines = Array.from({ length: 42 }, (_, i) => {
+    const x = 4 + i * 6.6;
+    const wave = Math.sin(i * 0.24) * 16 + Math.cos(i * 0.13) * 10 + 28;
+    const y = Math.max(10, 74 - wave);
+    const highlight = i >= 22 && i <= 30;
+    const stroke = highlight ? 'rgba(99, 102, 241, 0.45)' : 'rgba(255, 255, 255, 0.72)';
+    return `<line x1="${x.toFixed(1)}" y1="76" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>`;
+  }).join('');
+  return `<svg class="scn-grad-bg-svg" viewBox="0 0 280 76" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
+}
+
+function scenarioCompactCapital(amount) {
+  const n = Number(amount) || 0;
+  if (n <= 0) return '₱0';
+  if (n >= 1_000_000) return `₱${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1)}M`;
+  if (n >= 1_000) return `₱${Math.round(n / 1_000)}k`;
+  return `₱${fmt(n, 0)}`;
+}
+
 export function investorScenarioMarkup(property) {
   const zoneName = property.clupProfile?.zoningClassification || property.zoningClassification || property.zoning_classification || 'Unverified district';
   const currentActivity = property.proposed_activity || property.clupProfile?.proposedActivity || property.proposedActivity || '';
   const recommendations = derivePropertyBusinessRecommendations(property);
   const initialCalc = assessmentCalculation(property);
+  const initialPres = assessmentPresentation(property, initialCalc);
+  const baselineNum = initialCalc.recordedTotal !== null
+    ? fixed(initialCalc.recordedTotal)
+    : (initialCalc.physicalSubtotal !== null ? fixed(initialCalc.physicalSubtotal) : (property.mceScore ? fixed(property.mceScore) : '—'));
   const baselineScore = initialCalc.recordedTotal !== null
     ? `${fixed(initialCalc.recordedTotal)} / 100 pts`
     : (initialCalc.physicalSubtotal !== null ? `${fmt(initialCalc.physicalSubtotal, 4)} / ${initialCalc.rows.length === 5 ? '100' : '85'} pts` : (property.mceScore ? `${fixed(property.mceScore)} / 100 pts` : '— / 100 pts'));
+  const initialFrac = initialPres.index !== null ? Math.max(0, Math.min(1, Number(initialPres.index) / 100)) : 0;
   const nearbyCount = property.nearbyBusinesses?.length || 0;
   const nearbySummary = nearbyCount > 0 ? `${nearbyCount} Mapped Places` : '500m Radar';
   const nearbyCaption = property.barangay ? `${property.barangay} commercial cluster` : 'Cluster analysis';
 
-  return `<section class="property-panel property-scenario-simulation property-scenario-panel" id="propertyScenarioSection" aria-labelledby="propertyScenarioTitle">
-    <div class="property-scenario-header-wrap">
-      <div class="property-section-heading">
-        <div>
-          <span class="property-kicker">PART A · YOUR INVESTMENT</span>
-          <h2 id="propertyScenarioTitle">What do you plan to establish on this property?</h2>
+  return `<section class="property-panel property-scenario-simulation property-scenario-panel scn-studio-shell" id="propertyScenarioSection" aria-labelledby="propertyScenarioTitle">
+    <div class="scn-studio-frame property-scenario-outcome" data-scenario-outcome>
+      <!-- LEFT FROSTED ATMOSPHERIC AURA PANEL (Image 2 Left Column Motif) -->
+      <aside class="scn-aura-rail" aria-label="Live investment simulation summary">
+        <div class="scn-aura-top">
+          <span class="scn-aura-kicker">Simulated Scenario IAI</span>
+          <span class="scn-aura-zone-tag">${esc(zoneName)}</span>
         </div>
-        <div class="property-scenario-header-pills">
-          <span class="property-scenario-district-pill" title="San Fernando Comprehensive Land Use Plan District">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            CLUP Zone: <strong>${esc(zoneName)}</strong>
-          </span>
-          <span class="property-scenario-badge">Interactive Simulation</span>
-        </div>
-      </div>
-      
-      <p class="property-description property-scenario-description">
-        Select your planned business or land use activity and specify optional capitalization. LOCUS-SF evaluates zoning compatibility against San Fernando City CLUP &amp; Zoning Ordinance No. 2018-06 regulations for <strong>${esc(zoneName)}</strong>. Physical site attributes (Spatial 25%, Infra 25%, Cost &amp; Market 20%, Nearby 15%, Risk 15% totaling 100%) evaluate site attractiveness; CLUP Zoning serves as a mandatory non-compensatory eligibility gate.
-      </p>
 
-      <div class="property-scenario-framework-strip">
-        <div class="framework-strip-item">
-          <span class="framework-strip-icon is-gate">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div class="scn-aura-icons" aria-label="Evaluation pillars">
+          <span class="scn-aura-icon-dot is-active" title="Mandatory Zoning Gate: Non-compensatory CLUP clearance">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </span>
-          <div class="framework-strip-text">
-            <strong>Mandatory Zoning Gate</strong>
-            <span>Non-compensatory; prohibited uses disqualify the site</span>
-          </div>
-        </div>
-        <div class="framework-strip-item">
-          <span class="framework-strip-icon is-mce">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span class="scn-aura-icon-dot is-active" title="Five-Criterion MCE (100%): Spatial, Infra, Cost/Market, Nearby, Risk">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </span>
-          <div class="framework-strip-text">
-            <strong>Five-Criterion MCE (100%)</strong>
-            <span>Spatial, infra, cost/market, nearby, &amp; risk factors</span>
-          </div>
-        </div>
-        <div class="framework-strip-item">
-          <span class="framework-strip-icon is-incentive">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+          <span class="scn-aura-icon-dot" title="Statutory Incentives (§19): City Code tax discounts & exemptions review">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
           </span>
-          <div class="framework-strip-text">
-            <strong>Statutory Incentives (§19)</strong>
-            <span>City Code tax discounts &amp; exemptions review</span>
-          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="property-scenario-controls">
-      <div class="property-scenario-controls-grid">
-        <div class="property-scenario-field-group">
-          <label for="investorProposedActivitySelect">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-            Proposed Business or Land Use Activity
-          </label>
-          <div class="property-scenario-quick-picks" role="group" aria-label="Top recommended business quick-picks">
-            <span class="property-scenario-quick-label">Top Recommendations:</span>
-            <div class="property-scenario-quick-pills">
-              ${recommendations.length ? recommendationPillsMarkup(recommendations, currentActivity) : `<span class="property-intel-pending">${esc(recommendationPendingReason(property))}</span>`}
+        <div class="scn-aura-dial-stage" data-scenario-iai-dial data-score-fraction="${initialFrac}" data-pending="${initialPres.index === null}">
+          <div class="scn-aura-arch-wrap" data-scenario-aura-arch>
+            ${scenarioAuraArchSvgMarkup(initialFrac, initialPres.index === null, '')}
+          </div>
+          <div class="scn-aura-dial-center">
+            <strong data-scenario-total-iai class="scn-aura-dial-num">${initialPres.index !== null ? esc(fixed(initialPres.index)) : '—'}</strong>
+            <span class="scn-aura-dial-unit">/ 100 IAI</span>
+          </div>
+        </div>
+        <p data-scenario-iai-note class="scn-aura-dial-caption">Select planned use</p>
+
+        <!-- Stacked Frosted Glass Checklist Pills (Image 2 Left List Motif) -->
+        <div class="scn-aura-list" role="list">
+          <div class="scn-aura-pill-item is-tier-1" role="listitem" data-kpi="zoning">
+            <span class="scn-aura-pill-ico is-gate" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div class="scn-aura-pill-copy">
+              <strong data-scenario-zoning-score>—</strong>
+              <small data-scenario-zoning-contrib>Mandatory Gate (0%)</small>
+            </div>
+            <span class="scn-aura-check" data-scenario-gate-mark aria-hidden="true">•</span>
+          </div>
+
+          <div class="scn-aura-pill-item is-tier-2" role="listitem" data-kpi="mce">
+            <span class="scn-aura-pill-ico is-mce" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <div class="scn-aura-pill-copy">
+              <strong data-scenario-physical-baseline>${baselineScore}</strong>
+              <small>Five-Criterion MCE (100%)</small>
+            </div>
+            <span class="scn-aura-check is-ok" aria-hidden="true">✓</span>
+          </div>
+
+          <div class="scn-aura-pill-item is-tier-3" role="listitem" data-kpi="incentive">
+            <span class="scn-aura-pill-ico is-inc" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            </span>
+            <div class="scn-aura-pill-copy">
+              <strong data-scenario-aura-incentive>Enter capitalization</strong>
+              <small>Statutory Incentive (§19)</small>
             </div>
           </div>
-          ${recommendationBasisMarkup(property, recommendations)}
-          <div class="property-scenario-select-wrap">
-            <select id="investorProposedActivitySelect" class="property-scenario-select">
-              <option value="">— Select what you want to establish —</option>
-              <optgroup label="1. Retail (Consumer Goods &amp; Commercial Services)">
-                <option value="retail_convenience" ${currentActivity === 'retail_convenience' ? 'selected' : ''}>Convenience store / Neighborhood mart</option>
-                <option value="retail_supermarket" ${currentActivity === 'retail_supermarket' ? 'selected' : ''}>Supermarket / Grocery store / Shopping center</option>
-                <option value="retail_pharmacy" ${currentActivity === 'retail_pharmacy' ? 'selected' : ''}>Pharmacy / Medical supplies retail</option>
-                <option value="retail_hardware" ${currentActivity === 'retail_hardware' ? 'selected' : ''}>Hardware store / Construction supplies</option>
-              </optgroup>
-              <optgroup label="2. Restaurant / Café (Dining &amp; Food Services)">
-                <option value="food_cafe" ${currentActivity === 'food_cafe' ? 'selected' : ''}>Specialty café / Coffee shop / Pastry shop</option>
-                <option value="food_restaurant" ${currentActivity === 'food_restaurant' ? 'selected' : ''}>Restaurant / Casual dining / Fast food</option>
-                <option value="food_bakery" ${currentActivity === 'food_bakery' ? 'selected' : ''}>Bakery / Commercial bread shop</option>
-              </optgroup>
-              <optgroup label="3. Office / IT-BPM (Corporate &amp; Professional Services)">
-                <option value="office_professional" ${currentActivity === 'office_professional' ? 'selected' : ''}>Corporate office / Professional services / Co-working space</option>
-                <option value="office_bpo" ${currentActivity === 'office_bpo' ? 'selected' : ''}>BPO / IT-BPM contact center / Tech hub</option>
-                <option value="office_government" ${currentActivity === 'office_government' ? 'selected' : ''}>Government office / Administrative branch</option>
-              </optgroup>
-              <optgroup label="4. Warehouse / Logistics (Storage &amp; Distribution)">
-                <option value="log_warehouse" ${currentActivity === 'log_warehouse' || currentActivity === 'ind_warehouse' ? 'selected' : ''}>Storage facility / Commercial warehouse</option>
-                <option value="log_distribution_center" ${currentActivity === 'log_distribution_center' ? 'selected' : ''}>Distribution center / Cold storage hub</option>
-                <option value="log_transport_terminal" ${currentActivity === 'log_transport_terminal' ? 'selected' : ''}>Freight depot / Transport terminal</option>
-              </optgroup>
-              <optgroup label="5. Light Manufacturing (Assembly &amp; Processing)">
-                <option value="ind_light_manufacturing" ${currentActivity === 'ind_light_manufacturing' || currentActivity === 'ind_light' ? 'selected' : ''}>Light manufacturing / Assembly / Packaging / Handicrafts</option>
-                <option value="food_processing" ${currentActivity === 'food_processing' ? 'selected' : ''}>Food-processing plant / Commercial kitchen</option>
-              </optgroup>
-              <optgroup label="6. Agricultural Production (Farming &amp; Agro-Industrial)">
-                <option value="agri_crop_production" ${currentActivity === 'agri_crop_production' || currentActivity === 'agri_farming' ? 'selected' : ''}>Crop production / Urban nursery / Cultivation</option>
-                <option value="agri_livestock" ${currentActivity === 'agri_livestock' || currentActivity === 'agri_poultry' ? 'selected' : ''}>Poultry / Livestock raising</option>
-                <option value="agri_aquaculture" ${currentActivity === 'agri_aquaculture' ? 'selected' : ''}>Aquaculture / Fish hatchery</option>
-                <option value="agri_processing" ${currentActivity === 'agri_processing' ? 'selected' : ''}>Agro-processing / Rice &amp; grain milling</option>
-              </optgroup>
-              <optgroup label="7. Residential Development (Housing &amp; Communities)">
-                <option value="res_detached" ${currentActivity === 'res_detached' || currentActivity === 'residential_single' ? 'selected' : ''}>Single-family dwelling / Subdivision development</option>
-                <option value="res_apartments" ${currentActivity === 'res_apartments' || currentActivity === 'residential_multi' ? 'selected' : ''}>Multi-family apartments / Townhouses</option>
-                <option value="res_condominium" ${currentActivity === 'res_condominium' || currentActivity === 'residential_condo' ? 'selected' : ''}>Residential condominiums / Dormitory / Boarding house</option>
-              </optgroup>
-              <optgroup label="8. Tourism / Hospitality (Lodging &amp; Leisure)">
-                <option value="tour_hotel" ${currentActivity === 'tour_hotel' || currentActivity === 'tourism_hotel' ? 'selected' : ''}>Hotel / Bed and breakfast / Lodging</option>
-                <option value="tour_resort" ${currentActivity === 'tour_resort' || currentActivity === 'tourism_resort' ? 'selected' : ''}>Beach resort / Eco-tourism retreat</option>
-                <option value="tour_recreation" ${currentActivity === 'tour_recreation' || currentActivity === 'tourism_recreation' ? 'selected' : ''}>Recreational facility / Sports club</option>
-              </optgroup>
-            </select>
+
+          <div class="scn-aura-pill-item is-tier-4" role="listitem" data-kpi="nearby">
+            <span class="scn-aura-pill-ico is-near" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <div class="scn-aura-pill-copy">
+              <strong data-scenario-nearby-summary>${esc(nearbySummary)}</strong>
+              <small data-scenario-nearby-desc>${esc(nearbyCaption)}</small>
+            </div>
           </div>
-          <small class="property-scenario-field-hint">Screened against 18 official San Fernando zones and CLUP permitted schedules.</small>
         </div>
 
-        <div class="property-scenario-field-group">
-          <label for="investorProposedCapitalInput">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
-            Proposed Capitalization (Optional, PHP)
-          </label>
-          <div class="property-currency-input-wrap property-scenario-input-currency-prefix">
-            <span class="currency-prefix" aria-hidden="true">₱</span>
-            <input type="text" id="investorProposedCapitalInput" class="property-scenario-input" placeholder="e.g. 5,000,000" inputmode="numeric" autocomplete="off">
-          </div>
-          <div class="property-capital-presets" role="group" aria-label="Suggested capitalization tiers">
-            <button type="button" class="property-preset-btn" data-preset-capital="3000000">₱3M (10% Discount)</button>
-            <button type="button" class="property-preset-btn" data-preset-capital="5000000">₱5M (Standard)</button>
-            <button type="button" class="property-preset-btn" data-preset-capital="15000000">₱15M (Full Exemption)</button>
-          </div>
-          <small class="property-scenario-hint">Capitalization informs statutory investment incentive analysis under City Code §19 and does not alter the physical site IAI.</small>
+        <div class="scn-aura-footer-pill">
+          <span class="scn-aura-live-chip">CLUP Live</span>
+          <span class="scn-aura-foot-text">Ord. No. 2018-06 · 18 zones</span>
+          <span class="scn-aura-spark" aria-hidden="true">✦</span>
         </div>
-      </div>
+      </aside>
 
-      <div class="property-scenario-action-bar">
-        <div class="property-scenario-action-note">
-          <span class="status-indicator-dot" style="width:7px;height:7px;background:#2563eb;"></span>
-          <span>Real-time CLUP compatibility screening &amp; policy incentive calculation</span>
-        </div>
-        <div class="property-scenario-btn-group">
-          <button type="button" class="property-scenario-eval-btn" data-scenario-evaluate>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <span>Evaluate Investment</span>
-          </button>
-          <button type="button" class="property-scenario-reset-btn" data-scenario-reset>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Live Simulation Outcome Container -->
-    <div data-scenario-outcome class="property-scenario-outcome">
-      <div class="property-scenario-outcome-header">
-        <div>
-          <span class="property-scenario-status-kicker">Zoning Eligibility Screening (Mandatory Gate)</span>
-          <h3 data-scenario-status-title class="property-scenario-status-title">Awaiting activity selection</h3>
-          <p data-scenario-reason class="property-scenario-reason">Select a proposed business or land use above to determine whether it is permitted, conditional, or prohibited in ${esc(zoneName)}.</p>
-        </div>
-        <div>
-          <span data-scenario-status-badge class="property-scenario-status-pill">Select Use</span>
-        </div>
-      </div>
-
-      <!-- Conditions Checklist / Restrictions Box -->
-      <div data-scenario-conditions-wrap hidden class="property-scenario-conditions-box">
-        <strong class="property-scenario-conditions-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          Mandatory Conditions &amp; Mitigation Requirements:
-        </strong>
-        <ul data-scenario-conditions-list class="property-scenario-conditions-list"></ul>
-      </div>
-
-      <!-- Policy Incentive Analysis Container (Separated from physical site IAI) -->
-      <div data-scenario-incentive-wrap class="property-scenario-incentive-box">
-        <div class="property-scenario-incentive-head">
-          <span class="property-scenario-incentive-kicker">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-            Potential Statutory Policy Incentive (§19)
+      <!-- RIGHT STUDIO WORKSPACE CANVAS (Image 2 Right Column Motif) -->
+      <div class="scn-workspace-main">
+        <!-- Top Pill Strip (Image 2 Top Pill Bar) -->
+        <div class="scn-top-pills">
+          <span class="scn-pill-chip is-dark" title="San Fernando Comprehensive Land Use Plan District">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            CLUP Zone: ${esc(zoneName)}
           </span>
-          <span class="property-scenario-incentive-badge" data-scenario-incentive-badge>Enter capitalization</span>
+          <span class="scn-pill-chip">Interactive Simulation</span>
+          <span class="scn-pill-chip">Mandatory Zoning Gate</span>
+          <span class="scn-pill-chip">5-Criterion MCE</span>
+          <span class="scn-pill-chip">City Code §19</span>
         </div>
-        <p class="property-scenario-incentive-copy" data-scenario-incentive-copy>
-          Capitalization informs potential Local Business Tax exemptions under the City Investment &amp; Incentives Code (Ordinance No. 2018-06 §19). Subject to official review by LEBDO and approval by the City Investment Board. Policy incentives do not modify the physical site IAI score.
-        </p>
-      </div>
 
-      <!-- Live Scenario Scores Breakdown -->
-      <div class="property-scenario-kpi-grid">
-        <div class="property-scenario-kpi-card" data-kpi="zoning">
-          <span class="property-scenario-kpi-label">CLUP Zoning Clearance</span>
-          <strong data-scenario-zoning-score class="property-scenario-kpi-val">—</strong>
-          <small data-scenario-zoning-contrib class="property-scenario-kpi-caption">Mandatory Gate (0%)</small>
+        <!-- Clean Editorial Header -->
+        <div class="scn-main-head">
+          <div>
+            <span class="property-kicker scn-eyebrow">PART A · YOUR INVESTMENT</span>
+            <h2 id="propertyScenarioTitle" class="scn-title">What do you plan to establish on this property?</h2>
+            <p class="property-description scn-subtitle">
+              Evaluate zoning compatibility under San Fernando City CLUP &amp; Ordinance No. 2018-06 for <strong>${esc(zoneName)}</strong>. Physical site MCE (Spatial 25%, Infra 25%, Cost &amp; Market 20%, Nearby 15%, Risk 15%) scores site attractiveness; CLUP Zoning is a mandatory non-compensatory gate.
+            </p>
+          </div>
         </div>
-        <div class="property-scenario-kpi-card" data-kpi="mce">
-          <span class="property-scenario-kpi-label">Five-Criterion MCE (100%)</span>
-          <strong data-scenario-physical-baseline class="property-scenario-kpi-val">${baselineScore}</strong>
-          <small class="property-scenario-kpi-caption">Spatial, Infra, Cost/Market, Nearby, Risk</small>
-        </div>
-        <div class="property-scenario-kpi-card" data-kpi="iai">
-          <span class="property-scenario-kpi-label">Simulated Scenario IAI (100%)</span>
-          <div class="scenario-iai-arch-wrap">
-            <div class="locus-seg-gauge is-xs" data-score-arch data-scenario-iai-dial data-score-fraction="0" style="--score-fraction:0" data-pending="true">
-              <div class="locus-seg-arch-stage">
-                ${scoreArchSvgMarkup(0)}
-                <div class="locus-seg-center">
-                  <strong data-scenario-total-iai class="property-scenario-kpi-val locus-seg-center-val">— / 100</strong>
+
+        <!-- Sleek Compact Interactive Configurator -->
+        <div class="property-scenario-controls scn-config-card">
+          <div class="scn-config-grid">
+            <div class="property-scenario-field-group scn-field">
+              <label for="investorProposedActivitySelect" class="scn-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                Proposed Business or Land Use Activity
+              </label>
+              <div class="property-scenario-quick-picks scn-quick-picks" role="group" aria-label="Top recommended business quick-picks">
+                <span class="property-scenario-quick-label scn-quick-lbl">Top picks:</span>
+                <div class="property-scenario-quick-pills scn-quick-pills">
+                  ${recommendations.length ? recommendationPillsMarkup(recommendations, currentActivity) : `<span class="property-intel-pending">${esc(recommendationPendingReason(property))}</span>`}
                 </div>
+              </div>
+              <div class="property-scenario-select-wrap">
+                <select id="investorProposedActivitySelect" class="property-scenario-select scn-select">
+                  <option value="">— Select what you want to establish —</option>
+                  <optgroup label="1. Retail (Consumer Goods &amp; Commercial Services)">
+                    <option value="retail_convenience" ${currentActivity === 'retail_convenience' ? 'selected' : ''}>Convenience store / Neighborhood mart</option>
+                    <option value="retail_supermarket" ${currentActivity === 'retail_supermarket' ? 'selected' : ''}>Supermarket / Grocery store / Shopping center</option>
+                    <option value="retail_pharmacy" ${currentActivity === 'retail_pharmacy' ? 'selected' : ''}>Pharmacy / Medical supplies retail</option>
+                    <option value="retail_hardware" ${currentActivity === 'retail_hardware' ? 'selected' : ''}>Hardware store / Construction supplies</option>
+                  </optgroup>
+                  <optgroup label="2. Restaurant / Café (Dining &amp; Food Services)">
+                    <option value="food_cafe" ${currentActivity === 'food_cafe' ? 'selected' : ''}>Specialty café / Coffee shop / Pastry shop</option>
+                    <option value="food_restaurant" ${currentActivity === 'food_restaurant' ? 'selected' : ''}>Restaurant / Casual dining / Fast food</option>
+                    <option value="food_bakery" ${currentActivity === 'food_bakery' ? 'selected' : ''}>Bakery / Commercial bread shop</option>
+                  </optgroup>
+                  <optgroup label="3. Office / IT-BPM (Corporate &amp; Professional Services)">
+                    <option value="office_professional" ${currentActivity === 'office_professional' ? 'selected' : ''}>Corporate office / Professional services / Co-working space</option>
+                    <option value="office_bpo" ${currentActivity === 'office_bpo' ? 'selected' : ''}>BPO / IT-BPM contact center / Tech hub</option>
+                    <option value="office_government" ${currentActivity === 'office_government' ? 'selected' : ''}>Government office / Administrative branch</option>
+                  </optgroup>
+                  <optgroup label="4. Warehouse / Logistics (Storage &amp; Distribution)">
+                    <option value="log_warehouse" ${currentActivity === 'log_warehouse' || currentActivity === 'ind_warehouse' ? 'selected' : ''}>Storage facility / Commercial warehouse</option>
+                    <option value="log_distribution_center" ${currentActivity === 'log_distribution_center' ? 'selected' : ''}>Distribution center / Cold storage hub</option>
+                    <option value="log_transport_terminal" ${currentActivity === 'log_transport_terminal' ? 'selected' : ''}>Freight depot / Transport terminal</option>
+                  </optgroup>
+                  <optgroup label="5. Light Manufacturing (Assembly &amp; Processing)">
+                    <option value="ind_light_manufacturing" ${currentActivity === 'ind_light_manufacturing' || currentActivity === 'ind_light' ? 'selected' : ''}>Light manufacturing / Assembly / Packaging / Handicrafts</option>
+                    <option value="food_processing" ${currentActivity === 'food_processing' ? 'selected' : ''}>Food-processing plant / Commercial kitchen</option>
+                  </optgroup>
+                  <optgroup label="6. Agricultural Production (Farming &amp; Agro-Industrial)">
+                    <option value="agri_crop_production" ${currentActivity === 'agri_crop_production' || currentActivity === 'agri_farming' ? 'selected' : ''}>Crop production / Urban nursery / Cultivation</option>
+                    <option value="agri_livestock" ${currentActivity === 'agri_livestock' || currentActivity === 'agri_poultry' ? 'selected' : ''}>Poultry / Livestock raising</option>
+                    <option value="agri_aquaculture" ${currentActivity === 'agri_aquaculture' ? 'selected' : ''}>Aquaculture / Fish hatchery</option>
+                    <option value="agri_processing" ${currentActivity === 'agri_processing' ? 'selected' : ''}>Agro-processing / Rice &amp; grain milling</option>
+                  </optgroup>
+                  <optgroup label="7. Residential Development (Housing &amp; Communities)">
+                    <option value="res_detached" ${currentActivity === 'res_detached' || currentActivity === 'residential_single' ? 'selected' : ''}>Single-family dwelling / Subdivision development</option>
+                    <option value="res_apartments" ${currentActivity === 'res_apartments' || currentActivity === 'residential_multi' ? 'selected' : ''}>Multi-family apartments / Townhouses</option>
+                    <option value="res_condominium" ${currentActivity === 'res_condominium' || currentActivity === 'residential_condo' ? 'selected' : ''}>Residential condominiums / Dormitory / Boarding house</option>
+                  </optgroup>
+                  <optgroup label="8. Tourism / Hospitality (Lodging &amp; Leisure)">
+                    <option value="tour_hotel" ${currentActivity === 'tour_hotel' || currentActivity === 'tourism_hotel' ? 'selected' : ''}>Hotel / Bed and breakfast / Lodging</option>
+                    <option value="tour_resort" ${currentActivity === 'tour_resort' || currentActivity === 'tourism_resort' ? 'selected' : ''}>Beach resort / Eco-tourism retreat</option>
+                    <option value="tour_recreation" ${currentActivity === 'tour_recreation' || currentActivity === 'tourism_recreation' ? 'selected' : ''}>Recreational facility / Sports club</option>
+                  </optgroup>
+                </select>
+              </div>
+              ${recommendationBasisMarkup(property, recommendations)}
+            </div>
+
+            <div class="property-scenario-field-group scn-field">
+              <label for="investorProposedCapitalInput" class="scn-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+                Proposed Capitalization (Optional, PHP)
+              </label>
+              <div class="property-currency-input-wrap property-scenario-input-currency-prefix scn-input-wrap">
+                <span class="currency-prefix" aria-hidden="true">₱</span>
+                <input type="text" id="investorProposedCapitalInput" class="property-scenario-input scn-input" placeholder="e.g. 5,000,000" inputmode="numeric" autocomplete="off">
+              </div>
+              <div class="property-capital-presets scn-cap-presets" role="group" aria-label="Suggested capitalization tiers">
+                <button type="button" class="property-preset-btn scn-preset-pill" data-preset-capital="3000000">₱3M (10% Discount)</button>
+                <button type="button" class="property-preset-btn scn-preset-pill" data-preset-capital="5000000">₱5M (Standard)</button>
+                <button type="button" class="property-preset-btn scn-preset-pill" data-preset-capital="15000000">₱15M (Full Exemption)</button>
+              </div>
+              <div class="scn-action-row">
+                <button type="button" class="property-scenario-eval-btn scn-eval-cta" data-scenario-evaluate>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  <span>Evaluate Investment</span>
+                </button>
+                <button type="button" class="property-scenario-reset-btn scn-reset-cta" data-scenario-reset>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span>Reset</span>
+                </button>
               </div>
             </div>
           </div>
-          <small data-scenario-iai-note class="property-scenario-kpi-caption">Select planned use</small>
         </div>
-        <div class="property-scenario-kpi-card" data-kpi="nearby">
-          <span class="property-scenario-kpi-label">Nearby Commercial Context</span>
-          <strong data-scenario-nearby-summary class="property-scenario-kpi-val">${nearbySummary}</strong>
-          <small data-scenario-nearby-desc class="property-scenario-kpi-caption">${nearbyCaption}</small>
+
+        <!-- MIDDLE TELEMETRY BAND: Hero MCE Score + Hatched Bars + 2 Micro-Chart Cards (Image 2 Middle Motif) -->
+        <div class="scn-telemetry-band">
+          <div class="scn-mce-panel">
+            <div class="scn-mce-hero-row">
+              <strong class="scn-mce-big" data-scenario-mce-hero>${esc(baselineNum)}<span>%</span></strong>
+              <span class="scn-mce-updated">Physical site MCE · 5 criteria</span>
+            </div>
+            <div class="scn-hatch-list" data-scenario-mce-bars>
+              ${scenarioMceBarsMarkup(initialCalc)}
+            </div>
+          </div>
+
+          <div class="scn-micro-cards">
+            <div class="scn-micro-card">
+              <div class="scn-micro-head">
+                <span>Nearby Places</span>
+                <span class="scn-micro-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div class="scn-micro-val"><strong>${nearbyCount > 0 ? esc(fmt(nearbyCount, 0)) : '500m'}</strong><small>${nearbyCount > 0 ? 'Mapped' : 'Radar'}</small></div>
+              <span class="scn-micro-sub">${esc(property.barangay || 'San Fernando')}</span>
+              ${scenarioNearbyDotHistogramSvg(property)}
+            </div>
+
+            <div class="scn-micro-card">
+              <div class="scn-micro-head">
+                <span>Capitalization</span>
+                <span class="scn-micro-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div class="scn-micro-val"><strong data-scenario-cap-hero>₱0</strong><small data-scenario-cap-tier>§19 Tier</small></div>
+              <span class="scn-micro-sub">Ord. No. 2018-06</span>
+              <div data-scenario-cap-bars>${scenarioCapitalBarsSvg(0)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conditions Alert Box (Shown dynamically if conditional) -->
+        <div data-scenario-conditions-wrap hidden class="property-scenario-conditions-box scn-conditions-box">
+          <strong class="property-scenario-conditions-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Mandatory Conditions &amp; Mitigation Requirements:
+          </strong>
+          <ul data-scenario-conditions-list class="property-scenario-conditions-list"></ul>
+        </div>
+
+        <!-- BOTTOM DUAL SOFT-GRADIENT CARDS (Image 2 Bottom Wellness Balance + Habit Completion Motif) -->
+        <div class="scn-bottom-duo">
+          <article class="scn-grad-card is-zoning-card">
+            ${scenarioWaveBackdropSvg()}
+            <div class="scn-grad-inner">
+              <div class="scn-grad-head">
+                <span class="scn-grad-label">
+                  <span class="scn-grad-ico" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  </span>
+                  Zoning Eligibility Screening
+                </span>
+                <span data-scenario-status-badge class="property-scenario-status-pill">Select Use</span>
+              </div>
+              <div class="scn-grad-val-row">
+                <h3 data-scenario-status-title class="property-scenario-status-title scn-grad-title">Awaiting activity selection</h3>
+                <span class="scn-grad-side-tag">Mandatory Gate</span>
+              </div>
+              <p data-scenario-reason class="property-scenario-reason scn-grad-copy">Select a proposed business or land use above to determine whether it is permitted, conditional, or prohibited in ${esc(zoneName)}.</p>
+            </div>
+          </article>
+
+          <article class="scn-grad-card is-incentive-card" data-scenario-incentive-wrap>
+            ${scenarioBarWaveBackdropSvg()}
+            <div class="scn-grad-inner">
+              <div class="scn-grad-head">
+                <span class="scn-grad-label">
+                  <span class="scn-grad-ico" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                  </span>
+                  Statutory Policy Incentive (§19)
+                </span>
+                <span class="property-scenario-incentive-badge scn-inc-pill" data-scenario-incentive-badge>Enter capitalization</span>
+              </div>
+              <div class="scn-grad-val-row">
+                <strong class="scn-grad-title" data-scenario-incentive-headline>Optional Tax Review</strong>
+                <span class="scn-grad-side-tag">LEBDO · §19</span>
+              </div>
+              <p class="property-scenario-incentive-copy scn-grad-copy" data-scenario-incentive-copy>Capitalization informs potential Local Business Tax exemptions under City Investment &amp; Incentives Code (Ordinance No. 2018-06 §19). Subject to LEBDO &amp; City Investment Board approval; does not modify physical site IAI.</p>
+            </div>
+          </article>
         </div>
       </div>
     </div>
@@ -3420,6 +4419,15 @@ export function setupInvestorScenario(root, property, policyInput) {
   const iaiNoteEl = container.querySelector('[data-scenario-iai-note]');
   const nearbySummaryEl = container.querySelector('[data-scenario-nearby-summary]');
   const nearbyDescEl = container.querySelector('[data-scenario-nearby-desc]');
+  const auraArchEl = container.querySelector('[data-scenario-aura-arch]');
+  const gateMarkEl = container.querySelector('[data-scenario-gate-mark]');
+  const auraIncentiveEl = container.querySelector('[data-scenario-aura-incentive]');
+  const incentiveHeadlineEl = container.querySelector('[data-scenario-incentive-headline]');
+  const mceHeroEl = container.querySelector('[data-scenario-mce-hero]');
+  const mceBarsEl = container.querySelector('[data-scenario-mce-bars]');
+  const capHeroEl = container.querySelector('[data-scenario-cap-hero]');
+  const capTierEl = container.querySelector('[data-scenario-cap-tier]');
+  const capBarsEl = container.querySelector('[data-scenario-cap-bars]');
 
   // Part B Elements
   const heroScoreEl = root.querySelector('#scenarioMainIaiCard [data-active-assessment-score]') || root.querySelector('[data-active-assessment-score]');
@@ -3437,8 +4445,8 @@ export function setupInvestorScenario(root, property, policyInput) {
       const combined = { ...property, ...assessment, status: property.status };
       const result = assessmentCalculation(combined);
       const presentation = assessmentPresentation(combined, result);
-      const total = presentation.indexValue;
-      text(totalIaiEl, total);
+      const totalDisplay = presentation.index !== null ? fixed(presentation.index) : '—';
+      text(totalIaiEl, totalDisplay);
       if (heroScoreEl) heroScoreEl.innerHTML = `<strong>${presentation.headline}</strong>`;
       const gaugeState = listingGaugeState(presentation, result);
       const gauge = root.querySelector('.listing-gauge');
@@ -3455,14 +4463,10 @@ export function setupInvestorScenario(root, property, policyInput) {
           animate: !assessment?._loading
         });
       }
-      if (scenarioDial && typeof window !== 'undefined' && window.LocusScoreGauge) {
-        window.LocusScoreGauge.update(scenarioDial, {
-          fraction: presentation.index !== null ? presentation.index / 100 : 0,
-          pending: presentation.index === null,
-          loading: Boolean(assessment?._loading),
-          animate: !assessment?._loading,
-          animateNumber: false
-        });
+      if (scenarioDial) {
+        scenarioDial.setAttribute?.('data-score-fraction', String(presentation.index !== null ? presentation.index / 100 : 0));
+        scenarioDial.setAttribute?.('data-pending', String(presentation.index === null));
+        scenarioDial.setAttribute?.('data-loading', String(Boolean(assessment?._loading)));
       }
       text(root.querySelector('[data-score-caption]'), gaugeState.caption);
       text(root.querySelector('[data-coverage-value]'), `${gaugeState.rated}/${gaugeState.count}`);
@@ -3620,6 +4624,26 @@ export function setupInvestorScenario(root, property, policyInput) {
         : (result.physicalSubtotal !== null ? `${fmt(result.physicalSubtotal, 4)} / 85 pts` : (property.mceScore ? `${fixed(property.mceScore)} / 100 pts` : baselineScore));
       text(physicalBaselineEl, physScore);
 
+      // Update Frosted Aura 44-tick arch, gate badge & 5-criterion hatched MCE bars
+      if (auraArchEl) {
+        const dialFrac = presentation.index !== null ? presentation.index / 100 : 0;
+        auraArchEl.innerHTML = scenarioAuraArchSvgMarkup(dialFrac, presentation.index === null, zStatus);
+      }
+      if (gateMarkEl) {
+        gateMarkEl.className = `scn-aura-check ${zStatus === 'permitted' ? 'is-ok' : zStatus === 'conditional' ? 'is-warn' : zStatus === 'prohibited' ? 'is-bad' : ''}`;
+        gateMarkEl.textContent = zStatus === 'permitted' ? '✓' : zStatus === 'conditional' ? '!' : zStatus === 'prohibited' ? '✕' : '•';
+      }
+      const activeCalc = result.rows.some(r => r.score !== null) ? result : initialCalc;
+      if (mceHeroEl) {
+        const heroVal = activeCalc.recordedTotal !== null
+          ? fixed(activeCalc.recordedTotal)
+          : (activeCalc.physicalSubtotal !== null ? fixed(activeCalc.physicalSubtotal) : (property.mceScore ? fixed(property.mceScore) : '—'));
+        mceHeroEl.innerHTML = `${esc(heroVal)}<span>%</span>`;
+      }
+      if (mceBarsEl) {
+        mceBarsEl.innerHTML = scenarioMceBarsMarkup(activeCalc);
+      }
+
       const nearbyCount = combined.nearbyBusinesses?.length || property.nearbyBusinesses?.length || 0;
       if (nearbySummaryEl) {
         text(nearbySummaryEl, nearbyCount > 0 ? `${nearbyCount} Mapped Places` : '500m Radar');
@@ -3653,8 +4677,8 @@ export function setupInvestorScenario(root, property, policyInput) {
       if (gauge && typeof window !== 'undefined' && window.LocusScoreGauge) {
         window.LocusScoreGauge.update(gauge, { loading: true });
       }
-      if (scenarioDial && typeof window !== 'undefined' && window.LocusScoreGauge) {
-        window.LocusScoreGauge.update(scenarioDial, { loading: true });
+      if (scenarioDial) {
+        scenarioDial.setAttribute?.('data-loading', 'true');
       }
       render({ ...withheld(activity, 'Checking the selected activity. Its current score is pending until the server responds.'), _loading: true });
       try {
@@ -3722,6 +4746,29 @@ export function setupInvestorScenario(root, property, policyInput) {
       const result = potentialIncentive(currentVal, policy);
       text(incentiveBadgeEl, result.badge);
       text(incentiveCopyEl, result.copy);
+      text(auraIncentiveEl, result.badge);
+      if (incentiveHeadlineEl) {
+        const headline = currentVal <= 0
+          ? 'Optional Tax Review'
+          : result.badge === 'Potential exemption'
+            ? '1-Yr Tax Exemption'
+            : result.badge === 'Potential discount'
+              ? '10% Tax Discount'
+              : result.badge;
+        text(incentiveHeadlineEl, headline);
+      }
+      if (capHeroEl) text(capHeroEl, scenarioCompactCapital(currentVal));
+      if (capTierEl) {
+        const shortTier = currentVal <= 0
+          ? '§19 Tier'
+          : result.badge === 'Potential exemption'
+            ? 'Full Exempt'
+            : result.badge === 'Potential discount'
+              ? '10% Discount'
+              : 'Review';
+        text(capTierEl, shortTier);
+      }
+      if (capBarsEl) capBarsEl.innerHTML = scenarioCapitalBarsSvg(currentVal);
       presetBtns.forEach(btn => {
         const btnVal = parsePesoInput(btn.getAttribute('data-preset-capital'));
         btn.classList.toggle('is-active', currentVal > 0 && btnVal === currentVal);

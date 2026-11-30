@@ -96,6 +96,31 @@ final class LocalMarketIntelligenceService
         }
         unset($scope);
 
+        $barangayBenchmarks = [];
+        foreach ($data['barangays'] ?? [] as $bName => $bRec) {
+            if (is_int($bRec['total'] ?? null) && $bRec['total'] >= 0) {
+                $barangayBenchmarks[] = [
+                    'name' => $bName,
+                    'total' => $bRec['total'],
+                ];
+            }
+        }
+        usort($barangayBenchmarks, static fn(array $a, array $b): int => $a['total'] <=> $b['total']);
+
+        $financialBenchmarks = [];
+        foreach (['province', 'region'] as $refKey) {
+            $ref = $data['financial_references'][$refKey] ?? null;
+            if (is_array($ref) && is_numeric($ref['annual_average_income'] ?? null) && is_numeric($ref['annual_average_expenditure'] ?? null)) {
+                $financialBenchmarks[$refKey] = [
+                    'geography' => (string) ($ref['geography'] ?? ucfirst($refKey)),
+                    'reference_year' => $ref['reference_year'] ?? null,
+                    'preliminary' => (bool) ($ref['preliminary'] ?? false),
+                    'income' => (float) $ref['annual_average_income'],
+                    'spending' => (float) $ref['annual_average_expenditure'],
+                ];
+            }
+        }
+
         return [
             'available' => true,
             'status' => 'Historical reference data',
@@ -103,6 +128,10 @@ final class LocalMarketIntelligenceService
             'selected_scope' => 'barangay',
             'available_scopes' => array_keys($scopes),
             'scopes' => $scopes,
+            'benchmarks' => [
+                'barangays' => $barangayBenchmarks,
+                'financial' => $financialBenchmarks,
+            ],
             'methodology_source' => $data['sources']['fies_methodology'] ?? null,
             'connection_note' => 'Market context only. These figures do not enter the MCE or IAI calculation. Property Cost & Market Competitiveness (20% MCE weight) uses property pricing and valuation evidence.',
         ];
