@@ -7,13 +7,13 @@
 
   const shell = header.querySelector('.city-nav');
   const darkHeroes = [...document.querySelectorAll('.city-hero, .admin-hero-card')];
-  const mobile = window.matchMedia('(max-width: 850px)');
+  const mobile = window.matchMedia('(max-width: 1080px)');
   let menuOpen = false;
   let pageScroll = null;
   const syncMenuHeight = () => {
     const viewport = window.visualViewport;
     const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
-    const available = Math.max(100, Math.floor(bottom - shell.getBoundingClientRect().bottom - 20));
+    const available = Math.max(0, Math.floor(bottom - shell.getBoundingClientRect().bottom - 20));
     header.style.setProperty('--city-mobile-menu-max-height', `${available}px`);
   };
   const setMenuOpen = (requestedOpen) => {
@@ -106,7 +106,7 @@
 
   let hoveredLink = null;
   const links = [...nav.querySelectorAll('a')];
-  const activeLink = () => nav.querySelector('[aria-current="page"], .is-active');
+  const activeLink = () => nav.querySelector('[aria-current], .is-active');
   const selectLink = (link) => {
     if (mobile.matches || !link) {
       nav.classList.remove('has-glass-selection');
@@ -124,6 +124,17 @@
     hoveredLink || (nav.contains(document.activeElement) ? document.activeElement.closest('a') : activeLink())
   );
 
+  const sectionLinks = document.body.dataset.page === 'city-landing'
+    ? links.filter(link => link.hash && link.origin === location.origin)
+    : [];
+  const syncCurrentSection = () => {
+    sectionLinks.forEach(link => {
+      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    resetSelection();
+  };
+
   links.forEach(link => {
     link.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'touch') return;
@@ -131,6 +142,9 @@
       selectLink(link);
     });
     link.addEventListener('focus', () => { hoveredLink = null; selectLink(link); });
+    link.addEventListener('pointerdown', (event) => {
+      if (event.button === 0) selectLink(link);
+    });
   });
   nav.addEventListener('pointerleave', () => { hoveredLink = null; resetSelection(); });
   nav.addEventListener('focusout', () => requestAnimationFrame(resetSelection));
@@ -145,10 +159,11 @@
   });
   if ('ResizeObserver' in window) new ResizeObserver(resetSelection).observe(nav);
   document.fonts?.ready.then(resetSelection);
-  window.addEventListener('pageshow', () => { setMenuOpen(false); syncScroll(); resetSelection(); });
+  window.addEventListener('hashchange', syncCurrentSection);
+  window.addEventListener('pageshow', () => { setMenuOpen(false); syncScroll(); syncCurrentSection(); });
   setMenuOpen(false);
   syncScroll();
-  resetSelection();
+  syncCurrentSection();
 })();
 
 /* Mobile exclusive accordion for compact iOS-style global footer */

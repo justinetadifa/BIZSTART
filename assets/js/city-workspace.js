@@ -1426,8 +1426,12 @@ function render() {
   const count = document.getElementById('cityResultsCount');
   if (count) {
     count.textContent = page === 'city-explorer'
-      ? `${filtered.length} properties`
+      ? `${filtered.length} ${filtered.length === 1 ? 'property' : 'properties'}`
       : `${filtered.length} ${filtered.length === 1 ? 'property' : 'properties'}${role === 'guest' ? ' · public preview' : ''}`;
+  }
+  const rxListingsKpi = document.getElementById('rxKpiListingsCount');
+  if (rxListingsKpi) {
+    rxListingsKpi.textContent = Number(properties.length || 0).toLocaleString('en-PH');
   }
   renderTray(); renderRanking(); renderCompare();
   window.SFCInvestorView?.refresh();
@@ -1809,19 +1813,30 @@ function setupMap() {
     preferCanvas: true,
     maxZoom: 19,
     minZoom: 9,
-  }).setView([16.6159, 120.3166], 13);
+  }).setView([16.6145, 120.3210], 13);
   if (page === 'city-explorer') {
-    explorerLandValues = setupExplorerLandValues(map, () => properties);
-    map.getContainer().addEventListener('click', event => {
-      const button = event.target.closest('[data-open-zlv-property]');
-      if (!button) return;
-      map.closePopup();
-      explorerLandValues?.open({ propertyId: Number(button.dataset.openZlvProperty) });
-    });
-    if (params.get('zoning') === '1') {
-      const id = params.get('propertyId');
-      explorerLandValues?.open(/^\d+$/.test(id || '') ? { propertyId: Number(id) } : null, false);
-      document.querySelector('.city-map-stage')?.scrollIntoView({ block: 'nearest' });
+    try {
+      explorerLandValues = setupExplorerLandValues(map, () => properties);
+      map.getContainer().addEventListener('click', event => {
+        const button = event.target.closest('[data-open-zlv-property]');
+        if (!button) return;
+        map.closePopup();
+        explorerLandValues?.open({ propertyId: Number(button.dataset.openZlvProperty) });
+      });
+      const zoningParam = params.get('zoning');
+      const openByDefault = zoningParam === '1' || (zoningParam !== '0' && !matchMedia('(max-width: 760px)').matches);
+      if (openByDefault) {
+        const id = params.get('propertyId');
+        explorerLandValues?.open(/^\d+$/.test(id || '') ? { propertyId: Number(id) } : null, false);
+        if (zoningParam === '1') {
+          document.querySelector('.city-map-stage')?.scrollIntoView({ block: 'nearest' });
+        }
+      } else {
+        document.querySelector('.rx-map-bento')?.classList.add('is-inspector-collapsed');
+        document.getElementById('cityZoningLandValues')?.setAttribute('aria-expanded', 'false');
+      }
+    } catch (err) {
+      console.error('Zoning & Land Values explorer initialization failed:', err);
     }
   }
 
@@ -2098,9 +2113,13 @@ function setMapLayer(layer) {
       attribution: '&copy; Google Maps'
     });
     cleanMap.on('tileerror', () => {
-      if (cleanMap._fallbackActive) return;
-      cleanMap._fallbackActive = true;
-      cleanMap.setUrl('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}');
+      if (cleanMap._fallbackStep >= 2) return;
+      cleanMap._fallbackStep = (cleanMap._fallbackStep || 0) + 1;
+      if (cleanMap._fallbackStep === 1) {
+        cleanMap.setUrl('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png');
+      } else {
+        cleanMap.setUrl('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
+      }
     });
     tileLayer = cleanMap;
   }
@@ -2270,12 +2289,14 @@ function fitMap() {
     if (layers && layers.length) {
       const bounds = markers.getBounds();
       if (bounds && bounds.isValid && bounds.isValid()) {
-        map.fitBounds(bounds.pad(0.16), {
-          maxZoom: 16,
-          paddingTopLeft: [28, 66],
-          paddingBottomRight: [28, 28]
+        map.fitBounds(bounds.pad(page === 'city-explorer' ? 0.24 : 0.16), {
+          maxZoom: page === 'city-explorer' ? 14 : 16,
+          paddingTopLeft: [36, 68],
+          paddingBottomRight: [36, 48]
         });
       }
+    } else if (page === 'city-explorer') {
+      map.setView([16.6145, 120.3210], 13, { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
     }
   } catch (err) {
     console.warn('fitMap warning:', err);

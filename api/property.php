@@ -34,6 +34,60 @@ api_handle(function (array $container): array {
         $decorated['localMarketIntelligence'] = \App\Support\LocalMarketIntelligenceService::get($decorated);
         $decorated['climateRisk'] = \App\Support\ClimateRiskService::evaluate($decorated);
         $decorated['propertyCostScoring'] = \App\Support\PropertyAssessmentService::propertyCostScoringMetadata();
+        // Attach live stored BIR DO 045-2019 schedule context for this property's barangay + real citywide system statistics (kept strictly separate from asking price).
+        try {
+            $landValues = $container['landValues'];
+            $landValues->ensureDefaultBirSchedule(false);
+            $overview = $landValues->overview();
+            $atlasSummary = $overview['atlas']['summary'] ?? [];
+            $barangayName = trim((string) ($decorated['barangay'] ?? ''));
+            $barangaySchedule = null;
+            if ($barangayName !== '') {
+                $sched = $landValues->browseSchedule([
+                    'barangay' => $barangayName,
+                    'sort' => 'rate_desc',
+                    'perPage' => 6,
+                    'page' => 1,
+                ]);
+                $matchedAtlas = null;
+                foreach ($overview['atlas']['barangays'] ?? [] as $bEntry) {
+                    if (strcasecmp((string) ($bEntry['name'] ?? ''), $barangayName) === 0) {
+                        $matchedAtlas = $bEntry;
+                        break;
+                    }
+                }
+                if (($sched['total'] ?? 0) > 0 || $matchedAtlas !== null) {
+                    $barangaySchedule = [
+                        'barangay' => $matchedAtlas['name'] ?? $barangayName,
+                        'district' => $matchedAtlas['district'] ?? 'San Fernando City',
+                        'rowCount' => (int) ($matchedAtlas['rowCount'] ?? $sched['total'] ?? 0),
+                        'minRate' => isset($matchedAtlas['minRate']) ? (float) $matchedAtlas['minRate'] : null,
+                        'maxRate' => isset($matchedAtlas['maxRate']) ? (float) $matchedAtlas['maxRate'] : null,
+                        'dominantClass' => $matchedAtlas['dominantClass'] ?? null,
+                        'classes' => $matchedAtlas['classes'] ?? [],
+                        'topRows' => array_slice($sched['rows'] ?? [], 0, 4),
+                        'source' => $sched['source'] ?? [
+                            'document' => $atlasSummary['document'] ?? 'Department Order No. 045-2019',
+                            'version' => 'San Fernando City, La Union, 3rd Revision',
+                            'issuer' => 'Department of Finance / Bureau of Internal Revenue, RDO No. 3',
+                            'effectiveDate' => $atlasSummary['effectiveDate'] ?? '2019-08-02',
+                            'sourceUrl' => $atlasSummary['sourceUrl'] ?? null,
+                        ],
+                    ];
+                }
+            }
+            $decorated['birBarangaySchedule'] = $barangaySchedule;
+            $decorated['systemMarketStats'] = [
+                'activeListings' => $container['properties']->publicListingCount(),
+                'birTotalRows' => (int) ($atlasSummary['totalRows'] ?? 0),
+                'birBarangayCount' => (int) ($atlasSummary['barangayCount'] ?? 0),
+                'birPeakRate' => (float) ($atlasSummary['peakRate'] ?? 0),
+                'birPeakBarangay' => $atlasSummary['peakBarangay'] ?? null,
+                'birEffectiveDate' => $atlasSummary['effectiveDate'] ?? null,
+            ];
+        } catch (\Throwable) {
+            // Keep property endpoint resilient if valuation schedules are unavailable.
+        }
         return ['property' => $decorated];
     }
     if (!in_array($method, ['PUT', 'PATCH', 'DELETE'], true)) {

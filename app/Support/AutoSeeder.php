@@ -19,6 +19,11 @@ final class AutoSeeder
         self::seedDocumentRequests($pdo, $userIds);
         self::seedScenarios($pdo);
         self::seedAuditLogs($pdo, $userIds);
+        try {
+            (new ZoningLandValueService($pdo))->ensureDefaultBirSchedule(false);
+        } catch (Throwable $exception) {
+            error_log('[LOCUS-SF AutoSeeder BIR schedule] ' . $exception->getMessage());
+        }
     }
 
     private static function seedUsers(PDO $pdo): array

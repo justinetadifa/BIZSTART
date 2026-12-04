@@ -9,15 +9,26 @@ $cataloguePath = $context['user'] === null
     ? '/investor-login.php'
     : (($context['user']['role'] ?? '') === 'investor' ? '/investor-dashboard.php' : '/property-explorer.php');
 $heroAvailability = 'Active listings available';
+$heroListingCountStr = '0';
+$heroBirRowsStr = '1,542';
 try {
     $heroListingCount = sfc_app_container()['properties']->publicListingCount();
-    $heroAvailability = number_format($heroListingCount) . ($heroListingCount === 1 ? ' active listing available' : ' active listings available');
+    $heroListingCountStr = number_format($heroListingCount);
+    $heroAvailability = $heroListingCountStr . ($heroListingCount === 1 ? ' active listing available' : ' active listings available');
 } catch (\Throwable) {
     // The hero and its destinations remain usable when catalogue data is offline.
 }
+try {
+    $birSyncMeta = sfc_app_container()['landValues']->syncStatus('bir');
+    if (!empty($birSyncMeta['recordCount'])) {
+        $heroBirRowsStr = number_format((int) $birSyncMeta['recordCount']);
+    }
+} catch (\Throwable) {
+    // Keep verified schedule default when database is offline.
+}
 ?>
 <main id="main-content">
-  <div id="locus-react-hero" class="city-hero-frame ios-hero-frame" data-asset-base="<?= $e($context['assetBase']) ?>" data-availability="<?= $e($heroAvailability) ?>"><?= str_replace(['__LOCUS_ASSET_BASE__', '__LOCUS_AVAILABILITY__'], [$e($context['assetBase']), $e($heroAvailability)], trim((string) file_get_contents(__DIR__ . '/app/Views/home-hero.generated.html'))) ?></div>
+  <div id="locus-react-hero" class="city-hero-frame ios-hero-frame" data-base-path="<?= $e($context['basePath']) ?>" data-asset-base="<?= $e($context['assetBase']) ?>" data-availability="<?= $e($heroAvailability) ?>" data-listing-count="<?= $e($heroListingCountStr) ?>" data-bir-rows="<?= $e($heroBirRowsStr) ?>"><?= str_replace(['__LOCUS_BASE_PATH__', '__LOCUS_ASSET_BASE__', '__LOCUS_AVAILABILITY__', '__LOCUS_LISTING_COUNT__', '__LOCUS_BIR_ROWS__'], [$e($context['basePath']), $e($context['assetBase']), $e($heroAvailability), $e($heroListingCountStr), $e($heroBirRowsStr)], trim((string) file_get_contents(__DIR__ . '/app/Views/home-hero.generated.html'))) ?></div>
 
   <!-- SAN FERNANDO AT A GLANCE -->
   <section class="home-glance" id="at-a-glance" aria-labelledby="glanceTitle">

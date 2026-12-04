@@ -161,12 +161,71 @@
   }
 
   /* Polished editorial map container, floating glass HUD, and layer dock. */
-  body[data-page="city-explorer"] #propertyResults .city-map-panel {
+  body[data-page="city-explorer"] #propertyResults .city-map-panel:not(.rx-map-inner) {
     border: 1px solid rgba(15, 23, 42, 0.10) !important;
     border-radius: 22px !important;
     background: #ffffff !important;
     box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.05) !important;
     overflow: hidden !important;
+  }
+
+  body[data-page="city-explorer"] #propertyResults .city-map-panel.rx-map-inner {
+    position: relative !important;
+    top: auto !important;
+    border: 1px solid #e7eaf0 !important;
+    border-radius: 18px !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+
+  /* Rexora alabaster studio overrides inside locus-foundation layer for Map Explorer */
+  body[data-page="city-explorer"][data-property-style="editorial"] {
+    --pe-canvas: #f4f5f7;
+    --pe-line: #eceef2;
+    --pe-ink: #111317;
+    background: #f4f5f7 !important;
+    color: #111317 !important;
+  }
+
+  body[data-page="city-explorer"][data-property-style="editorial"] main.city-workspace {
+    width: min(1420px, calc(100% - 48px)) !important;
+    max-width: 1420px !important;
+  }
+
+  body[data-page="city-explorer"][data-property-style="editorial"] main #mapExplorerTitle.rx-title {
+    font-size: clamp(26px, 2.6vw, 34px) !important;
+    font-weight: 750 !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.12 !important;
+    color: #111317 !important;
+  }
+
+  body[data-page="city-explorer"][data-property-style="editorial"] main :is(.rx-map-heading-group, .rx-corridors-head) h2 {
+    font-size: 18px !important;
+    font-weight: 720 !important;
+    letter-spacing: -0.02em !important;
+    color: #111317 !important;
+  }
+
+  body[data-page="city-explorer"][data-property-style="editorial"] main .rx-listings-head h2 {
+    font-size: 20px !important;
+    font-weight: 740 !important;
+    letter-spacing: -0.025em !important;
+    color: #111317 !important;
+  }
+
+  body[data-page="city-explorer"][data-property-style="editorial"] main .rx-inspector-shell .zlv-heading h2 {
+    font-size: 17px !important;
+    font-weight: 740 !important;
+    letter-spacing: -0.02em !important;
+    color: #111317 !important;
+  }
+
+  body[data-page="city-explorer"][data-property-style="editorial"] main .investor-view-toolbar {
+    border-radius: 18px !important;
+    border-color: #eceef2 !important;
+    margin-bottom: 16px !important;
   }
 
   body[data-page="city-explorer"] #propertyResults .city-map-controls {

@@ -1,9 +1,4 @@
 /* One visual language for account access: obsidian ink, warm ivory, LOCUS-SF civic crimson. */
-@keyframes auth-arrival-card-in {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
-}
-
 @layer locus-foundation {
   .account-auth .account-shell { position: relative; }
   .account-auth .account-scene {
@@ -21,345 +16,239 @@
   .account-auth .account-submit:hover { background: #7d131b !important; }
   .account-auth input { font-size: 16px !important; }
 
-  /* ========================================================================
-     Quiet-Luxury Editorial Welcome Modal (account-welcome.php)
-     ======================================================================== */
-  body[data-page="city-account-welcome"] .account-welcome-page {
-    position: relative !important;
-    min-height: calc(100svh - 88px) !important;
-    padding: 32px 20px 48px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background:
-      radial-gradient(60% 50% at 50% 0%, rgba(158, 27, 34, 0.035), transparent 70%),
-      #f6f5f1 !important;
-  }
-
-  body[data-page="city-account-welcome"] .welcome-stage-shell {
-    width: min(100%, 664px) !important;
-    margin: 0 auto !important;
-  }
-
-  body[data-page="city-account-welcome"] .account-welcome-card {
-    position: relative !important;
-    display: grid !important;
-    grid-template-columns: 244px minmax(0, 1fr) !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    text-align: left !important;
-    background: #ffffff !important;
-    border: 1px solid #e3e5ec !important;
-    border-radius: 22px !important;
-    box-shadow:
-      0 24px 56px -20px rgba(15, 23, 42, 0.11),
-      0 4px 14px -4px rgba(15, 23, 42, 0.04) !important;
-    overflow: hidden !important;
-    animation: auth-arrival-card-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
-  }
-
-  body[data-page="city-account-welcome"] .account-welcome-card::before,
-  body[data-page="city-account-welcome"] .account-welcome-card::after {
-    content: none !important;
-    display: none !important;
-  }
-
-  /* Left Architectural Mascot Alcove (Clean, calm, zero sparkles/bubbles/gimmicks) */
-  body[data-page="city-account-welcome"] .account-welcome-card .auth-arrival-art {
-    display: flex !important;
-    align-items: flex-end !important;
-    justify-content: center !important;
-    padding: 28px 18px 14px !important;
-    background:
-      radial-gradient(85% 70% at 50% 35%, rgba(255, 255, 255, 0.85) 0%, transparent 72%),
-      linear-gradient(165deg, #f7f6f2 0%, #efede7 100%) !important;
-    border-right: 1px solid #eceae4 !important;
-    position: relative !important;
-    overflow: hidden !important;
-  }
-
-  body[data-page="city-account-welcome"] .account-welcome-card .locus-mascot--hero {
-    width: 196px !important;
-    margin: 0 !important;
-    pointer-events: none !important;
-  }
-
-  /* Suppress cartoon sparkles, wave arcs, holographic pins, and radar pulse */
-  body[data-page="city-account-welcome"] .locus-mascot__sparkles,
-  body[data-page="city-account-welcome"] .locus-mascot__wave-arcs,
-  body[data-page="city-account-welcome"] .locus-mascot__holo-pins,
-  body[data-page="city-account-welcome"] .locus-mascot__map-radar,
-  body[data-page="city-account-welcome"] .locus-mascot__map-pin-pulse,
-  body[data-page="city-account-welcome"] .locus-mascot__bubble {
-    display: none !important;
-  }
-
-  /* Right Editorial Content Column */
-  body[data-page="city-account-welcome"] .account-welcome-card .auth-arrival-content {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    gap: 24px !important;
-    padding: 36px 36px 32px !important;
-    background: #ffffff !important;
-    min-width: 0 !important;
-  }
-
-  body[data-page="city-account-welcome"] .account-welcome-card .auth-welcome-text {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 0 !important;
-    padding: 0 !important;
-    text-align: left !important;
-  }
-
-  body[data-page="city-account-welcome"] .welcome-kicker {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 7px !important;
-    margin: 0 0 12px !important;
-    font-family: var(--pe-font, Inter), -apple-system, BlinkMacSystemFont, sans-serif !important;
-    font-size: 10.5px !important;
-    font-weight: 650 !important;
-    letter-spacing: 0.11em !important;
-    text-transform: uppercase !important;
-    color: #7c828f !important;
-  }
-
-  body[data-page="city-account-welcome"] .welcome-kicker-dot {
-    width: 6px !important;
-    height: 6px !important;
-    border-radius: 50% !important;
-    background: #9e1b22 !important;
-    flex: 0 0 6px !important;
-  }
-
-  body[data-page="city-account-welcome"] .account-welcome-card h1.welcome-heading {
-    margin: 0 0 10px !important;
-    font-family: var(--pe-font, Inter), -apple-system, BlinkMacSystemFont, sans-serif !important;
-    font-size: clamp(25px, 2.6vw, 31px) !important;
-    font-weight: 630 !important;
-    line-height: 1.15 !important;
-    letter-spacing: -0.035em !important;
-    color: #111317 !important;
-    text-align: left !important;
-    text-transform: none !important;
-    font-style: normal !important;
-  }
-
-  body[data-page="city-account-welcome"] .account-welcome-card h1.welcome-heading span {
-    color: #9e1b22 !important;
-    display: inline !important;
-  }
-
-  body[data-page="city-account-welcome"] .account-welcome-card .account-welcome-copy {
-    margin: 0 !important;
-    font-family: var(--pe-font, Inter), -apple-system, BlinkMacSystemFont, sans-serif !important;
-    font-size: 14px !important;
-    font-weight: 430 !important;
-    font-style: normal !important;
-    line-height: 1.55 !important;
-    color: #5b6270 !important;
-    text-align: left !important;
-    max-width: 38ch !important;
-  }
-
-  /* Broker Pending Verification Callout (Only shown when pending) */
-  body[data-page="city-account-welcome"] .account-welcome-status {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 7px !important;
-    margin: 14px 0 0 !important;
-    padding: 4px 11px !important;
-    border-radius: 999px !important;
-    background: #fffbeb !important;
-    border: 1px solid #fde68a !important;
-    color: #92400e !important;
-    font-size: 11.5px !important;
-    font-weight: 600 !important;
-  }
-
-  body[data-page="city-account-welcome"] .account-welcome-status span {
-    width: 6px !important;
-    height: 6px !important;
-    border-radius: 50% !important;
-    background: #d97706 !important;
-  }
-
-  body[data-page="city-account-welcome"] .broker-email-status {
-    width: 100% !important;
-    margin: 14px 0 0 !important;
-    padding: 12px 14px !important;
-    border-radius: 11px !important;
-    background: #f7f8fa !important;
-    border: 1px solid #e4e7ef !important;
-    text-align: left !important;
-  }
-
-  body[data-page="city-account-welcome"] .broker-email-status strong {
+  body[data-page="city-account-welcome"] main.account-welcome-page {
     display: block !important;
-    font-size: 12px !important;
-    font-weight: 620 !important;
-    color: #111317 !important;
-    margin: 0 0 3px !important;
+    min-height: calc(100svh - 88px) !important;
+    padding: clamp(56px, 10svh, 104px) clamp(24px, 6vw, 80px) 80px !important;
+    background: #fafaf8 !important;
+    color: #17273b;
   }
 
-  body[data-page="city-account-welcome"] .broker-email-status p {
-    margin: 0 !important;
-    font-size: 11.5px !important;
-    line-height: 1.45 !important;
-    color: #5b6270 !important;
+  .account-welcome-page .welcome-workspace {
+    width: min(100%, 960px);
+    margin-inline: auto;
   }
 
-  body[data-page="city-account-welcome"] .broker-email-actions {
-    display: flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 10px !important;
-    margin-top: 9px !important;
+  .account-welcome-page .welcome-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'greeting mascot' 'copy mascot' 'action mascot';
+    align-items: start;
+    column-gap: clamp(20px, 5vw, 64px);
+    padding-bottom: clamp(34px, 5vw, 62px);
   }
 
-  body[data-page="city-account-welcome"] .broker-email-actions button {
-    padding: 5px 11px !important;
-    border-radius: 8px !important;
-    border: 1px solid #d5dae5 !important;
-    background: #ffffff !important;
-    color: #111317 !important;
-    font-size: 11.5px !important;
-    font-weight: 560 !important;
-    cursor: pointer !important;
+  .account-welcome-page .welcome-greeting { grid-area: greeting; }
+
+  .account-welcome-page .welcome-mascot {
+    grid-area: mascot;
+    align-self: center;
+    width: clamp(104px, 12vw, 146px);
+    height: auto;
   }
 
-  body[data-page="city-account-welcome"] .broker-email-actions a {
-    font-size: 11.5px !important;
+  .account-welcome-page .welcome-role {
+    margin: 0 0 14px;
+    color: #506176 !important;
+    font-size: .875rem !important;
+    font-weight: 650 !important;
+    line-height: 1.45;
+  }
+
+  .account-welcome-page #welcomeTitle {
+    margin: 0;
+    color: #17273b;
+    font-size: clamp(2rem, 4.4vw, 3.5rem) !important;
     font-weight: 600 !important;
-    color: #9e1b22 !important;
-    text-decoration: none !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.049em !important;
+    overflow-wrap: anywhere;
   }
 
-  body[data-page="city-account-welcome"] .broker-email-actions a:hover {
-    text-decoration: underline !important;
+  body[data-page="city-account-welcome"] .account-welcome-page .account-welcome-copy {
+    grid-area: copy;
+    max-width: 57ch !important;
+    margin: 16px 0 0 !important;
+    color: #485970 !important;
+    font-size: 1.0625rem !important;
+    line-height: 1.55 !important;
+    text-align: left !important;
+    text-wrap: pretty;
   }
 
-  /* Clean Primary CTA & Quiet Keyboard Hint */
-  body[data-page="city-account-welcome"] .account-welcome-card .account-submit-wrap {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 10px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: 0 !important;
+  .account-welcome-page .welcome-continue {
+    grid-area: action;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    max-width: 100%;
+    min-height: 48px;
+    margin: 25px 0 0;
+    padding: 11px 15px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: #9e1b22;
+    color: #fff !important;
+    font-size: .9375rem;
+    font-weight: 650;
+    line-height: 1.35;
+    text-decoration: none;
   }
 
-  body[data-page="city-account-welcome"] .account-welcome-card .account-submit {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 9px !important;
-    min-width: 0 !important;
-    height: 44px !important;
-    padding: 0 22px !important;
-    margin: 0 !important;
-    border-radius: 11px !important;
-    border: 1px solid #9e1b22 !important;
-    background: #9e1b22 !important;
-    color: #ffffff !important;
-    font-family: var(--pe-font, Inter), -apple-system, BlinkMacSystemFont, sans-serif !important;
-    font-size: 13.5px !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.01em !important;
-    text-transform: none !important;
-    text-decoration: none !important;
-    box-shadow: 0 6px 18px -6px rgba(158, 27, 34, 0.38) !important;
-    transform: none !important;
-    animation: none !important;
-    transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease !important;
+  .account-welcome-page .welcome-continue:hover { background: #81151b; }
+  .account-welcome-page .welcome-continue svg { flex: none; }
+
+  .account-welcome-page .welcome-services {
+    display: grid;
+    grid-template-columns: clamp(128px, 19vw, 204px) minmax(0, 1fr);
+    align-items: baseline;
+    gap: clamp(20px, 4vw, 52px);
+    padding-top: 20px;
+    border-top: 1px solid #cdd4da;
   }
 
-  body[data-page="city-account-welcome"] .account-welcome-card .account-submit:hover {
-    background: #81151b !important;
-    border-color: #81151b !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 10px 22px -6px rgba(158, 27, 34, 0.44) !important;
+  .account-welcome-page .welcome-services h2 {
+    margin: 0;
+    color: #17273b;
+    font-size: 1.0625rem !important;
+    font-weight: 650 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -.015em;
   }
 
-  body[data-page="city-account-welcome"] .account-welcome-card .account-submit:active {
-    transform: scale(0.985) !important;
+  .account-welcome-page .welcome-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  body[data-page="city-account-welcome"] .account-welcome-card .account-submit-arrow {
-    transition: transform 150ms ease !important;
+  .account-welcome-page .welcome-shortcuts a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 48px;
+    padding-block: 6px;
+    border-bottom: 1px solid #dce1e6;
+    color: #253b54;
+    font-size: .9375rem;
+    font-weight: 580;
+    line-height: 1.35;
+    text-decoration: none;
   }
 
-  body[data-page="city-account-welcome"] .account-welcome-card .account-submit:hover .account-submit-arrow {
-    transform: translateX(3px) !important;
+  .account-welcome-page .welcome-shortcuts a:hover,
+  .account-welcome-page .welcome-application-actions a:hover {
+    color: #9e1b22;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
-  body[data-page="city-account-welcome"] .welcome-enter-hint {
-    font-family: var(--pe-font, Inter), -apple-system, BlinkMacSystemFont, sans-serif !important;
-    font-size: 11px !important;
-    font-weight: 450 !important;
-    color: #8c929f !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 5px !important;
+  .account-welcome-page .welcome-shortcuts a span[aria-hidden] { color: #66778a; }
+
+  .account-welcome-page .welcome-application {
+    max-width: 60ch;
+    color: #485970;
+    font-size: .9375rem;
+    line-height: 1.55;
   }
 
-  body[data-page="city-account-welcome"] .welcome-enter-hint kbd {
-    font-family: inherit !important;
-    font-size: 10px !important;
-    font-weight: 600 !important;
-    color: #4b5563 !important;
-    background: #f3f4f8 !important;
-    border: 1px solid #dfe3ec !important;
-    border-radius: 5px !important;
-    padding: 1px 6px !important;
+  .account-welcome-page .welcome-application p { margin: 0 0 8px; }
+
+  .account-welcome-page .welcome-application-status,
+  .account-welcome-page .welcome-email-status strong {
+    color: #17273b !important;
+    font-weight: 650 !important;
   }
 
-  /* Responsive Mobile Layout */
+  .account-welcome-page .welcome-email-status {
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1px solid #dce1e6;
+  }
+
+  .account-welcome-page .welcome-email-status p { margin: 3px 0 0; }
+
+  .account-welcome-page .welcome-application-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 10px;
+  }
+
+  .account-welcome-page .welcome-application-actions :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    color: #253b54;
+    font-size: .875rem;
+    font-weight: 620;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .account-welcome-page .welcome-application-actions button {
+    padding: 5px 10px;
+    border: 1px solid #c1cbd4;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .account-welcome-page .welcome-application-actions button:hover { background: #eef0f2; }
+
+  .account-welcome-page .welcome-application-actions button:disabled {
+    opacity: .65;
+    cursor: wait;
+  }
+
+  .account-welcome-page .welcome-workspace :is(a, button):focus-visible {
+    outline: 2px solid #253b54 !important;
+    outline-offset: 3px !important;
+  }
+
   @media (max-width: 640px) {
-    body[data-page="city-account-welcome"] .account-welcome-page {
-      padding: 20px 14px 36px !important;
+    body[data-page="city-account-welcome"] main.account-welcome-page {
+      min-height: calc(100svh - 76px) !important;
+      padding: 40px 20px 44px !important;
     }
 
-    body[data-page="city-account-welcome"] .account-welcome-card {
-      grid-template-columns: minmax(0, 1fr) !important;
-      border-radius: 20px !important;
+    .account-welcome-page .welcome-role { margin-bottom: 10px; }
+
+    .account-welcome-page .welcome-intro {
+      grid-template-areas: 'greeting mascot' 'copy copy' 'action action';
+      align-items: center;
+      column-gap: clamp(10px, 3vw, 18px);
     }
 
-    body[data-page="city-account-welcome"] .account-welcome-card .auth-arrival-art {
-      padding: 22px 16px 8px !important;
-      border-right: 0 !important;
-      border-bottom: 1px solid #eceae4 !important;
+    .account-welcome-page .welcome-mascot { width: clamp(52px, 17vw, 82px); }
+
+    body[data-page="city-account-welcome"] .account-welcome-page .account-welcome-copy {
+      margin-top: 12px !important;
+      font-size: 1rem !important;
     }
 
-    body[data-page="city-account-welcome"] .account-welcome-card .locus-mascot--hero {
-      width: 156px !important;
+    .account-welcome-page .welcome-continue {
+      width: 100%;
+      margin-top: 20px;
     }
 
-    body[data-page="city-account-welcome"] .account-welcome-card .auth-arrival-content {
-      padding: 24px 22px 24px !important;
-      gap: 20px !important;
+    .account-welcome-page .welcome-services {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      padding-top: 17px;
     }
 
-    body[data-page="city-account-welcome"] .account-welcome-card .account-submit {
-      width: 100% !important;
-    }
-
-    body[data-page="city-account-welcome"] .welcome-enter-hint {
-      display: none !important;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    body[data-page="city-account-welcome"] .account-welcome-card {
-      animation: none !important;
+    .account-welcome-page .welcome-shortcuts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
     }
   }
 }

@@ -103,6 +103,14 @@ if ($autoMigrate) {
 if ($autoSeed) {
     AutoSeeder::seedIfNeeded($pdo);
 }
+$landValues = new \App\Support\ZoningLandValueService($pdo);
+if ($autoMigrate || $autoSeed) {
+    try {
+        $landValues->ensureDefaultBirSchedule(false);
+    } catch (Throwable $exception) {
+        error_log('[LOCUS-SF BIR default schedule setup] ' . $exception->getMessage());
+    }
+}
 \App\Support\PropertyAssessmentService::configureDatabase($pdo);
 $privateAdminSettingsPath = __DIR__ . '/admin-access.local.php';
 if (is_file($privateAdminSettingsPath)) {
@@ -180,7 +188,7 @@ return [
     'external' => $external,
     'decisionEngine' => $decisionEngine,
     'clup' => $clup,
-    'landValues' => new \App\Support\ZoningLandValueService($pdo),
+    'landValues' => $landValues,
     'commandCenter' => $commandCenter,
     'config' => $config,
 ];

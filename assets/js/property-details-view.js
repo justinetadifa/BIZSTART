@@ -589,6 +589,100 @@ export function getPropertyPdfFilename(property, withExtension = true) {
   return withExtension ? `${base}.pdf` : base;
 }
 
+function buildBriefArcGaugeSvg(scoreNum, isProvisional) {
+  const valid = Number.isFinite(scoreNum);
+  const clamped = valid ? Math.max(0, Math.min(100, scoreNum)) : 0;
+  const r = 52;
+  const cx = 70;
+  const cy = 62;
+  const startX = cx - r;
+  const startY = cy;
+  const endX = cx + r;
+  const endY = cy;
+  const arcLen = Math.PI * r;
+  const dashOffset = arcLen * (1 - clamped / 100);
+  const strokeColor = !valid ? '#64748b' : clamped >= 80 ? '#c5a15a' : clamped >= 65 ? '#38bdf8' : '#e07855';
+  return `<svg class="brief-arc-svg" viewBox="0 0 140 72" width="140" height="72" aria-hidden="true">
+    <path d="M ${startX} ${startY} A ${r} ${r} 0 0 1 ${endX} ${endY}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="7.5" stroke-linecap="round"/>
+    ${valid ? `<path d="M ${startX} ${startY} A ${r} ${r} 0 0 1 ${endX} ${endY}" fill="none" stroke="${strokeColor}" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="${arcLen.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"/>` : ''}
+    <text x="${cx}" y="${cy - 13}" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700" font-family="'LOCUS Inter', Arial, sans-serif">${valid ? fixed(scoreNum) : '—'}</text>
+    <text x="${cx}" y="${cy + 1}" text-anchor="middle" fill="#cbd5e1" font-size="6.4" font-weight="600" letter-spacing="0.45" font-family="'LOCUS Inter', Arial, sans-serif">${valid ? (isProvisional ? 'OUT OF 100 · PROV.' : 'OUT OF 100') : 'PENDING'}</text>
+  </svg>`;
+}
+
+function buildBriefRadarSvg(rows) {
+  const count = rows.length;
+  if (count < 3) return '';
+  const cx = 120;
+  const cy = 104;
+  const maxR = 54;
+  const shortLabels = {
+    spatial_accessibility: 'Spatial',
+    infrastructure_readiness: 'Infra',
+    property_cost_market_competitiveness: 'Market',
+    economic_viability: 'Market',
+    nearby_businesses: 'Nearby',
+    zoning_compatibility: 'Zoning',
+    risk_constraints: 'Safety',
+  };
+  const angleFor = idx => (-Math.PI / 2) + (idx * 2 * Math.PI / count);
+  const pt = (idx, pct, clamp = true) => {
+    const a = angleFor(idx);
+    const scale = clamp ? Math.max(0, Math.min(1, pct)) : Math.max(0, pct);
+    const rad = maxR * scale;
+    return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+  };
+  const rings = [0.25, 0.5, 0.75, 1].map(lvl => {
+    const pts = rows.map((_, i) => pt(i, lvl).map(n => n.toFixed(1)).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="none" stroke="${lvl === 1 ? '#cbd5e1' : '#e2e8f0'}" stroke-width="${lvl === 1 ? '0.9' : '0.6'}"/>`;
+  }).join('');
+  const axes = rows.map((_, i) => {
+    const [x2, y2] = pt(i, 1);
+    return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e2e8f0" stroke-width="0.6"/>`;
+  }).join('');
+  const dataPts = rows.map((row, i) => pt(i, row.score !== null ? row.score / 100 : 0));
+  const poly = dataPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const dots = dataPts.map(([x, y], i) => rows[i].score !== null
+    ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="#8b1e24" stroke="#ffffff" stroke-width="1"/>`
+    : '').join('');
+  const labels = rows.map((row, i) => {
+    const [lx, ly] = pt(i, 1.24, false);
+    const isTop = Math.abs(lx - cx) < 10 && ly < cy;
+    const isBottom = ly > cy + maxR * 0.65;
+    const anchor = Math.abs(lx - cx) < 10 ? 'middle' : (lx > cx ? 'start' : 'end');
+    const nameY = isTop ? ly - 5 : isBottom ? ly + 2 : ly - 2;
+    const scoreY = isTop ? ly + 5 : isBottom ? ly + 12 : ly + 8;
+    const name = shortLabels[row.key] || row.label.split(/[\s/]+/)[0];
+    const scoreTxt = row.score !== null ? Math.round(row.score) : '—';
+    return `<text x="${lx.toFixed(1)}" y="${nameY.toFixed(1)}" text-anchor="${anchor}" fill="#0f1d2e" font-size="7.8" font-weight="700" font-family="'LOCUS Inter', Arial, sans-serif">${esc(name)}</text><text x="${lx.toFixed(1)}" y="${scoreY.toFixed(1)}" text-anchor="${anchor}" fill="#8b1e24" font-size="7.2" font-weight="600" font-family="'LOCUS Inter', Arial, sans-serif">${scoreTxt}</text>`;
+  }).join('');
+  return `<svg class="brief-radar-svg" viewBox="0 0 240 206" width="240" height="206" role="img" aria-label="Five-criterion profile radar chart">
+    ${rings}${axes}
+    <polygon points="${poly}" fill="rgba(139,30,36,0.14)" stroke="#8b1e24" stroke-width="1.6" stroke-linejoin="round"/>
+    ${dots}${labels}
+  </svg>`;
+}
+
+function briefHazardBadgeClass(finding, assessed) {
+  if (!assessed) return 'is-muted';
+  const low = String(finding || '').toLowerCase();
+  if (/no exposure|none|outside/.test(low)) return 'is-clear';
+  if (/low/.test(low)) return 'is-low';
+  if (/moderate|medium/.test(low)) return 'is-moderate';
+  if (/high|severe|very high/.test(low)) return 'is-high';
+  return 'is-muted';
+}
+
+function briefFormatUtility(value) {
+  const v = String(value || '').toLowerCase();
+  if (!v || v === 'not_verified' || v === 'unknown') return '';
+  if (v.includes('grid_reliable') || v === 'available' || v === 'yes') return 'Grid power';
+  if (v.includes('piped_reliable')) return 'Piped water';
+  if (v.includes('fiber_reliable')) return 'Fiber internet';
+  if (v.includes('adequate_functional')) return 'Functional drainage';
+  return v.replaceAll('_', ' ');
+}
+
 export function investorBriefReportMarkup(property, options = {}, calc) {
   calc = calc || assessmentCalculation(property);
   // Keep the saved rating snapshot separate from a freshly evaluated activity's release decision.
@@ -605,6 +699,7 @@ export function investorBriefReportMarkup(property, options = {}, calc) {
   const recordedScore = calc.recordedTotal === null ? 'Pending' : fixed(calc.recordedTotal);
   const hasRecordedTotal = calc.recordedTotal !== null;
   const parcel = property.parcel || {};
+  const obs = parcel.observations || {};
   const details = property.criteriaDetails || {};
   const positive = value => numeric(value) > 0 ? numeric(value) : null;
   const human = value => String(value || '').replaceAll('_', ' ');
@@ -629,8 +724,8 @@ export function investorBriefReportMarkup(property, options = {}, calc) {
   const period = property.leasePeriod || property.lease_period || 'month';
   const perSqm = (property.leasePriceUnit || property.lease_price_unit) === 'sqm';
   const validArea = val => { const n = numeric(val); return n !== null && n >= 0.5 ? n : null; };
-  const scope = property.offeredSpaceScope || property.offered_space_scope || parcel.observations?.offered_space_scope;
-  const explicitOffered = validArea(property.offeredAreaSqm ?? property.offered_area_sqm ?? parcel.observations?.offered_area_sqm);
+  const scope = property.offeredSpaceScope || property.offered_space_scope || obs.offered_space_scope;
+  const explicitOffered = validArea(property.offeredAreaSqm ?? property.offered_area_sqm ?? obs.offered_area_sqm);
   const offered = explicitOffered
     ?? (isBuilding
       ? (scope === 'part_property' ? null : floor)
@@ -638,7 +733,8 @@ export function investorBriefReportMarkup(property, options = {}, calc) {
   const rentText = rent !== null && rent >= 0 ? `PHP ${fmt(rent)}${perSqm ? ' / m²' : ''}` : 'Price on request';
   const rentTotal = rent !== null && rent >= 0 ? perSqm ? offered ? rent * offered : null : rent : null;
   const quote = sale !== null && sale >= 0 ? `PHP ${fmt(sale)}` : 'Price on request';
-  const review = human(property.approvalState || 'Not recorded');
+  const rawReview = human(property.approvalState || 'Not recorded');
+  const review = rawReview ? rawReview.charAt(0).toUpperCase() + rawReview.slice(1) : 'Not recorded';
   const method = property.protocol_version || property.methodology || property.assessmentMethodologyVersion || 'Recorded MCE assessment';
   const score = indexPresentation.index === null ? 'Pending' : fixed(indexPresentation.index);
   const indexLabel = usesSavedIndex ? 'Provisional property IAI'
@@ -663,6 +759,7 @@ export function investorBriefReportMarkup(property, options = {}, calc) {
     const entry = result.entry;
     const legacy = key === 'flood_susceptibility' ? property.hazardScreening?.flood : key === 'active_fault' ? property.hazardScreening?.fault : null;
     return { label, weight: numeric(entry.weight) ?? weight, finding: result.finding, assessed: result.assessed,
+      tone: briefHazardBadgeClass(result.finding, result.assessed),
       evidence: result.authenticated ? 'Authenticated evidence' : result.assessed ? 'Recorded finding · verification pending' : 'not assessed',
       source: entry.source || entry.evidence?.[0]?.source || legacy?.source || 'Source not recorded' };
   });
@@ -677,9 +774,63 @@ export function investorBriefReportMarkup(property, options = {}, calc) {
     assessedHazards < 6 ? `${6 - assessedHazards} of 6 hazard indicators require completed screening and source verification.` : 'Review the recorded hazard findings and their geographic coverage with a qualified professional.',
     boundary ? 'Validate the recorded outline against the title and a licensed survey.' : 'Obtain a surveyed boundary; the recorded pin does not establish parcel limits.',
   ];
-  const media = (Array.isArray(property.media) ? property.media : []).find(item => ['photo', 'image'].includes(item.kind) && (item.source || item.url));
-  const imageRaw = property.imageUrl || property.imagePath || media?.source || media?.url || '';
-  const image = /^https?:\/\//i.test(imageRaw) || imageRaw.startsWith('/') ? imageRaw : imageRaw && typeof options.path === 'function' ? options.path(imageRaw) : imageRaw;
+
+  // Official LOCUS-SF emblem logo URL (works across subpaths, standalone print previews & unit tests).
+  const appBase = (typeof window !== 'undefined' && typeof window.SFC_APP_CONFIG?.basePath === 'string')
+    ? window.SFC_APP_CONFIG.basePath.replace(/\/$/, '')
+    : '';
+  const resolveBriefPath = raw => {
+    if (!raw || typeof raw !== 'string') return '';
+    if (/^(https?:|data:|\/)/i.test(raw)) return raw;
+    if (typeof options.path === 'function') return options.path(raw);
+    return appBase ? `${appBase}/${raw.replace(/^\/+/, '')}` : raw;
+  };
+  const logoUrl = options.logoUrl || resolveBriefPath('assets/images/logoLocusRedBlue.png');
+
+  // Collect deduplicated property photographs for full-bleed single or architectural gallery mosaic layout.
+  const resolveImgUrl = raw => resolveBriefPath(raw);
+  const seenImgs = new Set();
+  const photos = [];
+  const pushImg = (raw, alt) => {
+    const resolved = resolveImgUrl(raw);
+    if (!resolved || seenImgs.has(resolved)) return;
+    seenImgs.add(resolved);
+    photos.push({ src: resolved, alt: alt || property.name || 'Property photograph' });
+  };
+  if (property.imageUrl) pushImg(property.imageUrl, property.name);
+  if (property.imagePath) pushImg(property.imagePath, property.name);
+  if (Array.isArray(property.media)) {
+    property.media.forEach((item, idx) => {
+      if (['photo', 'image'].includes(item.kind) && (item.source || item.url)) {
+        pushImg(item.source || item.url, item.altText || `${property.name || 'Property'} photo ${idx + 1}`);
+      }
+    });
+  }
+  const primaryPhoto = photos[0] || null;
+  const secondaryPhotos = photos.slice(1, 3);
+
+  // Real live BIR DO 045-2019 barangay schedule, PSA Local Market Intelligence, Mobility, Utilities & System Stats.
+  const birSched = property.birBarangaySchedule || null;
+  const sysStats = property.systemMarketStats || null;
+  const lmi = property.localMarketIntelligence?.available ? property.localMarketIntelligence : null;
+  const lmiBrgy = lmi?.scopes?.barangay || null;
+  const lmiCity = lmi?.scopes?.city || null;
+  const transport = property.transportationAccessibility?.available ? property.transportationAccessibility : null;
+  const fireFactor = property.climateRisk?.fire_factor || null;
+
+  const utilitiesList = [
+    briefFormatUtility(obs.electricity_arrangement || obs.electricity),
+    briefFormatUtility(obs.water_supply || obs.water),
+    briefFormatUtility(obs.internet_telecom || obs.internet),
+    briefFormatUtility(obs.drainage_conditions),
+  ].filter(Boolean);
+  const roadParts = [
+    obs.road_frontage === 'yes' ? 'Direct road frontage' : (obs.road_access ? human(obs.road_access) : ''),
+    obs.road_surface ? `${human(obs.road_surface)} surface` : '',
+    numeric(obs.carriageway_width) ? `${fmt(obs.carriageway_width)} m carriageway` : '',
+    numeric(obs.distance_to_major_road) ? `${fmt(obs.distance_to_major_road)} m to major road` : '',
+  ].filter(Boolean);
+
   const nearby = (Array.isArray(property.nearbyBusinesses) ? property.nearbyBusinesses : [])
     .filter(item => numeric(item.distanceMeters) !== null && numeric(item.distanceMeters) >= 0 && numeric(item.distanceMeters) <= 500)
     .sort((a, b) => Number(a.distanceMeters) - Number(b.distanceMeters));
@@ -687,60 +838,266 @@ export function investorBriefReportMarkup(property, options = {}, calc) {
   const facts = rows => `<dl class="brief-facts">${rows.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
   const note = (label, text, kind = '') => `<aside class="brief-note ${kind}"><span class="brief-eyebrow">${esc(label)}</span><p>${esc(text)}</p></aside>`;
   const heading = (number, label, title, subtitle) => `<div class="brief-section-heading" data-section="${number}"><span class="brief-eyebrow">${number} / ${label}</span><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>`;
+
+  // Official LOCUS-SF Brand Masthead with real crest logo on every page.
   const page = (number, label, content) => `<section class="locus-brief-page brief-page" id="locusBriefPage${number}">
-    <header class="brief-masthead"><div class="brief-brand-group"><svg class="brief-brand-mark" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 9 20 3l15 6v22l-15 6-15-6Z" stroke="currentColor" stroke-width="1.5"/><path d="m5 9 15 6 15-6M20 15v22M12 6v18l15 6" stroke="currentColor" stroke-width="1.5"/><path d="m20 15 7-3v9l-7 3Z" fill="currentColor"/></svg><span class="brief-brand">LOCUS<span>—</span>SF<small>PROPERTY INTELLIGENCE</small></span></div><div class="brief-document-edition"><b>INVESTMENT BRIEF</b><span>San Fernando City · La Union</span><span class="brief-document-reference">${esc(reference)}</span></div></header>
-    <div class="brief-page-body">${content}</div></section>`;
-  const metric = (label, value, sub) => `<div><span class="brief-eyebrow">${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(sub)}</small></div>`;
+    <header class="brief-masthead">
+      <div class="brief-brand-group">
+        <img class="brief-brand-logo" src="${esc(logoUrl)}" width="38" height="38" alt="LOCUS-SF emblem">
+        <span class="brief-brand">LOCUS<span>-SF</span><small>CITY OF SAN FERNANDO, LA UNION · OFFICIAL INVESTMENT BRIEF</small></span>
+      </div>
+      <div class="brief-document-edition">
+        <b>INVESTMENT DOSSIER</b>
+        <span class="brief-document-reference">${esc(reference)}</span>
+        <span>Prepared ${esc(exported)}</span>
+      </div>
+    </header>
+    <div class="brief-page-body">${content}</div>
+  </section>`;
+
+  const metric = (label, value, sub, extraClass = '') => `<div class="${extraClass}"><span class="brief-eyebrow">${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(sub)}</small></div>`;
   const mapLink = hasLocation ? `https://www.google.com/maps?q=${lat},${lng}&t=k` : '';
+
+  // Photo Mosaic / Full-Bleed Architectural Hero Markup
+  const heroGalleryClass = !primaryPhoto ? 'no-photo' : secondaryPhotos.length >= 2 ? 'has-photo has-mosaic-3' : secondaryPhotos.length === 1 ? 'has-photo has-mosaic-2' : 'has-photo is-single-photo';
+  const heroFigure = `<figure class="brief-hero ${heroGalleryClass}">
+    ${primaryPhoto ? `<div class="brief-photo-stage">
+      <div class="brief-photo-primary"><img src="${esc(primaryPhoto.src)}" alt="${esc(primaryPhoto.alt)}" onerror="this.closest('.brief-hero').classList.add('photo-unavailable'); this.remove();"></div>
+      ${secondaryPhotos.length ? `<div class="brief-photo-stack">${secondaryPhotos.map(img => `<img src="${esc(img.src)}" alt="${esc(img.alt)}" onerror="this.remove();">`).join('')}</div>` : ''}
+    </div>
+    <div class="brief-geo-bar">
+      <div class="brief-geo-primary"><strong>${esc(property.barangay || property.city || 'Location pending')}</strong><span>${esc(birSched?.district ? `${birSched.district} · San Fernando City, La Union` : (property.city || 'San Fernando City, La Union'))}</span></div>
+      <div class="brief-geo-meta"><span>WGS 84: <b>${esc(coords)}</b></span><span>${boundary ? 'GIS Polygon Recorded' : 'Pin Reference · Confirm survey limits'}</span></div>
+    </div>` : ''}
+    <div class="brief-hero-empty"><span class="brief-eyebrow">PROPERTY RECORD</span><strong>${esc(location)}</strong><p>Property photography ${primaryPhoto ? 'unavailable' : 'not provided'}</p><small>${esc(coords)}</small></div>
+    <figcaption>${primaryPhoto ? `Listing photography (${photos.length} ${photos.length === 1 ? 'image' : 'images'}) · supplied with the property record` : 'Location reference · site photography pending'}</figcaption>
+  </figure>`;
+
+  // 4th KPI Column when BIR DO 045-2019 barangay schedule is loaded (strictly separate from asking price).
+  const birRangeText = birSched && birSched.minRate != null && birSched.maxRate != null
+    ? `₱${fmt(birSched.minRate, 0)}–₱${fmt(birSched.maxRate, 0)}`
+    : null;
+  const metricsHtml = `<div class="brief-metrics ${birRangeText ? 'has-four-cols' : ''}">
+    ${metric(leaseOnly ? 'Asking rent' : 'Asking price', leaseOnly ? rentText : quote, leaseOnly ? `Billed per ${period} · seller-reported` : 'Seller-reported · subject to confirmation', 'is-asking-primary')}
+    ${metric('Recorded land area', areaText, area ? `${fmt(area / 10000, 6)} ha · ${areaBasis}` : 'Area confirmation required')}
+    ${metric(leaseOnly ? 'Estimated total rent' : 'Asking price / m²', leaseOnly ? (rentTotal !== null ? `PHP ${fmt(rentTotal)}` : 'Not Available') : (sale !== null && area ? `PHP ${fmt(sale / area)}` : 'Not Available'), leaseOnly ? `Per ${period} · ${offered ? `${fmt(offered)} m² offered area` : 'Offered area not recorded'}` : 'Based on the recorded land area')}
+    ${birRangeText ? metric('BIR DO 045-2019 / m²', birRangeText, `${birSched.barangay} (${birSched.rowCount} rows) · Asking separate`, 'is-bir-benchmark') : ''}
+  </div>`;
+
+  // Real System & PSA Market Context Strip on Page 1
+  const systemStripItems = [];
+  if (lmiBrgy?.population?.available) {
+    systemStripItems.push(['Barangay Population', lmiBrgy.population.total_formatted, `${lmiBrgy.default_scope_name} · PSA 2020`]);
+  }
+  if (lmiCity?.population?.available) {
+    systemStripItems.push(['City Population', lmiCity.population.total_formatted, 'San Fernando · PSA 2020']);
+  }
+  if (lmiBrgy?.income?.available) {
+    systemStripItems.push(['Mean Family Income', lmiBrgy.income.value_formatted, `La Union · 2023 FIES (Spend: ${lmiBrgy.spending?.value_formatted || '—'})`]);
+  }
+  if (sysStats?.birTotalRows) {
+    systemStripItems.push(['LOCUS-SF Live Index', `${fmt(sysStats.activeListings, 0)} listings`, `${fmt(sysStats.birTotalRows, 0)} BIR rows · ${sysStats.birBarangayCount} brgys`]);
+  }
+  const systemStripHtml = systemStripItems.length
+    ? `<div class="brief-system-strip">${systemStripItems.map(([lbl, val, sub]) => `<div><span class="brief-eyebrow">${esc(lbl)}</span><strong>${esc(val)}</strong><small>${esc(sub)}</small></div>`).join('')}</div>`
+    : '';
+
+  const birVal = positive(obs.bir_zonal_value ?? property.bir_zonal_value ?? details.property_cost_market_competitiveness?.raw?.bir_zonal_value);
+  const factList = [
+    ['Property type', [property.category || property.type, property.subcategory].filter(Boolean).join(' · ') || 'Not recorded'],
+    ['Building / floor area', floor ? `${fmt(floor)} m²` : isBuilding ? 'Floor area not recorded' : 'Not recorded'],
+    ['Boundary record', boundary ? 'Recorded outline (GIS polygon)' : 'Pin reference · boundary not drawn'],
+    ['Road access & frontage', roadParts.length ? roadParts.join(' · ') : 'Not recorded'],
+    ['Utilities reported', utilitiesList.length ? utilitiesList.join(' · ') : 'Verification pending'],
+    ['Listing-recorded BIR valuation evidence', birVal ? `PHP ${fmt(birVal)} / m² · source applicability needs verification` : (birRangeText ? `Unrecorded on listing · BIR ${birSched.barangay} range ${birRangeText}/m²` : 'Unrecorded')],
+    ['Listing review & updated', `${review} · ${dateLabel(property.updatedAt)}`],
+    ['Before committing', priorities[2]],
+  ];
+
+  // PAGE 1: Executive Property Profile
   const profile = page(1, 'Property profile', `${heading('01', 'Property profile', property.name || 'Untitled property', `${location} · ${reference}`)}
-    <div class="brief-listing-strip"><span>${esc(purposeText)} <i>·</i> ${esc(property.status || 'Availability not recorded')}</span><span class="brief-pill">${indexPresentation.provisional ? 'Provisional IAI · Review pending' : hasScore ? 'IAI released' : 'IAI calculation pending'}</span></div>
-    <figure class="brief-hero ${image ? 'has-photo' : 'no-photo'}">${image ? `<img src="${esc(image)}" alt="${esc(property.name || 'Property photograph')}" onerror="this.parentElement.classList.add('photo-unavailable'); this.parentElement.querySelector('figcaption').textContent='Property image unavailable · location reference only'; this.remove();"><div class="brief-image-context"><svg class="brief-location-mark" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="18" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M31 18c0 9-11 18-11 18S9 27 9 18a11 11 0 0 1 22 0Z" stroke="currentColor" stroke-width="1.3"/><path d="M20 0v5M0 18h5M35 18h5" stroke="currentColor" stroke-width="1.3"/></svg><span class="brief-eyebrow">SITE REFERENCE</span><strong>${esc(property.barangay || property.city || 'Location pending')}</strong><p>${esc(property.city || 'San Fernando City, La Union')}</p><small>WGS 84 coordinates<br>${esc(coords)}</small><p class="brief-image-context-note">Confirm the parcel limits against the survey record.</p></div>` : ''}<div class="brief-hero-empty"><span class="brief-eyebrow">PROPERTY RECORD</span><strong>${esc(location)}</strong><p>Property photography ${image ? 'unavailable' : 'not provided'}</p><small>${esc(coords)}</small></div><figcaption>${image ? 'Listing image · supplied with the property record' : 'Location reference · site photography pending'}</figcaption></figure>
-    <div class="brief-metrics">${metric(leaseOnly ? 'Asking rent' : 'Asking price', leaseOnly ? rentText : quote, leaseOnly ? `Billed per ${period} · seller-reported` : 'Seller-reported · subject to confirmation')}${metric('Recorded land area', areaText, area ? `${fmt(area / 10000, 6)} ha · ${areaBasis}` : 'Area confirmation required')}${metric(leaseOnly ? 'Estimated total rent' : 'Asking price / m²', leaseOnly ? rentTotal !== null ? `PHP ${fmt(rentTotal)}` : 'Not Available' : sale !== null && area ? `PHP ${fmt(sale / area)}` : 'Not Available', leaseOnly ? `Per ${period} · ${offered ? `${fmt(offered)} m² offered area` : 'Offered area not recorded'}` : 'Based on the recorded land area')}</div>
+    <div class="brief-listing-strip">
+      <span><b>${esc(purposeText)}</b> <i>·</i> ${esc(property.status || 'Availability not recorded')}${property.approvalState ? ` <i>·</i> Review: ${esc(review)}` : ''}</span>
+      <span class="brief-pill ${hasScore ? 'is-released' : ''}">${indexPresentation.provisional ? 'Provisional IAI · Review pending' : hasScore ? 'IAI released' : 'IAI calculation pending'}</span>
+    </div>
+    ${heroFigure}
+    ${metricsHtml}
     ${both ? note('Lease option', `${rentText} / ${period}. ${rentTotal !== null ? `Total rent: PHP ${fmt(rentTotal)} / ${period}.` : 'Confirm the offered area before estimating total rent.'}`) : ''}
-    <h2>Property overview</h2><p class="brief-description">${esc(property.description || 'No property description has been provided.')}</p>
-    ${(() => {
-      const birVal = positive(property.parcel?.observations?.bir_zonal_value ?? property.bir_zonal_value ?? property.criteriaDetails?.property_cost_market_competitiveness?.raw?.bir_zonal_value);
-      const factList = [
-        ['Property type', [property.category || property.type, property.subcategory].filter(Boolean).join(' · ') || 'Not recorded'],
-        ['Building / floor area', floor ? `${fmt(floor)} m²` : isBuilding ? 'Floor area not recorded' : 'Not recorded'],
-        ['Boundary record', boundary ? 'Recorded outline (GIS polygon)' : 'Pin reference · boundary not drawn'],
-        ['Listing review', review],
-        ['Listing-recorded BIR valuation evidence', birVal ? `PHP ${fmt(birVal)} / m² · source applicability needs verification` : 'Unrecorded'],
-        ['Coordinates · WGS 84', coords],
-        ['Last updated', dateLabel(property.updatedAt)],
-        ['Before committing', priorities[2]],
-      ];
-      return facts(factList);
-    })()}
-    ${facilities.length ? `<p class="brief-amenities"><b>Reported amenities</b> ${facilities.map(esc).join(' · ')}</p>` : ''}`);
-  const assessment = page(2, 'Investment assessment', `${heading('02', 'Investment assessment', 'Investment assessment', 'Recorded MCE ratings and IAI release · evidence, weights and outstanding checks')}
-    <div class="brief-score-panel ${!hasRecordedTotal ? 'is-pending' : ''}"><div><span class="brief-eyebrow">${calc.rows.length === 5 ? 'RECORDED MCE TOTAL' : 'RECORDED RATING TOTAL'}</span><strong class="brief-score" data-brief-recorded-total>${recordedScore}${hasRecordedTotal ? '<small>/ 100</small>' : ''}</strong></div><div><span class="brief-eyebrow" data-brief-iai-label>${esc(indexLabel)}</span><strong class="brief-iai-value" data-brief-iai-score>${score}${hasIndex ? ' / 100' : ''}</strong><span class="brief-score-accessible">IAI: ${score}${hasIndex ? ' / 100' : ''}${indexPresentation.provisional ? ' (provisional)' : ''}</span><div class="brief-release-line">Official IAI release: <b data-brief-released-iai>${hasScore ? `${fixed(releaseCalc.iai)} / 100` : 'Pending review'}</b></div><span class="brief-pill" data-brief-release-status>${indexPresentation.provisional ? 'Provisional · ' : ''}${esc(status)}</span><p>${esc(reason)}</p></div></div>
-    <div class="brief-coverage"><div><strong>${rated}<small> / ${calc.rows.length}</small></strong><span>Criteria with ratings</span></div><div><strong>${fmt(weightedCoverage)}<small>%</small></strong><span>Weight with recorded ratings</span></div><div><strong>${assessedHazards}<small> / 6</small></strong><span>Hazard findings recorded</span></div></div>
-    <h2>How the recorded ratings add up</h2><table class="brief-table locus-brief-assessment-table"><caption>${scenario ? 'Saved property rating snapshot; the selected-activity release decision is shown separately.' : 'Recorded criterion scores and weighted contributions; IAI release is a separate check.'}</caption><thead><tr><th scope="col">Criterion</th><th scope="col">Score / 100</th><th scope="col">Weight</th><th scope="col">Points</th></tr></thead><tbody>${calc.rows.map((row, index) => `<tr><th scope="row"><span class="brief-row-index">${String(index + 1).padStart(2, '0')}</span>${esc(row.label.split(' / ')[0])}</th><td class="${row.score === null ? 'brief-pending' : ''}">${row.score === null ? 'Pending' : fmt(row.score, 2)}</td><td>${fmt(row.weight)}%</td><td>${row.contribution === null ? '—' : fmt(row.contribution, 4)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">${calc.rows.length === 5 ? 'Recorded MCE total' : 'Recorded weighted total'}</th><td colspan="3">${hasRecordedTotal ? `${recordedScore} / 100` : 'Pending · ratings or calculation review needed'}</td></tr><tr><th scope="row">${esc(indexLabel)}</th><td colspan="3">${hasIndex ? `${score} / 100${indexPresentation.provisional ? ' (provisional)' : ''}` : 'Pending · complete ratings required'}</td></tr></tfoot></table>
-    <div class="brief-formula"><span class="brief-eyebrow">CALCULATION METHOD</span><p>Weighted points = score × weight ÷ 100</p><strong>${hasRecordedTotal ? `${calc.rows.length === 5 ? 'Recorded MCE' : 'Recorded total'} = round(${calc.rows.map(row => fmt(row.contribution, 6)).join(' + ')}, 1) = ${recordedScore} / 100` : 'A total requires all criterion ratings and consistent weights and contributions.'}</strong>${iaiFormula}<p>${indexPresentation.provisional ? usesSavedIndex ? 'Provisional property IAI reflects the saved ratings. Selected-activity scoring and official release remain pending.' : 'Provisional IAI uses the five-criterion calculation. Official release and investment ranking remain pending.' : hasScore ? 'The IAI is released under the recorded assessment protocol.' : 'A complete, consistent calculation is required before an IAI can be shown.'}</p></div>
+    <h2>Property overview &amp; technical profile</h2>
+    <p class="brief-description">${esc(property.description || 'No property description has been provided.')}</p>
+    ${facts(factList)}
+    ${facilities.length ? `<p class="brief-amenities"><b>Reported amenities:</b> ${facilities.map(esc).join(' · ')}</p>` : ''}
+    ${systemStripHtml}`);
+
+  // Concise factual observation snippet per MCE criterion for Page 2 table readability
+  const criterionNote = row => {
+    const det = details[row.key];
+    if (row.key === 'spatial_accessibility') {
+      const roadM = numeric(det?.raw?.distance_to_road_m ?? obs.distance_to_major_road);
+      return roadM !== null ? `Mapped road proximity: ${fmt(roadM, 1)} m` : (roadParts[0] || '');
+    }
+    if (row.key === 'infrastructure_readiness') {
+      return utilitiesList.length ? utilitiesList.slice(0, 3).join(' · ') : (det?.raw?.utility_class ? human(det.raw.utility_class) : '');
+    }
+    if (row.key === 'property_cost_market_competitiveness' || row.key === 'economic_viability') {
+      const comp = positive(obs.comparable_market_price);
+      return comp ? `Comparable ref: PHP ${fmt(comp, 0)}` : (birRangeText ? `BIR ${birSched.barangay}: ${birRangeText}/m²` : '');
+    }
+    if (row.key === 'nearby_businesses') {
+      return `${nearby.length} mapped ${nearby.length === 1 ? 'place' : 'places'} within 500 m`;
+    }
+    if (row.key === 'risk_constraints') {
+      return `${assessedHazards} of 6 hazard indicators screened`;
+    }
+    return '';
+  };
+
+  // Official BIR DO 045-2019 Barangay Schedule Mini-Table for Page 2
+  const birScheduleCard = birSched?.topRows?.length ? `
+    <div class="brief-bir-card">
+      <div class="brief-bir-card-head">
+        <div>
+          <span class="brief-eyebrow">OFFICIAL BIR DO 045-2019 REFERENCE · ${esc(birSched.barangay)}</span>
+          <p>Top stored schedule corridors (Effective ${esc(birSched.source?.effectiveDate || '2019-08-02')} · BIR RDO No. 3, 3rd Revision). Kept strictly separate from asking price.</p>
+        </div>
+        <span class="brief-pill is-neutral">${birSched.rowCount} official rows</span>
+      </div>
+      <table class="brief-table brief-bir-mini-table">
+        <thead><tr><th scope="col">Row</th><th scope="col">Street / Segment</th><th scope="col">Class</th><th scope="col">Official BIR Rate</th></tr></thead>
+        <tbody>${birSched.topRows.slice(0, 4).map(r => `<tr>
+          <td>${esc(r.row)}</td>
+          <td>${esc([r.street, r.vicinity].filter(Boolean).join(' · ') || r.barangay)}</td>
+          <td><span class="brief-class-tag is-${esc(r.zone || 'commercial')}">${esc(r.classCode)}</span></td>
+          <td><strong>₱${fmt(r.rate, 0)} / m²</strong></td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>` : '';
+
+  const gaugeSvg = buildBriefArcGaugeSvg(hasRecordedTotal ? calc.recordedTotal : (hasIndex ? indexPresentation.index : NaN), indexPresentation.provisional);
+  const radarSvg = buildBriefRadarSvg(calc.rows);
+
+  // PAGE 2: Accurate MCE Scoring, Visual Radar Profile & BIR Zonal Reference
+  const assessment = page(2, 'Investment assessment', `${heading('02', 'Investment assessment', 'Investment assessment', 'Recorded MCE scoring breakdown, weighted contributions and official BIR pricing context')}
+    <div class="brief-score-panel ${!hasRecordedTotal ? 'is-pending' : ''}">
+      <div class="brief-score-gauge-col">
+        <span class="brief-eyebrow">${calc.rows.length === 5 ? 'RECORDED MCE TOTAL' : 'RECORDED RATING TOTAL'}</span>
+        ${gaugeSvg}
+        <strong class="brief-score-sr" data-brief-recorded-total>${recordedScore}${hasRecordedTotal ? ' / 100' : ''}</strong>
+      </div>
+      <div class="brief-score-summary-col">
+        <div class="brief-score-top-row">
+          <div>
+            <span class="brief-eyebrow" data-brief-iai-label>${esc(indexLabel)}</span>
+            <strong class="brief-iai-value" data-brief-iai-score>${score}${hasIndex ? ' / 100' : ''}</strong>
+          </div>
+          <span class="brief-pill" data-brief-release-status>${indexPresentation.provisional ? 'Provisional · ' : ''}${esc(status)}</span>
+        </div>
+        <span class="brief-score-accessible">IAI: ${score}${hasIndex ? ' / 100' : ''}${indexPresentation.provisional ? ' (provisional)' : ''}</span>
+        <div class="brief-release-line">Official IAI release: <b data-brief-released-iai>${hasScore ? `${fixed(releaseCalc.iai)} / 100` : 'Pending review'}</b></div>
+        <p>${esc(reason)}</p>
+      </div>
+    </div>
+    <div class="brief-coverage">
+      <div><strong>${rated}<small> / ${calc.rows.length}</small></strong><span>Criteria with ratings</span></div>
+      <div><strong>${fmt(weightedCoverage)}<small>%</small></strong><span>Weight with recorded ratings</span></div>
+      <div><strong>${assessedHazards}<small> / 6</small></strong><span>Hazard findings recorded</span></div>
+      ${numeric(property.documentCompletenessPct) !== null ? `<div><strong>${fmt(property.documentCompletenessPct, 0)}<small>%</small></strong><span>Document readiness</span></div>` : ''}
+    </div>
+    <h2>How the recorded ratings add up</h2>
+    <div class="brief-analytics-split">
+      <div class="brief-analytics-table-col">
+        <table class="brief-table locus-brief-assessment-table">
+          <caption>${scenario ? 'Saved property rating snapshot; the selected-activity release decision is shown separately.' : 'Recorded criterion scores and weighted contributions; IAI release is a separate check.'}</caption>
+          <thead><tr><th scope="col">Criterion</th><th scope="col">Score / 100</th><th scope="col">Weight</th><th scope="col">Points</th></tr></thead>
+          <tbody>${calc.rows.map((row, index) => {
+            const subNote = criterionNote(row);
+            const pct = row.score !== null ? Math.max(0, Math.min(100, row.score)) : 0;
+            return `<tr><th scope="row"><span class="brief-row-index">${String(index + 1).padStart(2, '0')}</span><span class="brief-crit-cell"><b>${esc(row.label.split(' / ')[0])}</b>${subNote ? `<small>${esc(subNote)}</small>` : ''}${row.score !== null ? `<i class="brief-crit-meter" aria-hidden="true"><b style="width:${pct.toFixed(0)}%"></b></i>` : ''}</span></th><td class="${row.score === null ? 'brief-pending' : ''}">${row.score === null ? 'Pending' : fmt(row.score, 2)}</td><td>${fmt(row.weight)}%</td><td>${row.contribution === null ? '—' : fmt(row.contribution, 4)}</td></tr>`;
+          }).join('')}</tbody>
+          <tfoot>
+            <tr><th scope="row">${calc.rows.length === 5 ? 'Recorded MCE total' : 'Recorded weighted total'}</th><td colspan="3">${hasRecordedTotal ? `${recordedScore} / 100` : 'Pending · ratings or calculation review needed'}</td></tr>
+            <tr><th scope="row">${esc(indexLabel)}</th><td colspan="3">${hasIndex ? `${score} / 100${indexPresentation.provisional ? ' (provisional)' : ''}` : 'Pending · complete ratings required'}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      ${radarSvg ? `<aside class="brief-radar-card"><span class="brief-eyebrow">CRITERION PROFILE</span>${radarSvg}<small>Normalized 0–100 scale across ${calc.rows.length} configured criteria</small></aside>` : ''}
+    </div>
+    <div class="brief-formula">
+      <span class="brief-eyebrow">CALCULATION METHOD &amp; VERIFICATION</span>
+      <p>Weighted points = score × weight ÷ 100</p>
+      <strong>${hasRecordedTotal ? `${calc.rows.length === 5 ? 'Recorded MCE' : 'Recorded total'} = round(${calc.rows.map(row => fmt(row.contribution, 6)).join(' + ')}, 1) = ${recordedScore} / 100` : 'A total requires all criterion ratings and consistent weights and contributions.'}</strong>
+      ${iaiFormula}
+      <p>${indexPresentation.provisional ? usesSavedIndex ? 'Provisional property IAI reflects the saved ratings. Selected-activity scoring and official release remain pending.' : 'Provisional IAI uses the five-criterion calculation. Official release and investment ranking remain pending.' : hasScore ? 'The IAI is released under the recorded assessment protocol.' : 'A complete, consistent calculation is required before an IAI can be shown.'}</p>
+    </div>
     ${scenario ? `<p class="brief-scenario-snapshot">Selected activity check: ${releaseCalc.completedCount} of ${releaseCalc.rows.length} current ratings. ${releaseCalc.missingCriteria.length ? `Pending: ${releaseCalc.missingCriteria.map(esc).join(', ')}.` : ''}</p>` : ''}
+    ${birScheduleCard}
     <div class="brief-two-col"><div><h2>Read the score correctly</h2><p>Higher ratings indicate more favorable observations under the configured rubric. A score does not certify legal eligibility, property value, safety or investment returns.</p></div><div><h2>What needs attention</h2><p>${esc(attention)}</p></div></div>
     <p class="brief-small brief-methodology"><b>Methodology &amp; scope:</b> ${esc(`${method}. Configuration version: ${property.mce_configuration_version || property.configuration_version || property.weight_configuration_version || 'Official baseline v3.0'}. ${property.weight_validation_status || property.weightStatus || 'Provisional / Subject to LGU validation'}. Recorded assessment date: ${dateLabel(property.assessed_at || property.generatedAt)}.${scenario ? ` Selected activity checked: ${dateLabel(scenario.assessed_at || scenario.generatedAt)}.` : ''}${activity ? ` Scenario: ${activity}.` : ''}`)}</p>`);
-  const screening = page(3, 'Zoning & hazards', `${heading('03', 'Zoning & hazards', 'Zoning & hazard screening', 'Recorded land-use context and six-factor hazard screening')}
+
+  // Mobility & Accessibility Index Strip for Page 3
+  const mobilityStrip = transport ? `
+    <div class="brief-heading-row"><h2>Transportation &amp; mobility profile</h2><span class="brief-pill is-neutral">${esc(transport.nearest_arterial?.distance_formatted || '')} to ${esc((transport.nearest_arterial?.name || 'primary arterial').split('(')[0].trim())}</span></div>
+    <div class="brief-mobility-grid">
+      <div><span class="brief-eyebrow">Walkability</span><strong>${fmt(transport.walkability?.score, 0)}<small>/100</small></strong><small>${esc(transport.walkability?.label || '')} · ${esc(transport.walkability?.distance_to_center_formatted || '')} to CBD</small></div>
+      <div><span class="brief-eyebrow">Drivability</span><strong>${fmt(transport.drivability?.score, 0)}<small>/100</small></strong><small>${esc(transport.drivability?.distance_to_arterial_formatted || '')} to arterial</small></div>
+      <div><span class="brief-eyebrow">Public Transit</span><strong>${fmt(transport.public_transit?.score, 0)}<small>/100</small></strong><small>${esc(transport.public_transit?.nearest_terminal_dist_formatted || '')} to terminal</small></div>
+      <div><span class="brief-eyebrow">Bikeability</span><strong>${fmt(transport.bikeability?.score, 0)}<small>/100</small></strong><small>${esc(transport.bikeability?.label || '')}</small></div>
+    </div>` : '';
+
+  // PAGE 3: Zoning, Mobility & 6-Factor Hazard Screening
+  const screening = page(3, 'Zoning & hazards', `${heading('03', 'Zoning & hazards', 'Zoning, mobility & hazard screening', 'Recorded land-use context, access metrics and six-factor hazard register')}
     <div class="brief-two-col brief-zoning"><div><span class="brief-eyebrow">RECORDED ZONING</span><h2>${esc(zone)}</h2><p>${esc(zoning.rule_source || zoning.ordinance_section || 'Applicable source reference not recorded.')}</p></div><div><span class="brief-eyebrow">PROPOSED ACTIVITY</span><h2>${esc(activity ? human(activity) : 'Not selected')}</h2><p>${esc(eligibility)}${zoning.verification_status ? ` · ${esc(human(zoning.verification_status))}` : ''}</p></div></div>
     ${zoning.conditions?.length ? note('Recorded conditions', zoning.conditions.join(' '), 'is-neutral') : ''}
+    ${mobilityStrip}
     <div class="brief-heading-row"><h2>Hazard screening register</h2><span class="brief-pill">${assessedHazards} of 6 findings recorded</span></div>
-    <table class="brief-table brief-hazard-table"><caption>Recorded findings are distinct from authenticated evidence and regulatory clearance.</caption><thead><tr><th scope="col">Indicator / risk weight</th><th scope="col">Recorded finding &amp; evidence</th></tr></thead><tbody>${hazards.map(row => `<tr><th scope="row">${esc(row.label)}<small>${fmt(row.weight)}% within Risk Constraints</small></th><td>${esc(row.finding)}<small>${esc(row.evidence)} · ${esc(row.source)}</small></td></tr>`).join('')}</tbody></table>
-    ${note('Coverage matters', `${6 - assessedHazards} indicators remain unassessed. Unassessed does not mean low risk. A point-based finding does not describe exposure across the entire parcel.`, assessedHazards === 6 ? 'is-neutral' : '')}
-    <h2>Spatial record</h2>${facts([['Location basis', boundary ? 'OUTLINE RECORDED · survey verification required' : 'PIN-BASED · parcel coverage unverified'], ['Area basis', `${areaText} · ${areaBasis}`]])}
+    <table class="brief-table brief-hazard-table"><caption>Recorded findings are distinct from authenticated evidence and regulatory clearance.</caption><thead><tr><th scope="col">Indicator / risk weight</th><th scope="col">Status</th><th scope="col">Evidence &amp; source</th></tr></thead><tbody>${hazards.map(row => `<tr><th scope="row">${esc(row.label)}<small>${fmt(row.weight)}% within Risk Constraints</small></th><td><span class="brief-hazard-pill ${row.tone}">${esc(row.finding)}</span></td><td><small>${esc(row.evidence)} · ${esc(row.source)}</small></td></tr>`).join('')}</tbody></table>
+    ${note('Coverage matters', assessedHazards === 6 ? 'All 6 hazard indicators carry recorded screening observations. Point-based findings do not describe exposure across the entire parcel; independent site verification and agency authentication remain required.' : `${6 - assessedHazards} indicators remain unassessed. Unassessed does not mean low risk. A point-based finding does not describe exposure across the entire parcel.`, assessedHazards === 6 ? 'is-neutral' : '')}
+    <h2>Spatial &amp; emergency reference</h2>
+    ${facts([
+      ['Location basis', boundary ? 'OUTLINE RECORDED · survey verification required' : 'PIN-BASED · parcel coverage unverified'],
+      ['Area basis', `${areaText} · ${areaBasis}`],
+      ...(fireFactor?.nearest_fire_station ? [['Nearest BFP fire station', `${fireFactor.nearest_fire_station} (${fireFactor.distance_to_station_formatted || ''})`]] : []),
+      ...(transport?.nearest_terminal?.name ? [['Nearest transit terminal', `${transport.nearest_terminal.name} (${transport.nearest_terminal.distance_formatted || ''})`]] : []),
+    ])}
     ${hasLocation ? `<a class="brief-map-link" href="${esc(mapLink)}">View recorded location ↗ <span>${esc(coords)}</span></a>` : ''}
     <p class="brief-small">A GIS outline is a location reference. Title, boundaries, hazard coverage and planning conditions require independent verification.</p>`);
-  const datasets = Object.entries(property.dataset_versions || {});
-  const sourceRows = datasets.length ? datasets.map(([name, entry]) => `<li><strong>${esc(name)} · ${esc(entry.version || 'Version not recorded')}</strong><span>${esc(human(entry.provenance_status) || 'Provenance not recorded')}</span>${options.includeAppendix && entry.sha256 ? `<code>SHA-256: ${esc(entry.sha256)}</code>` : ''}</li>`).join('') : '<li><strong>Source versions not recorded</strong><span>Request the applicable source documents and verification dates before relying on this brief.</span></li>';
-  const context = page(4, 'Investor next steps', `${heading('04', 'Investor next steps', 'Investor next steps', 'Local context, practical checks and the evidence behind this brief')}
+
+  // Authoritative Source Registry on Page 4 (prominently reflecting live verified BIR RDO No. 3 DO 045-2019!)
+  const datasets = Object.entries(property.dataset_versions || {}).filter(([name]) => !(name === 'valuation' && birSched?.source));
+  const verifiedBirSourceItem = birSched?.source
+    ? `<li class="is-verified-source"><strong>BIR Zonal Schedule · ${esc(birSched.source.document || 'DO 045-2019')} (RDO No. 3)</strong><span>Effective ${esc(birSched.source.effectiveDate || '2019-08-02')} · ${fmt(sysStats?.birTotalRows || 1542, 0)} verified rows across ${sysStats?.birBarangayCount || 59} San Fernando barangays</span></li>`
+    : '';
+  const sourceRows = verifiedBirSourceItem + (datasets.length
+    ? datasets.map(([name, entry]) => `<li><strong>${esc(name)} · ${esc(entry.version || 'Version not recorded')}</strong><span>${esc(human(entry.provenance_status) || 'Provenance not recorded')}</span>${options.includeAppendix && entry.sha256 ? `<code>SHA-256: ${esc(entry.sha256)}</code>` : ''}</li>`).join('')
+    : (!verifiedBirSourceItem ? '<li><strong>Source versions not recorded</strong><span>Request the applicable source documents and verification dates before relying on this brief.</span></li>' : ''));
+
+  // PAGE 4: Surroundings, Printable Due Diligence Checklist & Source Registry
+  const context = page(4, 'Investor next steps', `${heading('04', 'Investor next steps', 'Investor next steps', 'Local commercial context, due diligence checklist and authoritative source registry')}
     ${options.investmentContext ? note('Proposed investment & policy context', options.investmentContext, 'is-neutral') : ''}
     <div class="brief-heading-row"><h2>Mapped places within 500 m</h2><span class="brief-pill">${nearby.length} recorded</span></div><p class="brief-small">Straight-line distance from the recorded reference point. This is not a walking route or a complete business census.</p>
-    ${nearby.length ? `<div class="brief-places">${nearby.slice(0, 6).map(item => `<div><span>${esc(item.name || 'Unnamed place')}</span><strong>${fmt(item.distanceMeters, 0)} m</strong></div>`).join('')}</div>${nearby.length > 6 ? `<p class="brief-small">Showing the 6 closest of ${nearby.length} recorded places within 500 m.</p>` : ''}` : note('Local context pending', 'No places with measured distances within 500 m are recorded. This does not establish that no businesses operate nearby.', 'is-neutral')}
-    <h2 class="brief-next-title">A practical due diligence checklist</h2><ol class="brief-checklist"><li><span>01</span><div><h3>Confirm the land and ownership</h3><p>Review the title, encumbrances and surveyed boundaries. Reconcile the declared and surveyed area.</p></div></li><li><span>02</span><div><h3>Clear the intended use</h3><p>${esc(priorities[0])} Verify the required permits and any conditions.</p></div></li><li><span>03</span><div><h3>Review site exposure and services</h3><p>${esc(priorities[1])} Check utilities, drainage and access on site.</p></div></li><li><span>04</span><div><h3>Validate the commercial terms</h3><p>Confirm the asking amount, offered area, ${leaseOnly || both ? 'rent period, deposits, escalation, ' : ''}taxes and transaction costs. Compare against suitable local market evidence.</p></div></li></ol>
-    <div class="brief-contact"><span class="brief-eyebrow">ARRANGE THE NEXT CONVERSATION</span><strong>${esc(property.brokerContact?.name || 'City investment facilitation desk')}</strong><p>${esc([property.brokerContact?.phone, property.brokerContact?.email].filter(Boolean).join(' · ') || 'Contact LEBDO for listing assistance, availability and site access.')}</p></div>
+    ${nearby.length ? `<div class="brief-places">${nearby.slice(0, 8).map(item => `<div><span>${esc(item.name || 'Unnamed place')}</span><strong>${fmt(item.distanceMeters, 0)} m</strong></div>`).join('')}</div>${nearby.length > 8 ? `<p class="brief-small">Showing the 8 closest of ${nearby.length} recorded places within 500 m.</p>` : ''}` : note('Local context pending', 'No places with measured distances within 500 m are recorded. This does not establish that no businesses operate nearby.', 'is-neutral')}
+    <h2 class="brief-next-title">A practical due diligence checklist</h2>
+    <ol class="brief-checklist">
+      <li><span class="brief-check-box" aria-hidden="true"></span><span>01</span><div><h3>Confirm the land and ownership</h3><p>Review the title, encumbrances and surveyed boundaries. Reconcile the declared and surveyed area.</p></div></li>
+      <li><span class="brief-check-box" aria-hidden="true"></span><span>02</span><div><h3>Clear the intended use</h3><p>${esc(priorities[0])} Verify the required permits and any conditions.</p></div></li>
+      <li><span class="brief-check-box" aria-hidden="true"></span><span>03</span><div><h3>Review site exposure and services</h3><p>${esc(priorities[1])} Check utilities, drainage and access on site.</p></div></li>
+      <li><span class="brief-check-box" aria-hidden="true"></span><span>04</span><div><h3>Validate the commercial terms</h3><p>Confirm the asking amount, offered area, ${leaseOnly || both ? 'rent period, deposits, escalation, ' : ''}taxes and transaction costs. Compare against official BIR DO 045-2019 zonal values and local market evidence.</p></div></li>
+    </ol>
+    <div class="brief-contact">
+      <div>
+        <span class="brief-eyebrow">ARRANGE THE NEXT CONVERSATION</span>
+        <strong>${esc(property.brokerContact?.name || 'City investment facilitation desk')}</strong>
+        <p>${esc([property.brokerContact?.phone, property.brokerContact?.email].filter(Boolean).join(' · ') || 'Contact LEBDO (Local Economic & Business Development Office), City Hall, San Fernando City, La Union for listing assistance, availability and site access.')}</p>
+      </div>
+      <div class="brief-contact-ref">
+        <span>PROPERTY REF.</span>
+        <b>${esc(reference)}</b>
+      </div>
+    </div>
     <h2>Report &amp; source notes</h2><ul class="brief-source-list">${sourceRows}</ul>
     ${options.includeAppendix && property.comparison_key ? `<p class="brief-small brief-comparison">Comparison group: <code>${esc(property.comparison_key)}</code></p>` : ''}
-    <p class="brief-small">Prepared ${esc(exported)} · Listing content is seller-reported. Assessment observations reflect the recorded sources and dates. This brief is not a certified valuation, official locational clearance or guarantee of investment returns.</p>`);
+    <p class="brief-small brief-disclaimer">Prepared ${esc(exported)} via LOCUS-SF (City of San Fernando, La Union). Listing content and asking prices are seller-reported and kept separate from official BIR zonal values. Assessment observations reflect the recorded sources and dates. This brief is not a certified valuation, official locational clearance or guarantee of investment returns.</p>`);
+
   const appendix = options.includeAppendix ? page(5, 'Evidence appendix', `${heading('05', 'Evidence appendix', 'Assessment audit trail.', 'Recorded inputs, scoring rules and evidence references')}${calc.rows.map(row => `<article class="brief-evidence"><h2>${esc(row.label)}</h2><p>${esc(details[row.key]?.justification || row.explanation)}</p><pre>${esc(JSON.stringify({ inputs: property.raw_criterion_inputs?.[row.key] || details[row.key]?.raw || null, rule: property.scoring_rules?.[row.key] || details[row.key]?.methodology_version || null, evidence: details[row.key]?.evidence || [] }, null, 2))}</pre></article>`).join('')}`) : '';
   return `<div class="locus-investor-brief locus-editorial" id="locusInvestorBrief" ${property.protocol_version ? 'data-assessment-contract' : ''}>${profile}${assessment}${screening}${context}${appendix}</div>`;
 }
@@ -852,15 +1209,24 @@ export function caoReportMarkup(property, options = {}, calc) {
   const configVersion = property.weight_configuration_hash || 'CONFIG-BASELINE-2026-V1';
   const protocol = property.protocol_version || 'LOCUS-SF MCE v3.0 (Authoritative 5-Criterion Model)';
 
+  const caoBase = (typeof window !== 'undefined' && typeof window.SFC_APP_CONFIG?.basePath === 'string')
+    ? window.SFC_APP_CONFIG.basePath.replace(/\/$/, '')
+    : '';
+  const caoLogoUrl = options.logoUrl
+    || (typeof options.path === 'function' ? options.path('assets/images/logoLocusRedBlue.png') : `${caoBase ? `${caoBase}/` : ''}assets/images/logoLocusRedBlue.png`);
+
   const masthead = (pageNo, title) => `
     <header class="brief-masthead">
-      <div style="text-align:left;">
-        <span class="brief-eyebrow" style="color:#1e3a8a;letter-spacing:1.5pt;">REPUBLIC OF THE PHILIPPINES · CITY OF SAN FERNANDO, LA UNION</span>
-        <div class="brief-brand" style="font-size:16pt;margin-top:1mm;">LOCUS-SF <span>/</span> OFFICE OF THE CITY ASSESSOR</div>
-        <small style="color:#64748b;font-size:7pt;display:block;margin-top:0.5mm;">LOCAL ECONOMIC &amp; BUSINESS DEVELOPMENT OFFICE · CITY PLANNING &amp; DEVELOPMENT OFFICE</small>
+      <div class="brief-brand-group" style="display:flex;align-items:center;gap:3mm;text-align:left;">
+        <img class="brief-brand-logo" src="${esc(caoLogoUrl)}" width="38" height="38" alt="LOCUS-SF emblem" style="width:10.5mm;height:10.5mm;object-fit:contain;border-radius:1.5mm;flex:0 0 10.5mm;">
+        <div style="text-align:left;">
+          <span class="brief-eyebrow" style="color:#0f1d2e;letter-spacing:1.2pt;">REPUBLIC OF THE PHILIPPINES · CITY OF SAN FERNANDO, LA UNION</span>
+          <div class="brief-brand" style="font-size:15pt;margin-top:0.6mm;">LOCUS-SF <span>/</span> OFFICE OF THE CITY ASSESSOR</div>
+          <small style="color:#64748b;font-size:6.5pt;display:block;margin-top:0.4mm;">LOCAL ECONOMIC &amp; BUSINESS DEVELOPMENT OFFICE · CITY PLANNING &amp; DEVELOPMENT OFFICE</small>
+        </div>
       </div>
       <div>
-        <strong style="display:block;font-size:8pt;color:#1e3a8a;">REAL PROPERTY TAX APPRAISAL DOSSIER</strong>
+        <strong style="display:block;font-size:7.5pt;color:#8b1e24;letter-spacing:0.8pt;">REAL PROPERTY TAX APPRAISAL DOSSIER</strong>
         <span>Page ${pageNo} of 4 · Exported ${esc(exported)}</span>
       </div>
     </header>

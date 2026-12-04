@@ -283,14 +283,1057 @@
   color: #9e1b22;
 }
 
+.land-source-status-card {
+  margin-bottom: 20px;
+}
+
+.land-source-status-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: 16px;
+}
+
+.land-source-status-head h2 {
+  margin: 4px 0 4px;
+  font-size: clamp(19px, 2.2vw, 24px);
+}
+
+.land-source-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.land-source-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--source-border);
+}
+
+.land-source-kpi-strip > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.land-source-kpi-strip dt {
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--source-note);
+}
+
+.land-source-kpi-strip dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: #11224d;
+  overflow-wrap: anywhere;
+}
+
+.land-source-kpi-strip dd strong {
+  font-size: 15px;
+  font-weight: 680;
+}
+
+.land-source-kpi-strip dd span,
+.land-source-kpi-strip dd a {
+  font-size: 12px;
+  color: var(--source-note);
+}
+
+.land-source-kpi-strip dd a {
+  color: #9e1b22;
+  font-weight: 600;
+}
+
+.land-source-status-foot {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.land-source-optional-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #11224d;
+}
+
+.land-source-optional-summary span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--source-note);
+}
+
+.land-source-optional[open] .land-source-optional-summary {
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--source-border);
+}
+
+@media (max-width: 960px) {
+  .land-source-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .land-source-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
+@media (max-width: 480px) {
+  .land-source-kpi-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 400px) {
   .land-source-metadata {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Rexora Alabaster Studio Polish for Admin Zoning & Land Value Sources
+   Matches Map Explorer's sculpted 24px white bento cards, crisp tabular
+   tables, zone-matched BIR class badges, and spotless alabaster canvas.
+   ========================================================================== */
+
+body[data-page="city-zoning-source-admin"] {
+  background: #f4f5f7 !important;
+  color: #111317;
+  font-family: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body[data-page="city-zoning-source-admin"] .locus-map-backdrop {
+  display: none !important;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-workspace {
+  width: min(1380px, calc(100% - 48px));
+  max-width: 1380px;
+  margin-inline: auto;
+  padding-top: 22px;
+  padding-bottom: 96px;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-back:hover {
+  border-color: #cbd5e1;
+  color: #111317;
+  text-decoration: none;
+}
+
+body[data-page="city-zoning-source-admin"] .city-page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: 20px;
+}
+
+body[data-page="city-zoning-source-admin"] .city-page-heading h1 {
+  margin: 0;
+  font-size: clamp(26px, 2.5vw, 34px);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  color: #111317;
+}
+
+body[data-page="city-zoning-source-admin"] .city-page-heading p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+body[data-page="city-zoning-source-admin"] .city-panel {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 22px;
+  padding: 22px 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 32px -20px rgba(15, 23, 42, 0.10);
+}
+
+body[data-page="city-zoning-source-admin"] .city-button {
+  min-height: 40px;
+  padding: 0 17px;
+  border-radius: 999px;
+  background: #111317;
+  border: 1px solid #111317;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 620;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .city-button:hover {
+  background: #9E1B22;
+  border-color: #9E1B22;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(158, 27, 34, 0.22);
+}
+
+body[data-page="city-zoning-source-admin"] .city-button-secondary {
+  background: #ffffff;
+  border-color: #e5e7eb;
+  color: #111317;
+}
+
+body[data-page="city-zoning-source-admin"] .city-button-secondary:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #111317;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.07);
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-kpi-strip {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 14px;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-kpi-strip > div {
+  background: #f8fafc;
+  border: 1px solid #eceef2;
+  border-radius: 16px;
+  padding: 15px 16px;
+  gap: 6px;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-kpi-strip dd strong {
+  font-size: 17px;
+  font-weight: 740;
+  color: #111317;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-metadata {
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #eceef2;
+  padding: 16px 18px;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-section-head .city-help {
+  margin: 2px 0 0;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-admin-badge.is-lime    { background: #d9f99d; color: #365314; }
+body[data-page="city-zoning-source-admin"] .rx-admin-badge.is-neutral { background: #f4f5f7; border: 1px solid #e5e7eb; color: #334155; }
+body[data-page="city-zoning-source-admin"] .rx-admin-badge.is-error   { background: #fee2e2; color: #991b1b; }
+
+/* Clean Collapsible Validation Findings */
+body[data-page="city-zoning-source-admin"] .rx-findings-disclosure {
+  margin-top: 10px;
+  border: 1px solid #eceef2;
+  border-radius: 15px;
+  background: #fafbfc;
+  overflow: hidden;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-findings-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 15px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 620;
+  color: #334155;
+  list-style: none;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-findings-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-disclosure-cue {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  font-size: 11px;
+  font-weight: 650;
+  color: #475569;
+  white-space: nowrap;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-findings-disclosure[open] > summary {
+  border-bottom: 1px solid #eceef2;
+  background: #ffffff;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-findings-disclosure .land-source-findings {
+  margin: 0;
+  padding: 12px 15px;
+  max-height: 18rem;
+  gap: 9px;
+}
+
+/* Crisp Editorial Valuation Data Table */
+body[data-page="city-zoning-source-admin"] .land-source-table-wrap {
+  border-radius: 16px;
+  border: 1px solid #eceef2;
+  background: #ffffff;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-table {
+  font-size: 12.5px;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 12px 13px;
+  border-bottom: 1px solid #e7eaf0;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-table td {
+  padding: 11px 13px;
+  color: #1e293b;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-table tbody tr:hover td {
+  background: #fafbfc;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-table :is(th, td).is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-table td.is-rate {
+  font-weight: 740;
+  color: #111317;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-table td.is-strong {
+  font-weight: 650;
+  color: #111317;
+  white-space: nowrap;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-table td.is-nowrap {
+  white-space: nowrap;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-table td.is-muted {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Zone-Matched BIR Classification Pill Badges */
+body[data-page="city-zoning-source-admin"] .rx-bir-class-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 720;
+  letter-spacing: 0.01em;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-bir-class-pill.is-commercial    { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+body[data-page="city-zoning-source-admin"] .rx-bir-class-pill.is-industrial    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+body[data-page="city-zoning-source-admin"] .rx-bir-class-pill.is-residential   { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+body[data-page="city-zoning-source-admin"] .rx-bir-class-pill.is-agricultural  { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+body[data-page="city-zoning-source-admin"] .rx-bir-class-pill.is-institutional { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+
+body[data-page="city-zoning-source-admin"] .land-source-versions a {
+  border-radius: 14px;
+  padding: 12px 13px;
+}
+
+body[data-page="city-zoning-source-admin"] .land-source-versions a[aria-current="page"] {
+  background: #f4f5f7;
+  border-color: #dde2ea;
+}
+
+/* ==========================================================================
+   Image-3 Studio Visual: Official BIR Composition Funnel & Capsule Sparklines
+   Shared across Admin Zoning Sources and Investor/Broker Land Values Hub.
+   ========================================================================== */
+
+body[data-page="city-zoning-source-admin"] .rx-ref-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 720;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-ref-kicker::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #9E1B22;
+  box-shadow: 0 0 0 3px rgba(158, 27, 34, 0.14);
+}
+
+body[data-page="city-zoning-source-admin"] .rx-ref-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-card {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 24px;
+  padding: 24px 26px 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 18px 40px -24px rgba(15, 23, 42, 0.14);
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-title-row h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 660;
+  letter-spacing: -0.015em;
+  color: #111317;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-info {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  border: 1.4px solid #cbd5e1;
+  color: #64748b;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-hero-metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-hero-metric strong {
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 12.5px;
+  font-weight: 680;
+  line-height: 1.2;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-sub {
+  margin: 7px 0 0;
+  font-size: 13px;
+  color: #8492a6;
+  font-weight: 500;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-corner-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  color: #111317;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  transition: all 0.15s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-corner-btn:hover {
+  background: #111317;
+  border-color: #111317;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Glossy Segmented Composition Pill-Bar */
+body[data-page="city-zoning-source-admin"] .rx-funnel-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  height: 44px;
+  margin: 18px 0 14px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-seg {
+  display: block;
+  min-width: 18px;
+  border-radius: 11px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-seg:hover,
+body[data-page="city-zoning-source-admin"] .rx-funnel-seg.is-active {
+  transform: translateY(-2px);
+  filter: saturate(1.12);
+  box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.28);
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-seg.is-agricultural  { background: linear-gradient(90deg, #10b981 0%, #6ee7b7 100%); }
+body[data-page="city-zoning-source-admin"] .rx-funnel-seg.is-residential   { background: linear-gradient(90deg, #7c3aed 0%, #a78bfa 100%); }
+body[data-page="city-zoning-source-admin"] .rx-funnel-seg.is-commercial    { background: linear-gradient(90deg, #f97316 0%, #fdba74 100%); }
+body[data-page="city-zoning-source-admin"] .rx-funnel-seg.is-institutional { background: linear-gradient(90deg, #0ea5e9 0%, #7dd3fc 100%); }
+body[data-page="city-zoning-source-admin"] .rx-funnel-seg.is-industrial    { background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%); min-width: 24px; }
+
+/* Inline Rounded-Square Dot Legend */
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13px;
+  color: #334155;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item:hover,
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-active {
+  background: #f4f5f7;
+  border-color: #e2e8f0;
+  text-decoration: none;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item strong {
+  font-weight: 700;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item span:last-child {
+  color: #64748b;
+  font-weight: 500;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-sq-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-sq-dot i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  display: block;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-agricultural .rx-sq-dot  { background: #d1fae5; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-agricultural .rx-sq-dot i { background: #10b981; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-residential .rx-sq-dot   { background: #ede9fe; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-residential .rx-sq-dot i  { background: #7c3aed; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-commercial .rx-sq-dot    { background: #ffedd5; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-commercial .rx-sq-dot i   { background: #f97316; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-institutional .rx-sq-dot { background: #e0f2fe; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-institutional .rx-sq-dot i { background: #0ea5e9; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-industrial .rx-sq-dot    { background: #dbeafe; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-legend-item.is-industrial .rx-sq-dot i   { background: #2563eb; }
+
+/* 3 Sculpted Inner Sub-Cards with Vertical Capsule Distribution Wave Sparklines */
+body[data-page="city-zoning-source-admin"] .rx-funnel-subgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #f1f3f7;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard:hover {
+  transform: translateY(-2px);
+  border-color: #dce1ea;
+  box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.14);
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-head > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-jump {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-jump:hover {
+  background: #111317;
+  border-color: #111317;
+  color: #ffffff;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-val-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-val-row strong {
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  color: #111317;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-caret {
+  font-size: 11px;
+  line-height: 1;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-commercial .rx-subcard-caret,
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-commercial .rx-subcard-delta { color: #ea580c; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-residential .rx-subcard-caret,
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-residential .rx-subcard-delta { color: #7c3aed; }
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-industrial .rx-subcard-caret,
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-industrial .rx-subcard-delta { color: #2563eb; }
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-delta {
+  font-size: 12.5px;
+  font-weight: 660;
+  margin-top: 3px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-subcard-cap {
+  font-size: 11.5px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* Signature Image-3 Vertical Capsule Distribution Sparkline */
+body[data-page="city-zoning-source-admin"] .rx-capsule-spark {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 56px;
+  flex-shrink: 0;
+  padding-left: 4px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-capsule-bar {
+  width: 5px;
+  min-height: 12px;
+  border-radius: 999px;
+  background: #e9edf3;
+  display: block;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-commercial .rx-capsule-bar.is-peak {
+  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.36);
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-residential .rx-capsule-bar.is-peak {
+  background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.36);
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-industrial .rx-capsule-bar.is-peak {
+  background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.36);
+}
+
+body[data-page="city-zoning-source-admin"] .rx-funnel-subcard.is-industrial .rx-capsule-bar.is-active {
+  background: #93c5fd;
+}
+
+/* ---------- Searchable Official BIR Schedule Explorer (zoning-land-values.php) ---------- */
+body[data-page="city-zoning-source-admin"] .rx-section-h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+  color: #111317;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-schedule-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-schedule-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #eceef2;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-schedule-zone-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-sz-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 620;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-sz-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-commercial i    { background: #f97316; }
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-industrial i    { background: #2563eb; }
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-residential i   { background: #7c3aed; }
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-agricultural i  { background: #16a34a; }
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-institutional i { background: #0d9488; }
+
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-active {
+  background: #111317;
+  border-color: #111317;
+  color: #ffffff;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-commercial.is-active    { background: #f97316; border-color: #ea580c; }
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-industrial.is-active    { background: #2563eb; border-color: #1d4ed8; }
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-residential.is-active   { background: #7c3aed; border-color: #6d28d9; }
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-agricultural.is-active  { background: #16a34a; border-color: #15803d; }
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-institutional.is-active { background: #0d9488; border-color: #0f766e; }
+body[data-page="city-zoning-source-admin"] .rx-sz-pill.is-active i { background: #ffffff; }
+
+body[data-page="city-zoning-source-admin"] .rx-schedule-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.8fr) minmax(170px, 1fr) minmax(170px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-search-wrap svg {
+  position: absolute;
+  left: 12px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-schedule-controls input,
+body[data-page="city-zoning-source-admin"] .rx-schedule-controls select {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 0 12px;
+  font-size: 13px;
+  color: #111317;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-search-wrap input {
+  padding-left: 36px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-reset-btn,
+body[data-page="city-zoning-source-admin"] .rx-page-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 620;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-reset-btn:hover,
+body[data-page="city-zoning-source-admin"] .rx-page-btn:hover:not(:disabled) {
+  background: #111317;
+  border-color: #111317;
+  color: #ffffff;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-row-map-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f4f5f7;
+  border: 1px solid #e5e7eb;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #111317;
+  text-decoration: none;
+  transition: all 0.14s ease;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-row-map-link:hover {
+  background: #111317;
+  border-color: #111317;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-empty-cell {
+  text-align: center;
+  padding: 28px 16px !important;
+  color: #64748b;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-schedule-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-page-btns {
+  display: flex;
+  gap: 8px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-governance-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-gov-tile {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-gov-tile strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 720;
+  color: #111317;
+  margin-bottom: 5px;
+}
+
+body[data-page="city-zoning-source-admin"] .rx-gov-tile p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+@media (max-width: 1024px) {
+  body[data-page="city-zoning-source-admin"] .rx-funnel-subgrid,
+  body[data-page="city-zoning-source-admin"] .rx-governance-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-page="city-zoning-source-admin"] .rx-schedule-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  body[data-page="city-zoning-source-admin"] .land-source-workspace {
+    width: calc(100% - 24px);
+    padding-top: 14px;
+  }
+  body[data-page="city-zoning-source-admin"] .rx-funnel-card,
+  body[data-page="city-zoning-source-admin"] .city-panel {
+    padding: 16px;
+    border-radius: 18px;
+  }
+  body[data-page="city-zoning-source-admin"] .rx-schedule-controls {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

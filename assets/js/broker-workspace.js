@@ -20,22 +20,26 @@ let editorStep = 0;
 
 const landValueDialog = byId('brokerLandValuesDialog');
 const landValueInput = form?.querySelector('[data-broker-land-value-id]');
-const landValueLabel = form?.querySelector('[data-broker-land-value-label]');
+const landValueLabels = Array.from(form?.querySelectorAll('[data-broker-land-value-label]') || []);
 const removeLandValue = form?.querySelector('[data-remove-broker-land-value]');
-const openLandValues = form?.querySelector('[data-open-broker-land-values]');
+const openLandValueButtons = Array.from(form?.querySelectorAll('[data-open-broker-land-values]') || []);
 
 function displayLandValueReference(value, row, modified = false) {
   if (!landValueInput) return;
   landValueInput.value = value || '';
   landValueInput.disabled = !modified;
-  landValueLabel.textContent = value
-    ? [row?.kind === 'bir' ? 'BIR reference selected' : 'Land value reference selected', row?.source?.version, row?.classCode, row?.row && `row ${row.row}`].filter(Boolean).join(' · ')
+  const formattedRate = row?.ratePerSqm != null && Number.isFinite(Number(row.ratePerSqm))
+    ? `₱${new Intl.NumberFormat('en-PH', { maximumFractionDigits: 2 }).format(Number(row.ratePerSqm))}/m²`
+    : '';
+  const summary = value
+    ? [row?.kind === 'bir' ? 'BIR reference' : 'Land value reference', formattedRate, row?.classCode, row?.row && `Row ${row.row}`, row?.source?.effectiveDate && `Effective ${row.source.effectiveDate}`].filter(Boolean).join(' · ')
     : modified ? 'Reference removed from this draft.' : '';
-  removeLandValue.hidden = !value;
+  landValueLabels.forEach((node) => { node.textContent = summary; });
+  if (removeLandValue) removeLandValue.hidden = !value;
   if (modified) landValueInput.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-if (landValueDialog && openLandValues) {
+if (landValueDialog && openLandValueButtons.length) {
   const view = setupZoningLandValues(byId('brokerLandValues'), {
     broker: true,
     close: () => landValueDialog.close(),
@@ -44,7 +48,7 @@ if (landValueDialog && openLandValues) {
       landValueDialog.close();
     },
   });
-  openLandValues.addEventListener('click', () => {
+  const handleOpenLandValues = () => {
     const payload = new FormData(form);
     propertyWizard?.append(payload);
     let geometry;
@@ -59,9 +63,10 @@ if (landValueDialog && openLandValues) {
       barangay: String(payload.get('barangay') || ''),
       label: String(payload.get('property_name') || '').trim() || 'Listing location',
     });
-  });
+  };
+  openLandValueButtons.forEach((btn) => btn.addEventListener('click', handleOpenLandValues));
   landValueDialog.addEventListener('close', () => view.hide());
-  removeLandValue.addEventListener('click', () => displayLandValueReference('', null, true));
+  removeLandValue?.addEventListener('click', () => displayLandValueReference('', null, true));
 }
 
 function ensureWizard() {

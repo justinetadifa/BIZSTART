@@ -16,9 +16,630 @@ final class ZoningLandValueService
     public const CPDO_URL = 'https://cc.sanfernandocity.gov.ph/2024/05/23/issuance-of-zoning-certifications-for-other-purposes/';
     public const ASSESSOR_URL = 'https://cc.sanfernandocity.gov.ph/oca/';
     private const REFERENCE_LIMIT = 50;
+    private const SYSTEM_ACTOR_NAME = 'System setup (Official BIR sync)';
+    private const CLASS_LABELS = [
+        'CR' => 'Commercial Regular',
+        'RR' => 'Residential Regular',
+        'RC' => 'Residential Condominium',
+        'CC' => 'Commercial Condominium',
+        'I' => 'Industrial',
+        'X' => 'Institutional',
+        'GL' => 'Government Land',
+        'GP' => 'General Purpose',
+        'APD' => 'Area for Priority Development',
+        'PS' => 'Parking Slot',
+        'A' => 'Agricultural',
+        'A1' => 'Riceland Irrigated',
+        'A2' => 'Riceland Unirrigated',
+        'A3' => 'Upland',
+        'A4' => 'Coco Land',
+        'A5' => 'Citrus Land',
+        'A6' => 'Fishpond',
+        'A7' => 'Swamp',
+        'A8' => 'Nipa Land',
+        'A9' => 'Cotton Land',
+        'A10' => 'Cogon',
+        'A11' => 'Abaca Land',
+        'A12' => 'Orchard',
+        'A13' => 'Pineapple Land',
+        'A14' => 'Banana Land',
+        'A15' => 'Pasture Land',
+        'A16' => 'Corn Land',
+        'A17' => 'Sugar Land',
+        'A18' => 'Tobacco Land',
+        'A19' => 'Cacao',
+        'A20' => 'Lanzones',
+        'A21' => 'Durian',
+        'A22' => 'Rambutan',
+        'A23' => 'Mango',
+        'A24' => 'Mangrove',
+        'A25' => 'Camote/Cassava',
+        'A26' => 'Bamboo Land',
+        'A27' => 'Peanut Land',
+        'A28' => 'Soy Beans Land',
+        'A29' => 'Grape Vineyard',
+        'A30' => 'Pepper Land',
+        'A31' => 'Mineral Land',
+        'A32' => 'Non Metallic Mineral Land',
+        'A33' => 'Coal Deposit',
+        'A34' => 'African Oil Land',
+        'A35' => 'Rubber Land',
+        'A36' => 'Forest Land/Timber Land',
+        'A37' => 'Horticultural Land',
+        'A38' => 'Salt Beds',
+        'A39' => 'Seashore',
+        'A40' => 'Resort',
+        'A41' => 'Sandy/Stony',
+        'A42' => 'Prawn Pond',
+        'A43' => 'Sorghum',
+        'A44' => 'Ipil-Ipil',
+        'A45' => 'Kangkong',
+        'A46' => 'Zarate',
+        'A47' => 'Vegetable Land',
+        'A48' => 'Coffee',
+        'A49' => 'Mountainous / Hilly Areas',
+        'A50' => 'Other Agricultural Lands',
+    ];
 
     public function __construct(private PDO $pdo)
     {
+    }
+
+    /**
+     * Ensures the official BIR RDO No. 3 (DO 045-2019) pricing reference is loaded
+     * and published by default. Safe to repeat idempotently without creating duplicates.
+     * If a live refresh fails after a verified dataset is already active, the active
+     * dataset remains intact and the error is recorded in zoning_land_value_sync_status.
+     *
+     * @param list<string>|null $candidateUrls
+     * @return array{ok: bool, status: string, changed: bool, error: ?string, dataset: ?array, sync: array}
+     */
+    public function ensureDefaultBirSchedule(
+        bool $tryLiveDownload = false,
+        ?int $actorId = null,
+        ?string $actorName = null,
+        ?array $candidateUrls = null
+    ): array {
+        $existingActive = $this->currentByKind('bir');
+        if ($existingActive !== null && !$tryLiveDownload) {
+            $sync = $this->syncStatus('bir');
+            if ($sync['datasetId'] === null || $sync['lastSuccessAt'] === null) {
+                $this->recordSyncStatus('bir', $existingActive['source_url'], 'ok', null, (int) $existingActive['id'], true);
+            }
+            return [
+                'ok' => true,
+                'status' => 'already_loaded',
+                'changed' => false,
+                'error' => null,
+                'dataset' => $this->dataset((int) $existingActive['id']),
+                'sync' => $this->syncStatus('bir'),
+            ];
+        }
+
+        $actorLabel = $actorName ?: ($actorId === null ? self::SYSTEM_ACTOR_NAME : null);
+        $package = null;
+        $liveError = null;
+        $sourceUrl = BirRdo3ScheduleImporter::CANONICAL_URL;
+        $usedFallback = false;
+
+        if ($tryLiveDownload || !is_readable(BirRdo3ScheduleImporter::PACKAGED_JSON)) {
+            try {
+                $fetched = BirRdo3ScheduleImporter::fetchAndExtract($candidateUrls);
+                $package = $fetched['package'];
+                $sourceUrl = $fetched['downloadedUrl'];
+                BirRdo3ScheduleImporter::savePackagedJson($package);
+            } catch (Throwable $exception) {
+                $liveError = $exception->getMessage();
+                if ($existingActive !== null) {
+                    $this->recordSyncStatus('bir', $existingActive['source_url'], 'failed', $liveError, (int) $existingActive['id'], false);
+                    return [
+                        'ok' => false,
+                        'status' => 'failed',
+                        'changed' => false,
+                        'error' => $liveError,
+                        'dataset' => $this->dataset((int) $existingActive['id']),
+                        'sync' => $this->syncStatus('bir'),
+                    ];
+                }
+                if (is_readable(BirRdo3ScheduleImporter::PACKAGED_JSON)) {
+                    $package = BirRdo3ScheduleImporter::loadPackagedJson();
+                    $sourceUrl = (string) ($package['sourceUrl'] ?? $sourceUrl);
+                    $usedFallback = true;
+                } else {
+                    $this->recordSyncStatus('bir', $sourceUrl, 'failed', $liveError, null, false);
+                    throw $exception;
+                }
+            }
+        } else {
+            $package = BirRdo3ScheduleImporter::loadPackagedJson();
+            $sourceUrl = (string) ($package['sourceUrl'] ?? $sourceUrl);
+        }
+
+        // Check if this exact official schedule is already the active published BIR version.
+        $checksum = hash('sha256', self::encode($package));
+        if ($existingActive !== null && hash_equals((string) $existingActive['checksum_sha256'], $checksum)) {
+            $this->recordSyncStatus('bir', $sourceUrl, 'ok', null, (int) $existingActive['id'], true);
+            return [
+                'ok' => true,
+                'status' => 'up_to_date',
+                'changed' => false,
+                'error' => null,
+                'dataset' => $this->dataset((int) $existingActive['id']),
+                'sync' => $this->syncStatus('bir'),
+            ];
+        }
+
+        // If replacing an earlier active BIR dataset, chain supersession cleanly.
+        if ($existingActive !== null && empty($package['replacesDatasetId'])) {
+            $package['replacesDatasetId'] = (int) $existingActive['id'];
+            $package['replacesReference'] = $package['replacesReference']
+                ?? trim($existingActive['document'] . ' (' . $existingActive['version'] . ')');
+        }
+
+        try {
+            $imported = $this->import($package, $actorId, $actorLabel);
+            if ((int) ($imported['errorCount'] ?? 0) > 0 || (int) ($imported['recordCount'] ?? 0) < 1) {
+                throw new InvalidArgumentException('Official BIR schedule package failed validation checks.');
+            }
+            $verified = $this->verify((int) $imported['id'], $actorId, $actorLabel);
+            $published = $this->publish((int) $verified['id'], $actorId, $actorLabel);
+            $syncState = $usedFallback ? 'packaged_fallback' : 'ok';
+            $syncNote = $usedFallback && $liveError !== null
+                ? 'Live BIR download was unavailable; seeded from validated packaged schedule. (' . $liveError . ')'
+                : null;
+            $this->recordSyncStatus('bir', $sourceUrl, $syncState, $syncNote, (int) $published['id'], true);
+            return [
+                'ok' => true,
+                'status' => $usedFallback ? 'packaged_fallback' : 'imported',
+                'changed' => true,
+                'error' => $syncNote,
+                'dataset' => $published,
+                'sync' => $this->syncStatus('bir'),
+            ];
+        } catch (Throwable $exception) {
+            $err = $exception->getMessage();
+            $this->recordSyncStatus(
+                'bir',
+                $existingActive['source_url'] ?? $sourceUrl,
+                'failed',
+                $err,
+                $existingActive !== null ? (int) $existingActive['id'] : null,
+                false
+            );
+            if ($existingActive !== null) {
+                return [
+                    'ok' => false,
+                    'status' => 'failed',
+                    'changed' => false,
+                    'error' => $err,
+                    'dataset' => $this->dataset((int) $existingActive['id']),
+                    'sync' => $this->syncStatus('bir'),
+                ];
+            }
+            throw $exception;
+        }
+    }
+
+    public function syncStatus(string $kind = 'bir'): array
+    {
+        $row = null;
+        try {
+            $row = $this->query('SELECT * FROM zoning_land_value_sync_status WHERE kind = ?', [$kind])->fetch();
+        } catch (PDOException) {
+            $row = null;
+        }
+        $active = $this->currentByKind($kind);
+        $barangayCount = 0;
+        if ($active !== null) {
+            $barangayCount = (int) $this->query(
+                'SELECT COUNT(DISTINCT barangay_key) FROM zoning_land_value_rows WHERE dataset_id = ?',
+                [(int) $active['id']]
+            )->fetchColumn();
+        }
+
+        return [
+            'kind' => $kind,
+            'sourceUrl' => $row['source_url'] ?? ($active['source_url'] ?? BirRdo3ScheduleImporter::CANONICAL_URL),
+            'lastCheckedAt' => $row['last_checked_at'] ?? null,
+            'lastSuccessAt' => $row['last_success_at'] ?? ($active['published_at'] ?? null),
+            'lastError' => $row['last_error'] ?? null,
+            'lastStatus' => $row['last_status'] ?? ($active !== null ? 'ok' : 'idle'),
+            'datasetId' => $active !== null ? (int) $active['id'] : (isset($row['dataset_id']) ? (int) $row['dataset_id'] : null),
+            'recordCount' => $active !== null ? (int) $active['record_count'] : 0,
+            'barangayCount' => $barangayCount,
+            'effectiveDate' => $active['effective_date'] ?? null,
+            'document' => $active['document'] ?? null,
+            'version' => $active['version'] ?? null,
+            'issuer' => $active['issuer'] ?? null,
+        ];
+    }
+
+    public function overview(): array
+    {
+        $current = $this->currentDatasets();
+        $valuations = [];
+        foreach ($current as $dataset) {
+            if ($dataset['kind'] === 'zoning') {
+                continue;
+            }
+            $barangayCount = (int) $this->query(
+                'SELECT COUNT(DISTINCT barangay_key) FROM zoning_land_value_rows WHERE dataset_id = ?',
+                [(int) $dataset['id']]
+            )->fetchColumn();
+            $valuations[] = $this->publicSource($dataset) + [
+                'recordCount' => (int) $dataset['record_count'],
+                'barangayCount' => $barangayCount,
+            ];
+        }
+        return [
+            'hasZoningMap' => $this->currentZoningDataset($current) !== null,
+            'valuationSources' => $valuations,
+            'birSync' => $this->syncStatus('bir'),
+            'atlas' => $this->barangayAtlas($current),
+        ];
+    }
+
+    /**
+     * Aggregates stored official BIR DO 045-2019 valuation rows across all 59
+     * San Fernando City barangays (joined with data/barangays.json coordinates)
+     * so Map Explorer can display accurate Commercial, Industrial, Residential,
+     * Agricultural, and Institutional land-classification indicators.
+     * Never computes citywide averages or substitutes mock numbers.
+     */
+    private function barangayAtlas(array $currentDatasets): array
+    {
+        $activeBir = null;
+        foreach ($currentDatasets as $dataset) {
+            if ($dataset['kind'] === 'bir') {
+                $activeBir = $dataset;
+                break;
+            }
+        }
+        $metaJson = json_decode((string) @file_get_contents(__DIR__ . '/../../data/barangays.json'), true);
+        $barangayMeta = is_array($metaJson['barangays'] ?? null) ? $metaJson['barangays'] : [];
+        $byKey = [];
+        foreach ($barangayMeta as $name => $info) {
+            $k = ZoningLandValuePackage::comparisonKey($name);
+            $entry = [
+                'name' => $name,
+                'key' => $k,
+                'psgc' => (string) ($info['psgc'] ?? ''),
+                'district' => (string) ($info['district'] ?? 'San Fernando City'),
+                'lat' => isset($info['lat']) ? (float) $info['lat'] : null,
+                'lng' => isset($info['lng']) ? (float) $info['lng'] : null,
+            ];
+            $byKey[$k] = $entry;
+            foreach ($info['aliases'] ?? [] as $alias) {
+                $byKey[ZoningLandValuePackage::comparisonKey($alias)] = $entry;
+            }
+        }
+
+        $emptySummary = [
+            'totalRows' => 0,
+            'barangayCount' => 0,
+            'peakRate' => 0,
+            'peakBarangay' => null,
+            'effectiveDate' => $activeBir['effective_date'] ?? null,
+            'document' => $activeBir['document'] ?? null,
+            'sourceUrl' => $activeBir['source_url'] ?? null,
+            'classTotals' => [
+                'commercial' => ['label' => 'Commercial', 'count' => 0, 'barangays' => 0, 'maxRate' => 0],
+                'industrial' => ['label' => 'Industrial', 'count' => 0, 'barangays' => 0, 'maxRate' => 0],
+                'residential' => ['label' => 'Residential', 'count' => 0, 'barangays' => 0, 'maxRate' => 0],
+                'agricultural' => ['label' => 'Agricultural', 'count' => 0, 'barangays' => 0, 'maxRate' => 0],
+                'institutional' => ['label' => 'Institutional & Civic', 'count' => 0, 'barangays' => 0, 'maxRate' => 0],
+            ],
+        ];
+        if ($activeBir === null) {
+            return ['summary' => $emptySummary, 'barangays' => []];
+        }
+
+        $stmt = $this->query(
+            'SELECT barangay_key, class_key, row_json FROM zoning_land_value_rows WHERE dataset_id = ? ORDER BY id',
+            [(int) $activeBir['id']]
+        );
+
+        $barangays = [];
+        $classTotals = $emptySummary['classTotals'];
+        $classBarangaySets = ['commercial' => [], 'industrial' => [], 'residential' => [], 'agricultural' => [], 'institutional' => []];
+        $totalRows = 0;
+        $peakRate = 0.0;
+        $peakBarangay = null;
+
+        while ($rec = $stmt->fetch()) {
+            $row = self::decode($rec['row_json']);
+            $rate = (float) ($row['rate'] ?? 0);
+            if ($rate <= 0) {
+                continue;
+            }
+            $totalRows++;
+            $rawClass = strtoupper(ltrim(trim((string) ($row['matchClass'] ?? $row['classCode'] ?? '')), '*'));
+            $group = match (true) {
+                in_array($rawClass, ['CR', 'CC'], true) => 'commercial',
+                $rawClass === 'I' => 'industrial',
+                in_array($rawClass, ['RR', 'RC'], true) => 'residential',
+                str_starts_with($rawClass, 'A') && $rawClass !== 'APD' => 'agricultural',
+                default => 'institutional',
+            };
+
+            $bKey = (string) ($rec['barangay_key'] ?: ZoningLandValuePackage::barangayKey($row['barangay'] ?? ''));
+            $meta = $byKey[$bKey] ?? [
+                'name' => (string) ($row['barangay'] ?? $bKey),
+                'key' => $bKey,
+                'psgc' => '',
+                'district' => 'San Fernando City',
+                'lat' => null,
+                'lng' => null,
+            ];
+            $canonKey = $meta['key'];
+            if (!isset($barangays[$canonKey])) {
+                $barangays[$canonKey] = [
+                    'name' => $meta['name'],
+                    'key' => $canonKey,
+                    'psgc' => $meta['psgc'],
+                    'district' => $meta['district'],
+                    'lat' => $meta['lat'],
+                    'lng' => $meta['lng'],
+                    'rowCount' => 0,
+                    'minRate' => $rate,
+                    'maxRate' => $rate,
+                    'peakStreet' => (string) ($row['effectiveStreet'] ?? $row['street'] ?? ''),
+                    'peakClass' => (string) ($row['classCode'] ?? ''),
+                    'peakRow' => (int) ($row['row'] ?? 0),
+                    'classes' => [],
+                ];
+            }
+            $b = &$barangays[$canonKey];
+            $b['rowCount']++;
+            if ($rate < $b['minRate']) {
+                $b['minRate'] = $rate;
+            }
+            if ($rate >= $b['maxRate']) {
+                $b['maxRate'] = $rate;
+                $b['peakStreet'] = (string) ($row['effectiveStreet'] ?? $row['street'] ?? '');
+                $b['peakClass'] = (string) ($row['classCode'] ?? '');
+                $b['peakRow'] = (int) ($row['row'] ?? 0);
+            }
+            if (!isset($b['classes'][$group])) {
+                $b['classes'][$group] = ['count' => 0, 'minRate' => $rate, 'maxRate' => $rate];
+            }
+            $b['classes'][$group]['count']++;
+            if ($rate < $b['classes'][$group]['minRate']) {
+                $b['classes'][$group]['minRate'] = $rate;
+            }
+            if ($rate > $b['classes'][$group]['maxRate']) {
+                $b['classes'][$group]['maxRate'] = $rate;
+            }
+            unset($b);
+
+            $classTotals[$group]['count']++;
+            $classBarangaySets[$group][$canonKey] = true;
+            if ($rate > $classTotals[$group]['maxRate']) {
+                $classTotals[$group]['maxRate'] = $rate;
+            }
+            if ($rate > $peakRate) {
+                $peakRate = $rate;
+                $peakBarangay = $meta['name'];
+            }
+        }
+
+        foreach ($classTotals as $g => &$ct) {
+            $ct['barangays'] = count($classBarangaySets[$g]);
+        }
+        unset($ct);
+
+        // Assign primary visual indicator class per barangay honestly from official BIR row composition:
+        // 1. Industrial hub where Industrial (I) rows cluster (e.g., Poro Point SEZ)
+        // 2. Primary commercial corridor where peak Commercial (CR/CC) rate >= ₱9,500/m² or CR rows lead non-agricultural mix
+        // 3. Agricultural upland where Agricultural (A*) rows represent >= 60% of the barangay's official BIR schedule
+        // 4. Residential coastal/suburban belt where Residential (RR/RC) rows lead urban land uses
+        $list = [];
+        foreach ($barangays as $b) {
+            $classes = $b['classes'];
+            $total = max(1, (int) $b['rowCount']);
+            $commCount = (int) ($classes['commercial']['count'] ?? 0);
+            $commMax = (float) ($classes['commercial']['maxRate'] ?? 0);
+            $indCount = (int) ($classes['industrial']['count'] ?? 0);
+            $resCount = (int) ($classes['residential']['count'] ?? 0);
+            $agCount = (int) ($classes['agricultural']['count'] ?? 0);
+            $instCount = (int) ($classes['institutional']['count'] ?? 0);
+            $agShare = $agCount / $total;
+
+            if ($indCount >= 3) {
+                $dominant = 'industrial';
+            } elseif ($commCount > 0 && ($commMax >= 9500 || ($agShare < 0.55 && $commCount >= $resCount))) {
+                $dominant = 'commercial';
+            } elseif ($agCount > 0 && $agShare >= 0.60 && $commMax < 8000) {
+                $dominant = 'agricultural';
+            } elseif ($resCount > 0) {
+                $dominant = 'residential';
+            } elseif ($indCount > 0) {
+                $dominant = 'industrial';
+            } elseif ($instCount > 0) {
+                $dominant = 'institutional';
+            } else {
+                $dominant = 'agricultural';
+            }
+            $b['dominantClass'] = $dominant;
+            $list[] = $b;
+        }
+        usort($list, static fn (array $a, array $b): int => $b['maxRate'] <=> $a['maxRate'] ?: strcmp($a['name'], $b['name']));
+
+        $emptySummary['totalRows'] = $totalRows;
+        $emptySummary['barangayCount'] = count($list);
+        $emptySummary['peakRate'] = $peakRate;
+        $emptySummary['peakBarangay'] = $peakBarangay;
+        $emptySummary['classTotals'] = $classTotals;
+
+        return [
+            'summary' => $emptySummary,
+            'barangays' => $list,
+        ];
+    }
+
+    /**
+     * Read-only searchable & filterable schedule browser over the active published BIR rows
+     * so Investors, Brokers, Guests, and Admins can inspect all stored DO 045-2019 records
+     * directly from the database (works offline even if the BIR website is unavailable).
+     */
+    public function browseSchedule(array $filters = []): array
+    {
+        $activeBir = $this->currentByKind('bir');
+        if ($activeBir === null) {
+            return [
+                'source' => null,
+                'total' => 0,
+                'page' => 1,
+                'perPage' => 30,
+                'totalPages' => 1,
+                'rows' => [],
+                'barangays' => [],
+            ];
+        }
+
+        $zone = strtolower(trim((string) ($filters['zone'] ?? 'all')));
+        if (!in_array($zone, ['all', 'commercial', 'industrial', 'residential', 'agricultural', 'institutional'], true)) {
+            $zone = 'all';
+        }
+        $barangayFilter = ZoningLandValuePackage::barangayKey((string) ($filters['barangay'] ?? ''));
+        $queryRaw = trim((string) ($filters['q'] ?? ''));
+        $queryNorm = mb_strtolower($queryRaw);
+        $sort = (string) ($filters['sort'] ?? 'row_asc');
+        $perPage = max(10, min(100, (int) ($filters['perPage'] ?? 30)));
+        $page = max(1, (int) ($filters['page'] ?? 1));
+
+        $stmt = $this->query(
+            'SELECT id, barangay_key, row_json FROM zoning_land_value_rows WHERE dataset_id = ? ORDER BY id',
+            [(int) $activeBir['id']]
+        );
+        $matched = [];
+        $barangaySet = [];
+        while ($rec = $stmt->fetch()) {
+            $row = self::decode($rec['row_json']);
+            $bName = trim((string) ($row['barangay'] ?? ''));
+            $bKey = (string) ($rec['barangay_key'] ?: ZoningLandValuePackage::barangayKey($bName));
+            if ($bName !== '') {
+                $barangaySet[$bKey] = $bName;
+            }
+
+            $rawClass = strtoupper(ltrim(trim((string) ($row['matchClass'] ?? $row['classCode'] ?? '')), '*'));
+            $group = match (true) {
+                in_array($rawClass, ['CR', 'CC'], true) => 'commercial',
+                $rawClass === 'I' => 'industrial',
+                in_array($rawClass, ['RR', 'RC'], true) => 'residential',
+                str_starts_with($rawClass, 'A') && $rawClass !== 'APD' => 'agricultural',
+                default => 'institutional',
+            };
+
+            if ($zone !== 'all' && $group !== $zone) {
+                continue;
+            }
+            if ($barangayFilter !== '' && $bKey !== $barangayFilter) {
+                continue;
+            }
+            if ($queryNorm !== '') {
+                $haystack = mb_strtolower(implode(' ', [
+                    $bName,
+                    (string) ($row['effectiveStreet'] ?? $row['street'] ?? ''),
+                    (string) ($row['effectiveVicinity'] ?? $row['vicinity'] ?? ''),
+                    (string) ($row['classCode'] ?? ''),
+                    self::CLASS_LABELS[$rawClass] ?? '',
+                    (string) ($row['row'] ?? ''),
+                ]));
+                if (!str_contains($haystack, $queryNorm)) {
+                    continue;
+                }
+            }
+
+            $matched[] = [
+                'id' => (int) $rec['id'],
+                'worksheet' => (string) ($row['worksheet'] ?? ''),
+                'row' => (int) ($row['row'] ?? 0),
+                'barangay' => $bName,
+                'barangayKey' => $bKey,
+                'street' => (string) ($row['effectiveStreet'] ?? $row['street'] ?? ''),
+                'vicinity' => (string) ($row['effectiveVicinity'] ?? $row['vicinity'] ?? ''),
+                'classCode' => (string) ($row['classCode'] ?? ''),
+                'classLabel' => self::CLASS_LABELS[$rawClass] ?? null,
+                'zone' => $group,
+                'rate' => (float) ($row['rate'] ?? 0),
+                'unit' => (string) ($row['sourceUnit'] ?? $row['unit'] ?? 'SQ.M.'),
+            ];
+        }
+
+        if ($sort === 'rate_desc') {
+            usort($matched, static fn (array $a, array $b): int => $b['rate'] <=> $a['rate'] ?: $a['row'] <=> $b['row']);
+        } elseif ($sort === 'rate_asc') {
+            usort($matched, static fn (array $a, array $b): int => $a['rate'] <=> $b['rate'] ?: $a['row'] <=> $b['row']);
+        } else {
+            usort($matched, static fn (array $a, array $b): int => $a['row'] <=> $b['row'] ?: $a['id'] <=> $b['id']);
+        }
+
+        asort($barangaySet, SORT_NATURAL | SORT_FLAG_CASE);
+        $total = count($matched);
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $totalPages);
+        $slice = array_slice($matched, ($page - 1) * $perPage, $perPage);
+
+        return [
+            'source' => $this->publicSource($activeBir),
+            'total' => $total,
+            'page' => $page,
+            'perPage' => $perPage,
+            'totalPages' => $totalPages,
+            'rows' => $slice,
+            'barangays' => array_values($barangaySet),
+        ];
+    }
+
+    private function currentByKind(string $kind): ?array
+    {
+        foreach ($this->currentDatasets() as $dataset) {
+            if ($dataset['kind'] === $kind) {
+                return $dataset;
+            }
+        }
+        return null;
+    }
+
+    private function recordSyncStatus(
+        string $kind,
+        ?string $sourceUrl,
+        string $status,
+        ?string $error,
+        ?int $datasetId,
+        bool $succeeded
+    ): void {
+        try {
+            if ($succeeded) {
+                $this->query(
+                    'INSERT INTO zoning_land_value_sync_status (kind, source_url, last_checked_at, last_success_at, last_error, last_status, dataset_id)
+                     VALUES (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?, ?, ?)
+                     ON DUPLICATE KEY UPDATE
+                       source_url = VALUES(source_url),
+                       last_checked_at = CURRENT_TIMESTAMP,
+                       last_success_at = CURRENT_TIMESTAMP,
+                       last_error = VALUES(last_error),
+                       last_status = VALUES(last_status),
+                       dataset_id = VALUES(dataset_id)',
+                    [$kind, $sourceUrl, $error, $status, $datasetId]
+                );
+            } else {
+                $this->query(
+                    'INSERT INTO zoning_land_value_sync_status (kind, source_url, last_checked_at, last_error, last_status, dataset_id)
+                     VALUES (?, ?, CURRENT_TIMESTAMP, ?, ?, ?)
+                     ON DUPLICATE KEY UPDATE
+                       source_url = COALESCE(VALUES(source_url), source_url),
+                       last_checked_at = CURRENT_TIMESTAMP,
+                       last_error = VALUES(last_error),
+                       last_status = VALUES(last_status),
+                       dataset_id = COALESCE(VALUES(dataset_id), dataset_id)',
+                    [$kind, $sourceUrl, $error, $status, $datasetId]
+                );
+            }
+        } catch (PDOException) {
+            // Sync status logging never blocks valuation lookups or setup.
+        }
     }
 
     public function map(): array
@@ -302,7 +923,14 @@ final class ZoningLandValueService
     {
         $datasets = array_filter($datasets, static fn (array $dataset): bool => $dataset['kind'] !== 'zoning');
         $sources = array_map(fn (array $dataset): array => $this->publicSource($dataset), $datasets);
-        $result = ['status' => 'unavailable', 'references' => [], 'truncated' => false, 'sources' => array_values($sources)];
+        $result = [
+            'status' => 'unavailable',
+            'references' => [],
+            'totalMatches' => 0,
+            'truncated' => false,
+            'confirmations' => [],
+            'sources' => array_values($sources),
+        ];
         if ($sources === []) {
             return $result;
         }
@@ -350,10 +978,80 @@ final class ZoningLandValueService
                 }
             }
         }
-        $result['truncated'] = array_sum($counts) > self::REFERENCE_LIMIT;
+        $totalMatches = array_sum($counts);
+        $result['totalMatches'] = $totalMatches;
+        $result['truncated'] = $totalMatches > self::REFERENCE_LIMIT;
         $result['references'] = array_slice(array_merge($exact, $possible), 0, self::REFERENCE_LIMIT);
         $result['status'] = $possible !== [] ? 'needs_verification' : ($exact !== [] ? 'exact' : 'unavailable');
+        if ($result['status'] === 'needs_verification' && $result['references'] !== []) {
+            $result['confirmations'] = $this->describeConfirmations($result['references']);
+        }
         return $result;
+    }
+
+    /**
+     * Explains specifically what differs across multiple candidate rows so users know
+     * which property attributes to confirm against the BIR schedule or title/tax declaration.
+     *
+     * @param list<array<string, mixed>> $references
+     * @return list<string>
+     */
+    private function describeConfirmations(array $references): array
+    {
+        $barangays = [];
+        $streets = [];
+        $vicinities = [];
+        $classes = [];
+        $frontages = [];
+        foreach ($references as $ref) {
+            $b = trim((string) ($ref['barangay'] ?? ''));
+            if ($b !== '') {
+                $barangays[$b] = true;
+            }
+            $s = trim((string) ($ref['effectiveStreet'] ?? $ref['street'] ?? ''));
+            if ($s !== '') {
+                $streets[$s] = true;
+            }
+            $v = trim((string) ($ref['effectiveVicinity'] ?? $ref['vicinity'] ?? ''));
+            if ($v !== '') {
+                $vicinities[$v] = true;
+            }
+            $c = trim((string) ($ref['classCode'] ?? ''));
+            if ($c !== '') {
+                $base = ltrim($c, '*');
+                $label = self::CLASS_LABELS[strtoupper($base)] ?? null;
+                $classes[$c] = $label ? "{$c} ({$label})" : $c;
+            }
+            $f = trim((string) ($ref['frontage'] ?? ''));
+            if ($f !== '') {
+                $frontages[$f] = true;
+            }
+        }
+
+        $items = [];
+        if (count($barangays) > 1) {
+            $list = array_slice(array_keys($barangays), 0, 4);
+            $items[] = 'Exact barangay (' . implode(', ', $list) . (count($barangays) > 4 ? ', …' : '') . ')';
+        }
+        if (count($streets) > 1) {
+            $items[] = 'Exact street, road, or subdivision where the parcel fronts';
+        }
+        if (count($vicinities) > 1 || ($vicinities !== [] && count($references) > 1)) {
+            $items[] = 'Street segment or vicinity boundaries (corner, interior, or named landmark stretch)';
+        }
+        if (count($classes) > 1) {
+            $list = array_slice(array_values($classes), 0, 5);
+            $items[] = 'BIR property classification (' . implode(', ', $list) . (count($classes) > 5 ? ', …' : '') . ')';
+        } elseif ($classes !== []) {
+            $items[] = 'Actual property classification and predominant use under BIR DO 045-2019 guidelines';
+        }
+        if (count($frontages) > 1) {
+            $items[] = 'Frontage rule or road access width';
+        }
+        if ($items === []) {
+            $items[] = 'Exact parcel boundary, street frontage, and BIR classification on the title or tax declaration';
+        }
+        return $items;
     }
 
     private function possibleMatch(array $row, array $criteria, bool $hasAddress): bool
@@ -361,8 +1059,7 @@ final class ZoningLandValueService
         if ($criteria['class'] !== '' && !in_array($criteria['class'], [$row['matchClass'], strtoupper(trim($row['classCode']))], true)) {
             return false;
         }
-        if ($criteria['street'] !== '' && $row['matchStreet'] !== '' && !str_contains($row['matchStreet'], $criteria['street'])
-            && !str_contains($criteria['street'], $row['matchStreet'])) {
+        if ($criteria['street'] !== '' && $row['matchStreet'] !== '' && !self::streetMatches($row['matchStreet'], $criteria['street'])) {
             return false;
         }
         foreach (['vicinity' => 'matchVicinity', 'frontage' => 'matchFrontage'] as $input => $match) {
@@ -373,16 +1070,94 @@ final class ZoningLandValueService
         if ($hasAddress || $criteria['q'] === '') {
             return true;
         }
-        $haystack = ZoningLandValuePackage::comparisonKey(implode(' ', [
+        $haystack = self::expandAbbreviationTokens(ZoningLandValuePackage::comparisonKey(implode(' ', [
             $row['barangay'], $row['matchBarangay'], $row['effectiveStreet'], $row['matchStreet'],
             $row['effectiveVicinity'], $row['classCode'], $row['frontage'],
-        ]));
+        ])));
         foreach (explode(' ', $criteria['q']) as $word) {
-            if (!str_contains($haystack, $word)) {
+            if ($word === '') {
+                continue;
+            }
+            if (!self::tokenMatchesHaystack($haystack, $word)) {
                 return false;
             }
         }
         return true;
+    }
+
+    private static function streetMatches(string $rowStreet, string $queryStreet): bool
+    {
+        if (str_contains($rowStreet, $queryStreet) || str_contains($queryStreet, $rowStreet)) {
+            return true;
+        }
+        $expandedRow = self::expandAbbreviationTokens($rowStreet);
+        $expandedQuery = self::expandAbbreviationTokens($queryStreet);
+        if (str_contains($expandedRow, $expandedQuery) || str_contains($expandedQuery, $expandedRow)) {
+            return true;
+        }
+        foreach (explode(' ', $queryStreet) as $word) {
+            if ($word !== '' && !self::tokenMatchesHaystack($expandedRow, $word)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static function expandAbbreviationTokens(string $text): string
+    {
+        $padded = ' ' . $text . ' ';
+        $aliases = [
+            ' ave ' => ' ave avenue ',
+            ' avenue ' => ' avenue ave ',
+            ' st ' => ' st street ',
+            ' street ' => ' street st ',
+            ' rd ' => ' rd road ',
+            ' road ' => ' road rd ',
+            ' hwy ' => ' hwy highway hi way ',
+            ' hi way ' => ' hi way highway hwy ',
+            ' highway ' => ' highway hwy hi way ',
+            ' brgy ' => ' brgy barangay ',
+            ' barangay ' => ' barangay brgy ',
+            ' subd ' => ' subd subdivision ',
+            ' subdivision ' => ' subdivision subd ',
+            ' natl ' => ' natl national ',
+            ' national ' => ' national natl ',
+            ' gov ' => ' gov governor ',
+            ' blvd ' => ' blvd boulevard ',
+            ' dr ' => ' dr drive ',
+        ];
+        return str_replace(array_keys($aliases), array_values($aliases), $padded);
+    }
+
+    private static function tokenMatchesHaystack(string $expandedHaystack, string $word): bool
+    {
+        if (str_contains($expandedHaystack, $word)) {
+            return true;
+        }
+        $equivalents = [
+            'avenue' => ['ave'],
+            'ave' => ['avenue'],
+            'street' => ['st'],
+            'st' => ['street'],
+            'road' => ['rd'],
+            'rd' => ['road'],
+            'highway' => ['hi way', 'hwy'],
+            'hwy' => ['hi way', 'highway'],
+            'barangay' => ['brgy'],
+            'brgy' => ['barangay'],
+            'subdivision' => ['subd'],
+            'subd' => ['subdivision'],
+            'national' => ['natl'],
+            'natl' => ['national'],
+            'governor' => ['gov'],
+            'gov' => ['governor'],
+        ];
+        foreach ($equivalents[$word] ?? [] as $alt) {
+            if (str_contains($expandedHaystack, $alt)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private function exactMatch(array $row, array $criteria): bool
@@ -417,11 +1192,13 @@ final class ZoningLandValueService
             default => null,
         };
         $areaRate = $unit === 'ha' ? $ratePerHectare : $ratePerSqm;
+        $baseClass = strtoupper(ltrim(trim((string) ($row['classCode'] ?? '')), '*'));
         return [
             'id' => $id, 'kind' => $source['kind'], 'source' => $source, 'match' => $match,
             'sourceRate' => $sourceRate, 'rate' => $areaRate ?? $normalized,
             'unit' => $areaRate === null ? $row['unit'] : $unit,
             'ratePerSqm' => $ratePerSqm, 'ratePerHectare' => $ratePerHectare,
+            'classLabel' => self::CLASS_LABELS[$baseClass] ?? null,
         ] + $row;
     }
 
@@ -445,13 +1222,15 @@ final class ZoningLandValueService
                 'rules' => $this->preview($id, 'rules', 'rule_json'),
             ],
             'events' => array_map(static fn (array $event): array => [
-                'action' => $event['action'], 'actorId' => (int) $event['actor_id'],
-                'actorName' => $event['actor_name'], 'at' => $event['happened_at'],
+                'action' => $event['action'],
+                'actorId' => $event['actor_id'] === null ? null : (int) $event['actor_id'],
+                'actorName' => $event['actor_name'],
+                'at' => $event['happened_at'],
             ], $events),
         ];
     }
 
-    public function import(array $input, int $actorId): array
+    public function import(array $input, ?int $actorId = null, ?string $actorName = null): array
     {
         $package = ZoningLandValuePackage::read($input);
         $metadata = $package['metadata'];
@@ -491,14 +1270,14 @@ final class ZoningLandValueService
             'created_by' => $actorId,
         ];
         try {
-            $id = $this->transaction(function () use ($metadata, $actorId, $districts, $package): int {
+            $id = $this->transaction(function () use ($metadata, $actorId, $actorName, $districts, $package): int {
                 $columns = array_keys($metadata);
                 $placeholders = array_fill(0, count($columns), '?');
                 $this->query('INSERT INTO zoning_land_value_datasets (' . implode(', ', $columns)
                     . ') VALUES (' . implode(', ', $placeholders) . ')', array_values($metadata));
                 $id = (int) $this->pdo->lastInsertId();
                 $this->storeRecords($id, $package['rows'], $districts, $package['rules']);
-                $this->log($id, 'imported', $actorId);
+                $this->log($id, 'imported', $actorId, $actorName);
                 return $id;
             });
         } catch (PDOException $exception) {
@@ -513,9 +1292,9 @@ final class ZoningLandValueService
         return $this->dataset($id);
     }
 
-    public function verify(int $id, int $actorId): array
+    public function verify(int $id, ?int $actorId = null, ?string $actorName = null): array
     {
-        $this->transaction(function () use ($id, $actorId): void {
+        $this->transaction(function () use ($id, $actorId, $actorName): void {
             $row = $this->findDataset($id, true);
             if ($row['status'] === 'verified' || $row['status'] === 'published') {
                 return;
@@ -525,14 +1304,14 @@ final class ZoningLandValueService
             }
             $this->query("UPDATE zoning_land_value_datasets SET status = 'verified', verified_by = ?, verified_at = CURRENT_TIMESTAMP WHERE id = ?",
                 [$actorId, $id]);
-            $this->log($id, 'verified', $actorId);
+            $this->log($id, 'verified', $actorId, $actorName);
         });
         return $this->dataset($id);
     }
 
-    public function publish(int $id, int $actorId): array
+    public function publish(int $id, ?int $actorId = null, ?string $actorName = null): array
     {
-        $this->transaction(function () use ($id, $actorId): void {
+        $this->transaction(function () use ($id, $actorId, $actorName): void {
             $this->lockPublications();
             $row = $this->findDataset($id, true);
             if ($row['status'] === 'published') {
@@ -557,7 +1336,7 @@ final class ZoningLandValueService
             $this->query("UPDATE zoning_land_value_datasets SET status = 'published', published_by = ?, published_at = CURRENT_TIMESTAMP WHERE id = ?",
                 [$actorId, $id]);
             $this->query('UPDATE zoning_land_value_publications SET latest_dataset_id = ? WHERE kind = ?', [$id, $row['kind']]);
-            $this->log($id, 'published', $actorId);
+            $this->log($id, 'published', $actorId, $actorName);
         });
         return $this->dataset($id);
     }
@@ -588,10 +1367,15 @@ final class ZoningLandValueService
         }
     }
 
-    private function log(int $id, string $action, int $actorId): void
+    private function log(int $id, string $action, ?int $actorId = null, ?string $actorName = null): void
     {
+        if ($actorId !== null) {
+            $this->query('INSERT INTO zoning_land_value_events (dataset_id, action, actor_id, actor_name)
+                SELECT ?, ?, id, name FROM users WHERE id = ?', [$id, $action, $actorId]);
+            return;
+        }
         $this->query('INSERT INTO zoning_land_value_events (dataset_id, action, actor_id, actor_name)
-            SELECT ?, ?, id, name FROM users WHERE id = ?', [$id, $action, $actorId]);
+            VALUES (?, ?, NULL, ?)', [$id, $action, $actorName ?: self::SYSTEM_ACTOR_NAME]);
     }
 
     private function findDataset(int $id, bool $lock = false): array
@@ -633,7 +1417,7 @@ final class ZoningLandValueService
             'recordCount' => (int) $row['record_count'],
             'errorCount' => (int) $row['error_count'],
             'warningCount' => (int) $row['warning_count'],
-            'createdBy' => (int) $row['created_by'],
+            'createdBy' => $row['created_by'] === null ? null : (int) $row['created_by'],
             'createdAt' => $row['created_at'],
             'verifiedBy' => $row['verified_by'] === null ? null : (int) $row['verified_by'],
             'publishedBy' => $row['published_by'] === null ? null : (int) $row['published_by'],

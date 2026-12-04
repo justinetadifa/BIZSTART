@@ -165,10 +165,10 @@ function sfc_navigation_home(string $role): string
 function sfc_navigation_items(string $role): array
 {
     return match ($role) {
-        'admin' => [['Overview', '/admin-dashboard.php', 'admin'], ['Listings', '/admin-properties.php', 'admin-properties'], ['Priority board', '/property-ranking.php', 'ranking'], ['Map', '/property-explorer.php', 'explorer'], ['Intelligence & Reports', '/city-intelligence.php', 'intelligence']],
-        'seller' => [['My listings', '/seller-dashboard.php', 'seller'], ['Priority board', '/property-ranking.php', 'ranking'], ['Map', '/property-explorer.php', 'explorer']],
-        'investor' => [['Properties', '/investor-dashboard.php', 'investor'], ['Find Agent', '/investor-dashboard.php?view=agents', 'agents'], ['Priority board', '/property-ranking.php', 'ranking'], ['Map', '/property-explorer.php', 'explorer'], ['Compare', '/compare-decision.php', 'compare'], ['Saved', '/investor-dashboard.php?view=saved', 'saved']],
-        default => [['Properties', '/index.php#properties', 'properties'], ['Why San Fernando', '/index.php#why-invest', 'why'], ['About', '/index.php#about', 'about']],
+        'admin' => [['Overview', '/admin-dashboard.php', 'admin'], ['Listings', '/admin-properties.php', 'admin-properties'], ['Priority board', '/property-ranking.php', 'ranking'], ['Map', '/property-explorer.php', 'explorer'], ['Land Values', '/zoning-land-values.php', 'land-values'], ['Intelligence & Reports', '/city-intelligence.php', 'intelligence']],
+        'seller' => [['My listings', '/seller-dashboard.php', 'seller'], ['Priority board', '/property-ranking.php', 'ranking'], ['Map', '/property-explorer.php', 'explorer'], ['Land Values', '/zoning-land-values.php', 'land-values']],
+        'investor' => [['Properties', '/investor-dashboard.php', 'investor'], ['Find Agent', '/investor-dashboard.php?view=agents', 'agents'], ['Priority board', '/property-ranking.php', 'ranking'], ['Map', '/property-explorer.php', 'explorer'], ['Land Values', '/zoning-land-values.php', 'land-values'], ['Compare', '/compare-decision.php', 'compare'], ['Saved', '/investor-dashboard.php?view=saved', 'saved']],
+        default => [['Properties', '/index.php#properties', 'properties'], ['Map', '/property-explorer.php', 'explorer'], ['Land Values', '/zoning-land-values.php', 'land-values'], ['Why San Fernando', '/index.php#why-invest', 'why'], ['About', '/index.php#about', 'about']],
     };
 }
 
@@ -181,14 +181,16 @@ function sfc_render_header(array $context, string $active = ''): void
     $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
     ?>
   <div class="city-top-accent-line" aria-hidden="true"></div>
-  <header class="city-header">
+  <header class="city-header" data-locus-interaction="off">
     <div class="city-container city-nav">
       <a class="city-brand" href="<?= $e(sfc_path($home)) ?>">
-        <span class="city-brand-badge"><img src="<?= $e($context['assetBase']) ?>/images/logoLocusRedBlue.png" alt="LOCUS-SF" width="38" height="38"></span>
+        <span class="city-brand-badge"><img src="<?= $e($context['assetBase']) ?>/images/logoLocusRedBlue.png" alt="" width="38" height="38"></span>
         <span class="city-brand-text"><strong>LOCUS<span>-SF</span></strong><small>San Fernando, La Union</small></span>
       </a>
-      <button type="button" class="city-menu-button" id="cityMenuButton" aria-controls="cityNavigation" aria-expanded="false" aria-label="Open navigation"><?= sfc_icon('menu') ?></button>
-      <div class="city-navigation max-[850px]:tw-max-h-[calc(100svh-100px)] max-[850px]:tw-overflow-y-auto max-[850px]:tw-overscroll-contain [&>nav]:tw-shrink-0 [&>.city-account-links]:tw-shrink-0" id="cityNavigation">
+      <button type="button" class="city-menu-button" id="cityMenuButton" aria-controls="cityNavigation" aria-expanded="false" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4.5 9h15"/><path d="M4.5 15h15"/></svg>
+      </button>
+      <div class="city-navigation" id="cityNavigation">
         <nav aria-label="Main navigation"><?php foreach ($items as [$label, $href, $key]): ?><a href="<?= $e(sfc_path($href)) ?>" <?= $active === $key ? 'aria-current="page"' : '' ?> class="<?= $active === $key ? 'is-active' : '' ?>"><?= $e($label) ?></a><?php endforeach; ?></nav>
         <div class="city-account-links">
           <?php if ($user !== null): ?>
@@ -242,6 +244,7 @@ function sfc_render_footer(array $context): void
           <div class="city-footer-acc-panel" id="cityFooterExploreNav">
             <nav class="city-footer-nav" aria-label="Explore LOCUS-SF">
               <a href="<?= $e(sfc_path('/property-explorer.php')) ?>">Property explorer</a>
+              <a href="<?= $e(sfc_path('/zoning-land-values.php')) ?>">BIR Land Values</a>
               <a href="<?= $e(sfc_path('/property-ranking.php')) ?>">Priority board</a>
               <a href="<?= $e(sfc_path('/index.php#properties')) ?>">Featured properties</a>
               <a href="<?= $e(sfc_path('/index.php#why-invest')) ?>">Why San Fernando</a>

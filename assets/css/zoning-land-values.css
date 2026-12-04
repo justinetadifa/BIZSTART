@@ -67,16 +67,32 @@
 .zlv-options button:hover { background: #eaf1f9; }
 .zlv-options small { display: block; color: #52627a; }
 .zlv-issues { padding-left: 17px; list-style: disc; }
-.zlv-reference { border: 1px solid #dfe7f2; border-radius: 9px; margin-top: 7px; padding: 8px; overflow-wrap: anywhere; }
+.zlv-reference { border: 1px solid #dfe7f2; border-radius: 9px; margin-top: 7px; padding: 10px; overflow-wrap: anywhere; background: #fff; }
+.zlv-reference-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.zlv-class-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: #eef3f9; color: #16325b; font-size: 11px; font-weight: 650; }
+.zlv-coverage { font-weight: 550; color: #1d2e49; }
+.zlv-review-note { font-size: 11.5px; color: #6c4d14; background: #fdf8eb; border-radius: 6px; padding: 5px 7px; }
+.zlv-source-banner { display: flex; flex-direction: column; gap: 3px; margin-bottom: 11px; padding: 9px 11px; border-radius: 10px; background: #f2f6fb; border: 1px solid #d9e4f2; font-size: 11.5px; color: #243b5a; }
+.zlv-banner-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.zlv-banner-top strong { font-size: 12.25px; color: #142745; }
+.zlv-banner-meta { color: #475c78; }
+.zlv-banner-note { display: block; color: #64748b; font-size: 11px; }
+.zlv-confirm-box { margin: 8px 0; padding: 9px 11px; border-radius: 10px; background: #fffaf0; border: 1px solid #f0ddb3; color: #5f4212; font-size: 12px; }
+.zlv-confirm-box strong { display: block; color: #4a310a; margin-bottom: 3px; }
+.zlv-confirm-box ul { margin: 4px 0 0; padding-left: 17px; }
+.zlv-confirm-box li { margin: 2px 0; }
+.zlv-truncated { font-size: 11.5px; color: #52627a; margin-top: 8px; }
 .zlv-reference > strong, .zlv-asking strong, .zlv-reference-type { display: block; }
 .zlv-reference > strong, .zlv-asking strong { font-size: 15px; }
 .zlv-reference-state { color: #774a0d; font-weight: 700; }
 .zlv-source { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding-top: 3px; font-size: 11px; }
 .zlv-source span { flex-basis: 100%; }
 .zlv-panel a { color: #164f87; text-decoration: underline; text-underline-offset: 2px; font-weight: 650; }
-.zlv-with-asking { display: grid; grid-template-columns: minmax(0, 1fr) minmax(88px, 30%); align-items: start; gap: 7px; }
-.zlv-asking { display: grid; gap: 8px; border-radius: 9px; margin-top: 7px; background: #eff3f8; padding: 9px; overflow-wrap: anywhere; }
-.zlv-asking span { display: block; font-size: 11px; font-weight: 650; }
+.zlv-with-asking { display: grid; grid-template-columns: minmax(0, 1fr) minmax(112px, 34%); align-items: start; gap: 8px; }
+.zlv-asking { display: grid; gap: 6px; border-radius: 9px; margin-top: 7px; background: #eff3f8; border: 1px solid #d5e0ee; padding: 9px; overflow-wrap: anywhere; }
+.zlv-asking span { display: block; font-size: 11px; font-weight: 650; color: #364f70; }
+.zlv-asking-note { display: block; font-size: 10.5px; color: #5c6e85; line-height: 1.35; border-top: 1px solid #dbe4f0; padding-top: 5px; }
+.zlv-broker-pricing-strip { margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: #f6f8fb; border: 1px solid #e1e8f2; }
 .zlv-use-status { display: inline-block; padding: 3px 8px; border-radius: 99px; background: #f6ecd7; color: #75470a; font-weight: 750; }
 .zlv-use-status[data-status="permitted"] { background: #e0f1e7; color: #206039; }
 .zlv-use-status[data-status="prohibited"] { background: #f8e5e8; color: #862535; }
@@ -92,4 +108,1247 @@
   .zlv-heading { padding-block: 8px; }
   .zlv-heading h2 { font-size: 17px; }
   .zlv-map-toggle { text-wrap: balance; white-space: normal; line-height: 1.1; }
+}
+
+/* ==========================================================================
+   LOCUS-SF Rexora-Inspired Map Explorer & San Fernando Cartographic Studio
+   Clean Alabaster Bento, Sculpted Metric Cards, Multi-Zone San Fernando Map
+   Indicators, Obsidian Floating Callouts, Hatched Bar Chart & Top Corridors.
+   ========================================================================== */
+
+body[data-page="city-explorer"] {
+  background: #f4f5f7 !important;
+  color: #111317;
+  font-family: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body[data-page="city-explorer"] .locus-map-backdrop {
+  display: none !important;
+}
+
+body[data-page="city-explorer"] #propertyResults.city-container {
+  width: min(1420px, calc(100% - 48px)) !important;
+  max-width: 1420px !important;
+  padding-top: 22px !important;
+  padding-bottom: 96px !important;
+}
+
+/* ---------- Editorial Header ---------- */
+body[data-page="city-explorer"] .rx-explorer-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin-bottom: 20px;
+}
+
+body[data-page="city-explorer"] .rx-header-copy {
+  max-width: 760px;
+}
+
+body[data-page="city-explorer"] .rx-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+body[data-page="city-explorer"] .rx-kicker::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #9E1B22;
+  box-shadow: 0 0 0 3px rgba(158, 27, 34, 0.14);
+}
+
+body[data-page="city-explorer"] #mapExplorerTitle.rx-title {
+  margin: 0;
+  font-size: clamp(26px, 2.6vw, 34px) !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.12 !important;
+  color: #111317 !important;
+}
+
+body[data-page="city-explorer"] .rx-subtitle {
+  margin: 7px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+body[data-page="city-explorer"] .rx-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+body[data-page="city-explorer"] .rx-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  color: #111317;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+  text-decoration: none;
+}
+
+body[data-page="city-explorer"] .rx-pill-btn:hover {
+  transform: translateY(-1px);
+  border-color: #d1d5db;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+body[data-page="city-explorer"] .rx-pill-btn.is-primary {
+  background: #111317;
+  border-color: #111317;
+  color: #ffffff;
+}
+
+body[data-page="city-explorer"] .rx-pill-btn.is-primary:hover {
+  background: #9E1B22;
+  border-color: #9E1B22;
+  box-shadow: 0 8px 20px rgba(158, 27, 34, 0.24);
+}
+
+/* ---------- Row 1: 4 Sculpted White Rexora KPI Cards ---------- */
+body[data-page="city-explorer"] .rx-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+body[data-page="city-explorer"] .rx-kpi-card {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 20px;
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -16px rgba(15, 23, 42, 0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+body[data-page="city-explorer"] .rx-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: #dfe3eb;
+  box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.13);
+}
+
+body[data-page="city-explorer"] .rx-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body[data-page="city-explorer"] .rx-kpi-head > span:first-child {
+  font-size: 13px;
+  font-weight: 550;
+  color: #5b6472;
+  letter-spacing: -0.005em;
+}
+
+body[data-page="city-explorer"] .rx-kpi-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #f4f5f7;
+  color: #111317;
+  border: 1px solid #eceef2;
+}
+
+body[data-page="city-explorer"] .rx-kpi-ico.is-emerald { background: #ecfdf5; color: #059669; border-color: #d1fae5; }
+body[data-page="city-explorer"] .rx-kpi-ico.is-orange  { background: #fff7ed; color: #ea580c; border-color: #ffedd5; }
+body[data-page="city-explorer"] .rx-kpi-ico.is-blue    { background: #eff6ff; color: #2563eb; border-color: #dbeafe; }
+body[data-page="city-explorer"] .rx-kpi-ico.is-crimson { background: #fef2f2; color: #9E1B22; border-color: #fee2e2; }
+
+body[data-page="city-explorer"] .rx-kpi-val {
+  display: block;
+  font-size: clamp(25px, 2.2vw, 31px);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-explorer"] .rx-kpi-val small {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-left: 2px;
+  letter-spacing: 0;
+}
+
+body[data-page="city-explorer"] .rx-kpi-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+body[data-page="city-explorer"] .rx-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+body[data-page="city-explorer"] .rx-delta.is-lime    { background: #d9f99d; color: #365314; }
+body[data-page="city-explorer"] .rx-delta.is-orange  { background: #ffedd5; color: #9a3412; }
+body[data-page="city-explorer"] .rx-delta.is-blue    { background: #dbeafe; color: #1e40af; }
+body[data-page="city-explorer"] .rx-delta.is-neutral { background: #f1f5f9; color: #475569; }
+
+body[data-page="city-explorer"] .rx-kpi-link {
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.14s ease;
+  white-space: nowrap;
+}
+
+body[data-page="city-explorer"] .rx-kpi-link:hover {
+  color: #111317;
+}
+
+/* ---------- Row 2: San Fernando Map Bento + Docked Right Studio Inspector ---------- */
+body[data-page="city-explorer"] .rx-map-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.82fr) minmax(350px, 415px);
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+
+body[data-page="city-explorer"] .rx-map-bento.is-inspector-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-page="city-explorer"] .rx-map-bento.is-inspector-collapsed .rx-inspector-shell {
+  display: none;
+}
+
+body[data-page="city-explorer"] .rx-map-card {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 14px 36px -20px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+body[data-page="city-explorer"] .rx-map-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+body[data-page="city-explorer"] .rx-map-heading-group {
+  min-width: 0;
+}
+
+body[data-page="city-explorer"] .rx-map-heading-group h2 {
+  margin: 0;
+  font-size: 18px !important;
+  font-weight: 720 !important;
+  letter-spacing: -0.02em !important;
+  color: #111317 !important;
+}
+
+body[data-page="city-explorer"] .rx-map-heading-group p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+/* Zone Filter Pills (Commercial, Industrial, Residential, Agricultural, Institutional) */
+body[data-page="city-explorer"] .rx-zone-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+body[data-page="city-explorer"] .rx-zone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+body[data-page="city-explorer"] .rx-zone-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+body[data-page="city-explorer"] .rx-zone-pill.is-commercial i    { background: #f97316; }
+body[data-page="city-explorer"] .rx-zone-pill.is-industrial i    { background: #2563eb; }
+body[data-page="city-explorer"] .rx-zone-pill.is-residential i   { background: #7c3aed; }
+body[data-page="city-explorer"] .rx-zone-pill.is-agricultural i  { background: #16a34a; }
+body[data-page="city-explorer"] .rx-zone-pill.is-institutional i { background: #0d9488; }
+
+body[data-page="city-explorer"] .rx-zone-pill:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+body[data-page="city-explorer"] .rx-zone-pill.is-active {
+  background: #111317;
+  border-color: #111317;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(17, 19, 23, 0.22);
+}
+
+body[data-page="city-explorer"] .rx-zone-pill.is-commercial.is-active    { background: #f97316; border-color: #ea580c; box-shadow: 0 4px 14px rgba(249, 115, 22, 0.30); }
+body[data-page="city-explorer"] .rx-zone-pill.is-industrial.is-active    { background: #2563eb; border-color: #1d4ed8; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.30); }
+body[data-page="city-explorer"] .rx-zone-pill.is-residential.is-active   { background: #7c3aed; border-color: #6d28d9; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.30); }
+body[data-page="city-explorer"] .rx-zone-pill.is-agricultural.is-active  { background: #16a34a; border-color: #15803d; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.30); }
+body[data-page="city-explorer"] .rx-zone-pill.is-institutional.is-active { background: #0d9488; border-color: #0f766e; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.30); }
+
+body[data-page="city-explorer"] .rx-zone-pill.is-active i {
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+/* Inner Map Frame & Clean High-Contrast Alabaster Basemap Styling */
+body[data-page="city-explorer"] #propertyResults .city-map-panel.rx-map-inner {
+  position: relative !important;
+  top: auto !important;
+  border: 1px solid #e7eaf0 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  flex: 1 1 auto;
+}
+
+body[data-page="city-explorer"] #propertyResults .rx-map-stage.city-map-stage {
+  flex: 1 1 auto;
+  background: #dce8f0 !important;
+}
+
+body[data-page="city-explorer"] #propertyResults .rx-map-canvas.city-map-canvas {
+  height: clamp(470px, 62vh, 610px) !important;
+  min-height: 470px !important;
+  background: #dce8f0 !important;
+}
+
+/* Restrained alabaster/mist coastal basemap on default "Map" view so zone halos & dark callouts pop like Rexora */
+body[data-page="city-explorer"] #propertyResults .rx-map-canvas[data-map-basemap="canvas"] .leaflet-tile-pane {
+  filter: saturate(0.42) contrast(1.04) brightness(1.04) !important;
+}
+
+body[data-page="city-explorer"] #propertyResults .rx-map-canvas[data-map-basemap="streets"] .leaflet-tile-pane {
+  filter: saturate(0.88) contrast(1.03) brightness(1.01) !important;
+}
+
+/* Floating Bottom Map Legend Pill (tucked right of bottom-left Zoom/Locate, 100% clear of bottom-right attribution) */
+body[data-page="city-explorer"] .rx-map-floating-legend {
+  position: absolute;
+  left: 58px;
+  right: auto;
+  bottom: 12px;
+  z-index: 620;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 11px;
+  max-width: calc(100% - 210px);
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.93);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  pointer-events: auto;
+}
+
+body[data-page="city-explorer"] .rx-map-floating-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+body[data-page="city-explorer"] .rx-map-floating-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+body[data-page="city-explorer"] .rx-map-floating-legend i.is-commercial    { background: #f97316; }
+body[data-page="city-explorer"] .rx-map-floating-legend i.is-industrial    { background: #2563eb; }
+body[data-page="city-explorer"] .rx-map-floating-legend i.is-residential   { background: #7c3aed; }
+body[data-page="city-explorer"] .rx-map-floating-legend i.is-agricultural  { background: #16a34a; }
+body[data-page="city-explorer"] .rx-map-floating-legend i.is-institutional { background: #0d9488; }
+body[data-page="city-explorer"] .rx-map-floating-legend i.is-listing {
+  background: #ffffff;
+  border: 2px solid #111317;
+}
+body[data-page="city-explorer"] .rx-map-floating-legend .rx-legend-sep {
+  padding-left: 10px;
+  border-left: 1px solid #e2e8f0;
+  color: #111317;
+}
+
+/* Layer Toggle Dock Below Map */
+body[data-page="city-explorer"] .rx-map-dock.city-map-options {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 14px !important;
+  padding: 11px 14px !important;
+  background: #fafbfc !important;
+  border-top: 1px solid #eceef2 !important;
+}
+
+body[data-page="city-explorer"] .city-map-layer-chip.is-zones:has(input:checked) {
+  background: #111317 !important;
+  border-color: #111317 !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(17, 19, 23, 0.22) !important;
+}
+
+body[data-page="city-explorer"] .rx-map-honest-note {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+/* ---------- Rexora Dark Obsidian Floating Map Callout Cards ---------- */
+.leaflet-div-icon.rx-callout-wrapper {
+  background: transparent !important;
+  border: 0 !important;
+  overflow: visible !important;
+}
+
+.rx-map-callout {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 9px;
+  border-radius: 13px;
+  background: rgba(17, 19, 23, 0.94);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.30), 0 2px 6px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: left;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.rx-map-callout::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  background: rgba(17, 19, 23, 0.94);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.rx-map-callout:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.38);
+}
+
+.rx-map-callout.is-selected {
+  background: #111317;
+  border-color: #d9f99d;
+  box-shadow: 0 0 0 3px rgba(217, 249, 157, 0.32), 0 16px 34px rgba(15, 23, 42, 0.40);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.rx-callout-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
+}
+
+.rx-callout-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.rx-callout-text small {
+  font-size: 10px;
+  font-weight: 550;
+  color: rgba(226, 232, 240, 0.80);
+  letter-spacing: 0.01em;
+}
+
+.rx-callout-text strong {
+  font-size: 12.5px;
+  font-weight: 740;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  margin-top: 1px;
+}
+
+/* Crisp Editorial Hover Tooltip on All 59 Barangay Halos */
+.leaflet-tooltip.rx-leaflet-tooltip {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18) !important;
+  padding: 10px 12px !important;
+  color: #111317 !important;
+  backdrop-filter: blur(12px);
+}
+
+.leaflet-tooltip-top.rx-leaflet-tooltip::before {
+  border-top-color: #ffffff !important;
+}
+
+.rx-map-tip {
+  min-width: 190px;
+  max-width: 260px;
+  white-space: normal;
+  font-family: 'DM Sans', 'Inter', sans-serif;
+}
+
+.rx-map-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 720;
+  color: #111317;
+}
+
+.rx-tip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.rx-map-tip > small {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.rx-map-tip-rate {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #f4f5f7;
+  font-size: 12px;
+  font-weight: 700;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
+}
+
+.rx-map-tip-classes {
+  margin-top: 5px;
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.rx-map-tip > em {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #9E1B22;
+}
+
+/* ---------- Docked Right Studio Inspector (.rx-inspector-shell) ---------- */
+body[data-page="city-explorer"] .rx-inspector-shell {
+  display: flex;
+  min-width: 0;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell > .zlv-panel {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-height: 750px;
+  border-radius: 24px;
+  border: 1px solid #eceef2;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 14px 36px -20px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-heading {
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid #f0f2f5;
+  background: #ffffff;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-heading h2 {
+  font-size: 17px !important;
+  font-weight: 740 !important;
+  letter-spacing: -0.02em;
+  color: #111317 !important;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-heading p {
+  font-size: 12px;
+  color: #64748b;
+  margin: 3px 0 0;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-close {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+  border-radius: 999px;
+  border-color: #e5e7eb;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 20px;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-close:hover {
+  background: #111317;
+  border-color: #111317;
+  color: #ffffff;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-scroll {
+  padding: 14px 18px 18px;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-source-banner {
+  background: #f8fafc;
+  border: 1px solid #e7eaf0;
+  border-radius: 14px;
+  padding: 11px 13px;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-panel input,
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-panel select {
+  border-color: #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-panel input:focus,
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-panel select:focus {
+  background: #ffffff;
+  border-color: #111317;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-button {
+  background: #111317;
+  border-color: #111317;
+  border-radius: 11px;
+  padding: 0 14px;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-button:hover {
+  background: #9E1B22;
+  border-color: #9E1B22;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-button-secondary {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #111317;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-button-secondary:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #111317;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-reference {
+  border-color: #eceef2;
+  border-radius: 14px;
+  padding: 12px 13px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-reference > strong {
+  font-size: 16px;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-explorer"] .rx-inspector-shell .zlv-selection {
+  background: #f4f5f7;
+  border: 1px solid #e7eaf0;
+  border-radius: 12px;
+  color: #111317;
+}
+
+/* ---------- Row 3: Rexora Analytics Bento (Hatched Bar Chart + Top Corridors) ---------- */
+body[data-page="city-explorer"] .rx-analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+
+body[data-page="city-explorer"] .rx-chart-card,
+body[data-page="city-explorer"] .rx-corridors-card {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 24px;
+  padding: 22px 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 32px -20px rgba(15, 23, 42, 0.10);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+body[data-page="city-explorer"] .rx-chart-card {
+  overflow: visible;
+}
+
+body[data-page="city-explorer"] .rx-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+body[data-page="city-explorer"] .rx-card-eyebrow {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+body[data-page="city-explorer"] .rx-chart-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+body[data-page="city-explorer"] .rx-chart-hero-row strong {
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-explorer"] .rx-chart-hero-row strong small {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+  margin-left: 2px;
+}
+
+body[data-page="city-explorer"] .rx-chart-caption {
+  margin: 7px 0 0;
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+body[data-page="city-explorer"] .rx-chart-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  font-weight: 550;
+  color: #64748b;
+  padding-top: 2px;
+}
+
+body[data-page="city-explorer"] .rx-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body[data-page="city-explorer"] .rx-chart-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+body[data-page="city-explorer"] .rx-chart-legend i.is-muted  { background: #d5dae3; }
+body[data-page="city-explorer"] .rx-chart-legend i.is-active { background: #f97316; }
+
+/* Signature Rexora Diagonally-Hatched Vertical Bar Chart */
+body[data-page="city-explorer"] .rx-hatched-chart {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+body[data-page="city-explorer"] .rx-chart-loading {
+  padding: 40px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+body[data-page="city-explorer"] .rx-bars-stage {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  padding-top: 76px;
+  position: relative;
+}
+
+body[data-page="city-explorer"] .rx-bar-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+}
+
+body[data-page="city-explorer"] .rx-bar-track {
+  width: 100%;
+  height: 185px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 12px;
+}
+
+body[data-page="city-explorer"] .rx-bar-fill {
+  width: 100%;
+  min-height: 22px;
+  border-radius: 12px 12px 6px 6px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #eceff4 0px,
+    #eceff4 4px,
+    #dfe4ec 4px,
+    #dfe4ec 7px
+  );
+  border: 1px solid #e4e8ef;
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+body[data-page="city-explorer"] .rx-bar-col:hover .rx-bar-fill {
+  background: repeating-linear-gradient(
+    -45deg,
+    #e2e8f0 0px,
+    #e2e8f0 4px,
+    #cbd5e1 4px,
+    #cbd5e1 7px
+  );
+  transform: translateY(-2px);
+}
+
+body[data-page="city-explorer"] .rx-bar-col.is-active .rx-bar-fill {
+  background: linear-gradient(180deg, var(--bar-color, #f97316) 0%, color-mix(in srgb, var(--bar-color, #f97316) 82%, #111317) 100%);
+  border-color: transparent;
+  box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--bar-color, #f97316) 55%, transparent);
+  transform: translateY(-2px);
+}
+
+body[data-page="city-explorer"] .rx-bar-label {
+  font-size: 11px;
+  font-weight: 550;
+  color: #7c8594;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-align: center;
+}
+
+body[data-page="city-explorer"] .rx-bar-col.is-active .rx-bar-label {
+  color: #111317;
+  font-weight: 720;
+}
+
+/* Floating White Tooltip Card Above Active Illuminated Column */
+body[data-page="city-explorer"] .rx-bar-tooltip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 13px;
+  padding: 8px 11px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.13), 0 2px 6px rgba(15, 23, 42, 0.06);
+  white-space: nowrap;
+  text-align: left;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+body[data-page="city-explorer"] .rx-bar-col:first-child .rx-bar-tooltip {
+  left: 0;
+  transform: none;
+}
+
+body[data-page="city-explorer"] .rx-bar-col:last-child .rx-bar-tooltip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+body[data-page="city-explorer"] .rx-bar-tooltip strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #111317;
+}
+
+body[data-page="city-explorer"] .rx-bar-tooltip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 750;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-explorer"] .rx-bar-tooltip span i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+body[data-page="city-explorer"] .rx-bar-tooltip small {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Ranked "Top Valuation Corridors" List (Rexora Top Products Equivalent) */
+body[data-page="city-explorer"] .rx-corridors-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+body[data-page="city-explorer"] .rx-corridors-head h2 {
+  margin: 0;
+  font-size: 18px !important;
+  font-weight: 720 !important;
+  letter-spacing: -0.02em !important;
+  color: #111317 !important;
+}
+
+body[data-page="city-explorer"] .rx-corridors-head p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+body[data-page="city-explorer"] .rx-corridor-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f4f5f7;
+  border: 1px solid #e5e7eb;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #334155;
+  white-space: nowrap;
+}
+
+body[data-page="city-explorer"] .rx-corridors-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body[data-page="city-explorer"] .rx-corridor-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+body[data-page="city-explorer"] .rx-corridor-row:hover {
+  background: #f8fafc;
+  border-color: #eceef2;
+  transform: translateX(2px);
+}
+
+body[data-page="city-explorer"] .rx-corridor-row.is-active {
+  background: #f4f5f7;
+  border-color: #dde2ea;
+}
+
+body[data-page="city-explorer"] .rx-corridor-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+}
+
+body[data-page="city-explorer"] .rx-corridor-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="city-explorer"] .rx-corridor-info strong {
+  font-size: 14px;
+  font-weight: 680;
+  color: #111317;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-page="city-explorer"] .rx-corridor-info small {
+  font-size: 12px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-page="city-explorer"] .rx-corridor-rate {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="city-explorer"] .rx-corridor-rate strong {
+  font-size: 15px;
+  font-weight: 740;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-explorer"] .rx-corridor-rate small {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 550;
+}
+
+/* ---------- Row 4: Active San Fernando City Property Listings ---------- */
+body[data-page="city-explorer"] .rx-listings-section {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 24px;
+  padding: 22px 24px 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 32px -20px rgba(15, 23, 42, 0.10);
+}
+
+body[data-page="city-explorer"] .rx-listings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-bottom: 16px;
+}
+
+body[data-page="city-explorer"] .rx-listings-head h2 {
+  margin: 0;
+  font-size: 20px !important;
+  font-weight: 740 !important;
+  letter-spacing: -0.025em !important;
+  color: #111317 !important;
+}
+
+body[data-page="city-explorer"] .rx-listings-head p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+body[data-page="city-explorer"] .rx-results-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #f4f5f7;
+  border: 1px solid #e5e7eb;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="city-explorer"] #propertyResults .city-property-grid.rx-property-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1180px) {
+  body[data-page="city-explorer"] .rx-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body[data-page="city-explorer"] .rx-map-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-page="city-explorer"] .rx-inspector-shell > .zlv-panel {
+    max-height: 560px;
+  }
+  body[data-page="city-explorer"] .rx-analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-page="city-explorer"] #propertyResults .city-property-grid.rx-property-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body[data-page="city-explorer"] #propertyResults.city-container {
+    width: calc(100% - 24px) !important;
+    padding-top: 14px !important;
+  }
+  body[data-page="city-explorer"] .rx-map-card,
+  body[data-page="city-explorer"] .rx-chart-card,
+  body[data-page="city-explorer"] .rx-corridors-card,
+  body[data-page="city-explorer"] .rx-listings-section {
+    padding: 15px;
+    border-radius: 18px;
+  }
+  body[data-page="city-explorer"] #propertyResults .rx-map-canvas.city-map-canvas {
+    height: 410px !important;
+    min-height: 360px !important;
+  }
+  body[data-page="city-explorer"] .rx-map-floating-legend {
+    position: static;
+    max-width: none;
+    border-radius: 0;
+    border: 0;
+    border-top: 1px solid #eceef2;
+    box-shadow: none;
+    background: #ffffff;
+    padding: 9px 12px;
+  }
+  body[data-page="city-explorer"] .rx-inspector-shell > .zlv-panel {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1500;
+    width: 100%;
+    max-height: min(68dvh, 580px);
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  body[data-page="city-explorer"] .rx-bars-stage {
+    gap: 5px;
+    padding-top: 72px;
+  }
+  body[data-page="city-explorer"] .rx-bar-track {
+    height: 140px;
+  }
+  body[data-page="city-explorer"] .rx-bar-label {
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 640px) {
+  body[data-page="city-explorer"] .rx-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  body[data-page="city-explorer"] #propertyResults .city-property-grid.rx-property-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }

@@ -116,7 +116,7 @@
     const mapInFocus = phone.matches && mapCard && mapInsight
       && mapCard.getBoundingClientRect().top <= height * .29
       && mapInsight.getBoundingClientRect().bottom > height * .55;
-    const show = heroBounds.bottom < height * .6 && !modalOpen && !mapInFocus
+    const show = heroBounds.top < 0 && heroBounds.bottom < height * .6 && !modalOpen && !mapInFocus
       && (!footer || footer.getBoundingClientRect().top >= height);
     // Keep the controls available until a keyboard user leaves them.
     journey.hidden = !(show || (!modalOpen && journey.contains(document.activeElement)));

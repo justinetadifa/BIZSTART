@@ -149,6 +149,31 @@ try {
     check(count($split['districts']) === 2 && $split['status'] === 'needs_verification' && $split['businessUse']['status'] === 'needs_verification', 'Split zoning is flagged and business rules need verification.');
     $overlay = $service->lookup(['lat' => 16.6125, 'lng' => 120.3125], 'retail_convenience')['zoning'];
     check(count($overlay['overlays']) === 1 && $overlay['businessUse']['status'] === 'needs_verification', 'Overlay routes the business use for verification.');
+
+    // Verify zero-upload automatic setup from a completely empty database (even with zero users).
+    $emptySchema = 'locus_zlv_empty_' . bin2hex(random_bytes(6));
+    $pdo->exec("CREATE DATABASE `$emptySchema` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+    try {
+        $pdo->exec("USE `$emptySchema`");
+        $pdo->exec($sql);
+        SchemaManager::ensure($pdo);
+        ZoningLandValueSchema::migrate($pdo);
+        $emptyService = new ZoningLandValueService($pdo);
+        $first = $emptyService->ensureDefaultBirSchedule(false);
+        check($first['ok'] === true && $first['changed'] === true && (int) $first['sync']['recordCount'] === 1542 && (int) $first['sync']['barangayCount'] === 59, 'Empty DB setup loads 1,542 official BIR rows across 59 barangays without uploads.');
+        $second = $emptyService->ensureDefaultBirSchedule(false);
+        check($second['ok'] === true && $second['changed'] === false && (int) $pdo->query('SELECT COUNT(*) FROM zoning_land_value_rows')->fetchColumn() === 1542 && (int) $pdo->query('SELECT COUNT(*) FROM zoning_land_value_datasets')->fetchColumn() === 1, 'Repeated setup is idempotent and creates zero duplicates.');
+        $failed = $emptyService->ensureDefaultBirSchedule(true, null, null, ['https://127.0.0.1:1/nonexistent-bir.zip']);
+        check($failed['ok'] === false && $failed['sync']['lastStatus'] === 'failed' && !empty($failed['sync']['lastError']) && (int) $failed['sync']['recordCount'] === 1542, 'Failed update keeps last verified schedule active and records the error.');
+        $streetLookup = $emptyService->lookup(['q' => 'Rizal Avenue'])['valuation'];
+        check($streetLookup['status'] === 'needs_verification' && count($streetLookup['references']) >= 5 && !empty($streetLookup['confirmations']), 'Valuation search works without a zoning map and explains what to confirm.');
+        $quezonLookup = $emptyService->lookup(['q' => 'Quezon Avenue'])['valuation'];
+        $quezonRows = array_column($quezonLookup['references'], null, 'row');
+        check(isset($quezonRows[17159]) && $quezonRows[17159]['rate'] === 31567.0 && $quezonRows[17159]['source']['effectiveDate'] === '2019-08-02', 'Quezon Avenue lookup returns exact official BIR rate and effective date.');
+    } finally {
+        $pdo->exec("DROP DATABASE `$emptySchema`");
+        $pdo->exec("USE `$schema`");
+    }
     echo "Zoning & Land Values: $checks checks passed in a disposable MariaDB/MySQL schema.\n";
 } finally {
     $pdo->exec("DROP DATABASE `$schema`");

@@ -19,6 +19,15 @@ final class ZoningLandValueSchema
         foreach (array_filter(array_map('trim', explode(';', $sql))) as $statement) {
             $pdo->exec($statement);
         }
+        // Ensure system-seeded BIR imports work even before any user accounts exist.
+        $datasetsDef = $pdo->query('SHOW CREATE TABLE zoning_land_value_datasets')->fetch(PDO::FETCH_NUM)[1] ?? '';
+        if (str_contains($datasetsDef, '`created_by` int(11) NOT NULL') || str_contains($datasetsDef, '`created_by` int NOT NULL')) {
+            $pdo->exec('ALTER TABLE zoning_land_value_datasets MODIFY COLUMN created_by INT NULL');
+        }
+        $eventsDef = $pdo->query('SHOW CREATE TABLE zoning_land_value_events')->fetch(PDO::FETCH_NUM)[1] ?? '';
+        if (str_contains($eventsDef, '`actor_id` int(11) NOT NULL') || str_contains($eventsDef, '`actor_id` int NOT NULL')) {
+            $pdo->exec('ALTER TABLE zoning_land_value_events MODIFY COLUMN actor_id INT NULL');
+        }
         if (!SchemaManager::columnExists($pdo, 'properties', 'land_value_reference_id')) {
             $pdo->exec('ALTER TABLE properties ADD COLUMN land_value_reference_id BIGINT UNSIGNED NULL');
         }

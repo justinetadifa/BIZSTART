@@ -102,20 +102,19 @@ async function login(page, mobile) {
   await pending();
   await navigation;
   await page.locator('[data-auth-arrival]').waitFor();
-  assert.match(await page.locator('.auth-arrival-status').innerText(), /Signed in/);
   assert.match(await page.locator('#welcomeTitle').innerText(), /Welcome/);
-  assert(await page.locator('.auth-arrival-content .account-submit').isVisible(), 'Continue is available during the animation');
+  const continueLink = page.locator('[data-welcome-cta]');
+  assert(await continueLink.isVisible(), 'The primary action is available on arrival');
+  assert(await page.getByRole('navigation', { name: 'Shortcuts' }).isVisible());
   await page.screenshot({ path: path.join(artifacts, `login-arrival-${mobile ? 'mobile' : 'desktop'}.png`) });
-  const skip = page.locator('[data-arrival-skip]');
-  if (await skip.isVisible()) await skip.click();
-  await page.waitForFunction(() => document.querySelector('[data-auth-arrival]')?.dataset.arrivalSettled === 'true');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  assert.equal(await page.locator('.auth-arrival-art').evaluate(node => getComputedStyle(node).animationName), 'none');
-  await page.locator('.auth-arrival-content .account-submit').click();
+  assert.equal(await page.locator('[data-auth-arrival]').evaluate(node => getComputedStyle(node).animationName), 'none');
+  await continueLink.focus();
+  await page.keyboard.press('Enter');
   await page.waitForURL(/investor-dashboard\.php/);
   assert.equal(posts, 1, 'The accepted sign-in sends one request');
-  reports.push(`${mobile ? 'Mobile' : 'Desktop'} login: pending presentation, duplicate guard, real ${mobile ? '' : 'server error/email retention and '}successful sign-in, personal arrival/skip/continue, no overflow and reduced motion.`);
+  reports.push(`${mobile ? 'Mobile' : 'Desktop'} login: pending presentation, duplicate guard, real ${mobile ? '' : 'server error/email retention and '}successful sign-in, welcome shortcuts and keyboard navigation, no overflow and reduced motion.`);
 }
 
 async function roleAccess(browser, role) {

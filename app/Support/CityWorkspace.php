@@ -102,10 +102,214 @@ function sfc_render_city_workspace(array $context, string $heading, string $desc
 <main class="city-container city-workspace" id="propertyResults">
   <?php sfc_investor_view_control($context); ?>
   <?php if ($mode === 'explorer'): ?>
-  <div class="workspace-heading tw-mb-6">
-    <h1 id="mapExplorerTitle" class="tw-m-0 tw-text-ink">Map explorer</h1>
-    <p class="tw-text-sm tw-text-slate-500 tw-mt-1 tw-mb-0">Explore properties by location.</p>
-  </div>
+  <header class="rx-explorer-header">
+    <div class="rx-header-copy">
+      <span class="rx-kicker">SAN FERNANDO CITY, LA UNION · CARTOGRAPHIC &amp; VALUATION INTELLIGENCE</span>
+      <h1 id="mapExplorerTitle" class="rx-title">San Fernando Map &amp; Land Values</h1>
+      <p class="rx-subtitle">Explore commercial, industrial, residential, and agricultural land indicators backed by official BIR DO 045-2019 zonal schedules across all 59 barangays.</p>
+    </div>
+    <div class="rx-header-actions">
+      <a class="rx-pill-btn" href="<?= $e(sfc_path('/zoning-land-values.php')) ?>">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>BIR Schedule Table &nearr;</span>
+      </a>
+      <a class="rx-pill-btn" id="rxOfficialSourceLink" href="https://bir-cdn.bir.gov.ph/local/pdf/RDO%20No.%203%20-%20San%20Fernando%20City%20La%20Union_copy_copy_copy_copy_copy_copy.zip" target="_blank" rel="noopener noreferrer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Official BIR Schedule &nearr;</span>
+      </a>
+      <a class="rx-pill-btn is-primary" href="<?= $e(sfc_path('/property-ranking.php')) ?>">
+        <span>Priority Board</span>
+        <span aria-hidden="true">&nearr;</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Row 1: 4 Rexora-Style Sculpted White Metric KPI Cards (100% Live Official BIR + Listing Data) -->
+  <section class="rx-kpi-grid" aria-label="San Fernando land valuation overview">
+    <article class="rx-kpi-card" data-rx-kpi="bir">
+      <div class="rx-kpi-head">
+        <span>Official BIR Reference Rows</span>
+        <span class="rx-kpi-ico is-emerald" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </span>
+      </div>
+      <strong class="rx-kpi-val" id="rxKpiTotalRows">1,542</strong>
+      <div class="rx-kpi-foot">
+        <span class="rx-delta is-lime" id="rxKpiBarangays">59 Barangays</span>
+        <button type="button" class="rx-kpi-link" data-rx-zone-jump="all">DO 045-2019 &nearr;</button>
+      </div>
+    </article>
+
+    <article class="rx-kpi-card" data-rx-kpi="commercial">
+      <div class="rx-kpi-head">
+        <span>Commercial Corridor Peak</span>
+        <span class="rx-kpi-ico is-orange" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 20v-6h6v6"/></svg>
+        </span>
+      </div>
+      <strong class="rx-kpi-val" id="rxKpiCommercialPeak">₱35,028<small>/m²</small></strong>
+      <div class="rx-kpi-foot">
+        <span class="rx-delta is-orange" id="rxKpiCommercialCount">277 CR/CC rows</span>
+        <button type="button" class="rx-kpi-link" data-rx-zone-jump="commercial">Highlight &nearr;</button>
+      </div>
+    </article>
+
+    <article class="rx-kpi-card" data-rx-kpi="industrial">
+      <div class="rx-kpi-head">
+        <span>Industrial Zone Peak</span>
+        <span class="rx-kpi-ico is-blue" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M3 20V8l6 4V8l6 4V4h6v16"/></svg>
+        </span>
+      </div>
+      <strong class="rx-kpi-val" id="rxKpiIndustrialPeak">₱9,150<small>/m²</small></strong>
+      <div class="rx-kpi-foot">
+        <span class="rx-delta is-blue" id="rxKpiIndustrialCount">3 brgys · Poro SEZ</span>
+        <button type="button" class="rx-kpi-link" data-rx-zone-jump="industrial">Highlight &nearr;</button>
+      </div>
+    </article>
+
+    <article class="rx-kpi-card" data-rx-kpi="listings">
+      <div class="rx-kpi-head">
+        <span>Active City Listings</span>
+        <span class="rx-kpi-ico is-crimson" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+      </div>
+      <strong class="rx-kpi-val" id="rxKpiListingsCount">—</strong>
+      <div class="rx-kpi-foot">
+        <span class="rx-delta is-neutral">Asking prices separate</span>
+        <a class="rx-kpi-link" href="#rxListingsSection">Browse &nearr;</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- Row 2: SHOWSTOPPER Interactive San Fernando Map + Docked Zoning & Land Values Studio -->
+  <section class="rx-map-bento" aria-label="Interactive San Fernando City land-use and valuation map">
+    <div class="rx-map-card">
+      <div class="rx-map-topbar">
+        <div class="rx-map-heading-group">
+          <h2>San Fernando City Zone &amp; Valuation Map</h2>
+          <p id="rxMapFilterStatus">Interactive land-classification indicators across 59 barangays (BIR DO 045-2019 · Effective Aug 2, 2019)</p>
+        </div>
+        <div class="rx-zone-filter-bar" role="group" aria-label="Filter San Fernando map zone indicators" id="rxZoneFilters">
+          <button type="button" class="rx-zone-pill is-active" data-rx-zone="all" aria-pressed="true">All Zones</button>
+          <button type="button" class="rx-zone-pill is-commercial" data-rx-zone="commercial" aria-pressed="false"><i aria-hidden="true"></i>Commercial</button>
+          <button type="button" class="rx-zone-pill is-industrial" data-rx-zone="industrial" aria-pressed="false"><i aria-hidden="true"></i>Industrial</button>
+          <button type="button" class="rx-zone-pill is-residential" data-rx-zone="residential" aria-pressed="false"><i aria-hidden="true"></i>Residential</button>
+          <button type="button" class="rx-zone-pill is-agricultural" data-rx-zone="agricultural" aria-pressed="false"><i aria-hidden="true"></i>Agricultural</button>
+          <button type="button" class="rx-zone-pill is-institutional" data-rx-zone="institutional" aria-pressed="false"><i aria-hidden="true"></i>Institutional</button>
+        </div>
+      </div>
+
+      <div class="city-map-panel rx-map-inner">
+        <div class="city-map-stage rx-map-stage">
+          <div class="city-map-controls">
+            <div class="city-map-segmented" role="group" aria-label="Map style switcher">
+              <button type="button" class="is-active" data-layer-btn="canvas">Map</button>
+              <button type="button" data-layer-btn="streets">Terrain</button>
+              <button type="button" data-layer-btn="satellite">Satellite</button>
+            </div>
+            <div class="city-map-ctrl-actions">
+              <button type="button" id="cityZoningLandValues" class="city-map-btn zlv-map-toggle" aria-controls="explorerLandValues" aria-expanded="true">Inspector</button>
+              <button type="button" id="cityMapFit" class="city-map-btn" title="Fit San Fernando City">
+                <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
+                <span>Fit view</span>
+              </button>
+            </div>
+          </div>
+          <div class="city-map-canvas rx-map-canvas" id="cityPropertyMap"></div>
+          <div class="rx-map-floating-legend" aria-label="San Fernando map land-use indicators">
+            <span><i class="is-commercial"></i>Commercial</span>
+            <span><i class="is-industrial"></i>Industrial</span>
+            <span><i class="is-residential"></i>Residential</span>
+            <span><i class="is-agricultural"></i>Agricultural</span>
+            <span><i class="is-institutional"></i>Institutional</span>
+            <span class="rx-legend-sep"><i class="is-listing"></i>Asking-price listing</span>
+          </div>
+        </div>
+
+        <div class="city-map-options rx-map-dock">
+          <div class="city-map-layer-chips">
+            <label class="city-map-layer-chip is-zones" title="Toggle San Fernando BIR land-classification zone indicators">
+              <input type="checkbox" id="rxZoneIndicatorsToggle" class="tw-sr-only" checked>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span>Zone indicators</span>
+            </label>
+            <label class="city-map-layer-chip is-biz" data-investor-advanced title="Toggle local competitor and partner points">
+              <input type="checkbox" id="cityNearbyBusinesses" class="tw-sr-only">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 20v-6h6v6"/></svg>
+              <span>Nearby businesses</span>
+            </label>
+            <label class="city-map-layer-chip is-flood" title="Toggle mapped flood susceptibility zones">
+              <input type="checkbox" id="cityMapFloodOverlay" class="tw-sr-only">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M2 19c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M12 3l4.5 6.5a4.5 4.5 0 1 1-9 0L12 3z"/></svg>
+              <span>Flood susceptibility</span>
+            </label>
+            <label class="city-map-layer-chip is-fault" title="Toggle PHIVOLCS active fault lines">
+              <input type="checkbox" id="cityMapFaultOverlay" class="tw-sr-only">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2 12 7 12 10 5 14 19 17 12 22 12"/></svg>
+              <span>Fault lines</span>
+            </label>
+          </div>
+          <div class="city-map-dock-meta">
+            <span class="rx-map-honest-note">Zone indicators reflect BIR DO 045-2019 classifications · CPDO zoning certified separately</span>
+            <span id="cityMapContext" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Docked Right Studio Inspector Card (Always cleanly side-by-side on desktop) -->
+    <div class="rx-inspector-shell">
+      <?php require_once __DIR__ . '/zoning-land-values-view.php'; sfc_zoning_land_values_panel(); ?>
+    </div>
+  </section>
+
+  <!-- Row 3: Rexora Analytics Bento (Hatched Peak Rate Chart + Top San Fernando Corridors) -->
+  <section class="rx-analytics-grid" aria-label="San Fernando zonal valuation breakdown">
+    <article class="rx-chart-card">
+      <div class="rx-chart-head">
+        <div>
+          <span class="rx-card-eyebrow">Peak Official BIR Zonal Rate by Barangay</span>
+          <div class="rx-chart-hero-row">
+            <strong id="rxChartPeakRate">₱35,028<small>/m²</small></strong>
+            <span class="rx-delta is-lime" id="rxChartBadge">DO 045-2019 · Top 12</span>
+          </div>
+          <p class="rx-chart-caption" id="rxChartCaption">Click any barangay column to focus the San Fernando map and inspect exact street-level BIR rows.</p>
+        </div>
+        <div class="rx-chart-legend" id="rxChartLegend">
+          <span><i class="is-muted"></i>Other corridors</span>
+          <span><i class="is-active"></i>Selected corridor</span>
+        </div>
+      </div>
+      <div class="rx-hatched-chart" id="rxHatchedBarChart" role="list" aria-label="Top San Fernando barangays by official BIR peak rate">
+        <div class="rx-chart-loading">Loading official BIR DO 045-2019 breakdown…</div>
+      </div>
+    </article>
+
+    <article class="rx-corridors-card">
+      <div class="rx-corridors-head">
+        <div>
+          <h2>Top Valuation Corridors</h2>
+          <p id="rxCorridorsSub">Ranked by highest official BIR DO 045-2019 rate</p>
+        </div>
+        <span class="rx-corridor-tag" id="rxCorridorsFilterTag">All Zones</span>
+      </div>
+      <div class="rx-corridors-list" id="rxCorridorsList" role="list">
+        <div class="rx-chart-loading">Loading corridors…</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Row 4: Active San Fernando City Investment Listings (Separate Asking Prices) -->
+  <section class="rx-listings-section" id="rxListingsSection" aria-label="Active property listings">
+    <div class="rx-listings-head">
+      <div>
+        <h2>Active Properties in San Fernando City</h2>
+        <p>Seller and broker asking prices are kept strictly separate from official BIR zonal valuations.</p>
+      </div>
+      <span id="cityResultsCount" class="rx-results-pill">Loading…</span>
+    </div>
   <?php elseif ($mode !== 'ranking' && (!$isLoopNetView || function_exists('sfc_render_investment_assistant'))): ?>
   <div class="city-page-heading tw-flex-wrap tw-items-start">
     <div><h1><?= $e($heading) ?></h1><p><?= $e($description) ?></p></div>
@@ -356,7 +560,7 @@ function sfc_render_city_workspace(array $context, string $heading, string $desc
   <?php endif; ?>
   <p id="cityViewSortNote" class="city-assessment-note" role="status" hidden></p>
   
-  <?php if ($mode !== 'ranking'): ?>
+  <?php if ($mode !== 'ranking' && $mode !== 'explorer'): ?>
   <div class="city-results-line tw-mb-3">
     <span id="cityResultsCount" class="tw-text-xs sm:tw-text-sm tw-text-slate-500 tw-font-medium">Loading…</span>
     <?php if ($mode === 'investor'): ?>
@@ -379,56 +583,8 @@ function sfc_render_city_workspace(array $context, string $heading, string $desc
   </div>
 
   <?php if ($mode === 'explorer'): ?>
-  <div class="city-map-layout">
-    <div class="city-property-grid" id="cityPropertyGrid" aria-live="polite"><div class="city-loading">Loading properties…</div></div>
-    <section class="city-map-panel tw-static lg:tw-sticky" aria-label="Property map">
-      <div class="city-map-stage">
-        <div class="city-map-controls">
-          <div class="city-map-segmented" role="group" aria-label="Map style switcher">
-            <button type="button" class="is-active" data-layer-btn="canvas">Map</button>
-            <button type="button" data-layer-btn="streets">Terrain</button>
-            <button type="button" data-layer-btn="satellite">Satellite</button>
-          </div>
-          <div class="city-map-ctrl-actions">
-            <button type="button" id="cityZoningLandValues" class="city-map-btn zlv-map-toggle" aria-controls="explorerLandValues" aria-expanded="false">Zoning &amp; Land Values</button>
-            <button type="button" id="cityMapFit" class="city-map-btn" title="Fit all properties">
-              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
-              <span>Fit view</span>
-            </button>
-          </div>
-        </div>
-        <div class="city-map-canvas tw-h-[clamp(240px,65vh,640px)]" id="cityPropertyMap"></div>
-        <?php require_once __DIR__ . '/zoning-land-values-view.php'; sfc_zoning_land_values_panel(); ?>
-      </div>
-      <div class="city-map-options">
-        <div class="city-map-layer-chips">
-          <label class="city-map-layer-chip is-biz" data-investor-advanced title="Toggle local competitor and partner points">
-            <input type="checkbox" id="cityNearbyBusinesses" class="tw-sr-only">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 20v-6h6v6"/></svg>
-            <span>Nearby businesses</span>
-          </label>
-          <label class="city-map-layer-chip is-flood" title="Toggle mapped flood susceptibility zones">
-            <input type="checkbox" id="cityMapFloodOverlay" class="tw-sr-only">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M2 19c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M12 3l4.5 6.5a4.5 4.5 0 1 1-9 0L12 3z"/></svg>
-            <span>Flood susceptibility</span>
-          </label>
-          <label class="city-map-layer-chip is-fault" title="Toggle PHIVOLCS active fault lines">
-            <input type="checkbox" id="cityMapFaultOverlay" class="tw-sr-only">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2 12 7 12 10 5 14 19 17 12 22 12"/></svg>
-            <span>Fault lines</span>
-          </label>
-        </div>
-        <div class="city-map-dock-meta">
-          <div class="city-map-legend" data-investor-advanced aria-label="IAI assessment tiers">
-            <span><i class="dot-prime"></i> Prime 90+</span>
-            <span><i class="dot-strong"></i> Strong 80–89</span>
-            <span><i class="dot-emerging"></i> Emerging &lt;80</span>
-          </div>
-          <span id="cityMapContext" role="status"></span>
-        </div>
-      </div>
-    </section>
-  </div>
+    <div class="city-property-grid rx-property-grid" id="cityPropertyGrid" aria-live="polite"><div class="city-loading">Loading properties…</div></div>
+  </section>
   <?php elseif ($mode === 'ranking'): ?>
   <section id="cityRankingTable" aria-live="polite"><div class="city-loading">Loading assessments…</div></section>
   <p class="city-assessment-note" data-investor-basic>Basic view shows listing facts. Advanced view adds assessment scores and recorded scientific ranks.</p>

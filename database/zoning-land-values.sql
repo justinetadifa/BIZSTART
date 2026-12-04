@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS zoning_land_value_datasets (
   record_count INT NOT NULL,
   error_count INT NOT NULL,
   warning_count INT NOT NULL,
-  created_by INT NOT NULL,
+  created_by INT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   verified_by INT NULL,
   verified_at DATETIME NULL,
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS zoning_land_value_events (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   dataset_id INT NOT NULL,
   action VARCHAR(20) NOT NULL,
-  actor_id INT NOT NULL,
+  actor_id INT NULL,
   actor_name VARCHAR(140) NOT NULL,
   happened_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_zlv_event_dataset (dataset_id, id),
@@ -88,4 +88,16 @@ CREATE TABLE IF NOT EXISTS zoning_land_value_publications (
   CONSTRAINT fk_zlv_latest_publication FOREIGN KEY (latest_dataset_id) REFERENCES zoning_land_value_datasets(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS zoning_land_value_sync_status (
+  kind VARCHAR(12) NOT NULL PRIMARY KEY,
+  source_url VARCHAR(1000) NULL,
+  last_checked_at DATETIME NULL,
+  last_success_at DATETIME NULL,
+  last_error TEXT NULL,
+  last_status VARCHAR(24) NOT NULL DEFAULT 'idle',
+  dataset_id INT NULL,
+  CONSTRAINT fk_zlv_sync_dataset FOREIGN KEY (dataset_id) REFERENCES zoning_land_value_datasets(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT IGNORE INTO zoning_land_value_publications (kind) VALUES ('zoning'), ('bir'), ('smv');
+INSERT IGNORE INTO zoning_land_value_sync_status (kind) VALUES ('bir');

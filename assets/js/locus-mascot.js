@@ -547,57 +547,6 @@
       });
     });
 
-    // Magnetic hover + celebratory mascot launch on main Welcome CTA
-    const welcomeCta = document.querySelector('[data-welcome-cta]');
-    if (welcomeCta && !welcomeCta.dataset.mascotCtaWired) {
-      welcomeCta.dataset.mascotCtaWired = '1';
-      let lastHover = 0;
-
-      if (window.matchMedia('(pointer: fine)').matches) {
-        welcomeCta.addEventListener('mousemove', (ev) => {
-          const r = welcomeCta.getBoundingClientRect();
-          const mx = ((ev.clientX - r.left) / r.width - 0.5) * 9;
-          const my = ((ev.clientY - r.top) / r.height - 0.5) * 6;
-          welcomeCta.style.setProperty('--cta-mx', `${mx.toFixed(1)}px`);
-          welcomeCta.style.setProperty('--cta-my', `${my.toFixed(1)}px`);
-        }, { passive: true });
-        welcomeCta.addEventListener('mouseleave', () => {
-          welcomeCta.style.setProperty('--cta-mx', '0px');
-          welcomeCta.style.setProperty('--cta-my', '0px');
-        });
-      }
-
-      welcomeCta.addEventListener('mouseenter', () => {
-        const now = Date.now();
-        if (now - lastHover < 2200) return;
-        lastHover = now;
-        const heroMascot = document.querySelector('[data-auth-arrival] [data-locus-mascot]')?._mascot;
-        if (heroMascot && !heroMascot.busy) heroMascot.wave(false);
-        if (burstParticles) burstParticles(0.55, 0.82, 12);
-      });
-
-      welcomeCta.addEventListener('click', (ev) => {
-        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
-        const href = welcomeCta.getAttribute('href');
-        if (!href) return;
-        ev.preventDefault();
-        playGentleChime(698.46);
-        const frame = document.querySelector('[data-welcome-tilt]');
-        const heroMascot = document.querySelector('[data-auth-arrival] [data-locus-mascot]')?._mascot;
-        if (frame) frame.classList.add('is-launching');
-        if (heroMascot) heroMascot.wave(true);
-        if (burstParticles) burstParticles(0.50, 0.70, 24);
-        window.setTimeout(() => { window.location.assign(href); }, 230);
-      });
-
-      document.addEventListener('keydown', (ev) => {
-        if (ev.key !== 'Enter' || ev.defaultPrevented) return;
-        const active = document.activeElement;
-        if (active && active !== document.body && active.matches('a, button, input, textarea, select')) return;
-        welcomeCta.click();
-      });
-    }
-
     // Wire mini-action buttons inside Help Center Mascot Banner
     document.querySelectorAll('[data-mascot-action]').forEach((btn) => {
       if (btn.dataset.mascotWired) return;

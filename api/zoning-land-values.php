@@ -14,10 +14,13 @@ api_handle(function (array $container): array {
     header('Cache-Control: no-store');
     $service = $container['landValues'];
     if ($method !== 'POST' && ($_GET['view'] ?? null) === 'map') {
-        return ['map' => $service->map(), 'activities' => $service->activities()];
+        return ['map' => $service->map(), 'activities' => $service->activities(), 'overview' => $service->overview()];
     }
     if ($method !== 'POST' && ($_GET['view'] ?? null) === 'activities') {
-        return ['activities' => $service->activities()];
+        return ['activities' => $service->activities(), 'overview' => $service->overview()];
+    }
+    if ($method !== 'POST' && ($_GET['view'] ?? null) === 'schedule') {
+        return ['schedule' => $service->browseSchedule($_GET), 'overview' => $service->overview()];
     }
 
     $input = $method === 'POST' ? read_json_input() : $_GET;

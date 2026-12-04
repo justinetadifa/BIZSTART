@@ -463,18 +463,19 @@ details.property-panel>summary span,.property-disclosure>summary small{font-size
 
 }
 
-/* Screen styles for document dossiers */
+/* Screen styles for standalone document dossier preview pages */
 body[data-page="city-cao-report"] .brief-page,
 body[data-page="city-investment-report"] .brief-page {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  padding: 32px 36px;
-  margin-bottom: 28px;
-  max-width: 900px;
-  margin-left: auto;
-  margin-right: auto;
+  border: 1px solid #d8dfe4;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(15, 29, 46, 0.08);
+  padding: 36px 42px;
+  margin: 0 auto 28px;
+  max-width: 860px;
+  color: #0f1d2e;
+  font-family: 'LOCUS Inter', 'Inter', Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 /* LOCUS-SF editorial print system. Local fonts keep offline exports consistent. */
@@ -488,17 +489,23 @@ body[data-page="city-investment-report"] .brief-page {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm 14mm 15mm;
-    @bottom-left { content: 'LOCUS-SF / INVESTMENT BRIEF'; font: 7pt Arial, sans-serif; color: #64748b; }
-    @bottom-right { content: counter(page) ' / ' counter(pages); font: 7pt Arial, sans-serif; color: #162b3d; }
+    margin: 11mm 13mm 14mm;
+    @bottom-left { content: 'LOCUS-SF  ·  CITY OF SAN FERNANDO, LA UNION  ·  OFFICIAL BRIEF'; font: 600 6.2pt 'LOCUS Inter', Arial, sans-serif; color: #5b6e7b; }
+    @bottom-right { content: counter(page) ' / ' counter(pages); font: 600 6.8pt 'LOCUS Inter', Arial, sans-serif; color: #0f1d2e; }
   }
   .locus-editorial {
-    --brief-ink: #172e40;
-    --brief-muted: #526473;
-    --brief-accent: #963d38;
-    font: 10pt/1.5 'LOCUS Inter', Arial, sans-serif !important;
+    --brief-ink: #0f1d2e;
+    --brief-muted: #5b6e7b;
+    --brief-accent: #8b1e24;
+    font: 9.5pt/1.48 'LOCUS Inter', Arial, sans-serif !important;
     color: var(--brief-ink) !important;
     font-variant-numeric: tabular-nums;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .locus-editorial * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .locus-editorial *, .locus-editorial *::before, .locus-editorial *::after { box-sizing: border-box; }
   .locus-editorial .brief-page {
@@ -1582,62 +1589,222 @@ body[data-page="city-investment-report"] .brief-page {
   .locus-investor-brief[data-assessment-contract] thead { display: table-header-group; }
 }
 
-/* Investment brief: a print-only editorial identity, independent of the app UI. */
+/* Investment brief: institutional print-ready editorial identity (A4 4-sheet layout). */
 /* The UI's important font rule lives in this layer; print must override it there. */
 @layer locus-foundation {
   @media print {
     #locusInvestorBrief, #locusInvestorBrief * { font-family: 'LOCUS Inter', Arial, sans-serif !important; }
     #locusInvestorBrief .brief-section-heading h1,
-    #locusInvestorBrief .brief-image-context strong,
-    #locusInvestorBrief .brief-hero-empty strong { font-family: Georgia, 'Times New Roman', serif !important; }
-    #locusInvestorBrief .brief-section-heading h1 { font-weight: 400 !important; line-height: 1.08 !important; letter-spacing: -.8pt !important; }
-    #locusInvestorBrief h2, #locusInvestorBrief h3 { font-weight: 650 !important; line-height: 1.3 !important; letter-spacing: -.25pt !important; }
-    #locusInvestorBrief .brief-image-context strong, #locusInvestorBrief .brief-hero-empty strong { font-weight: 400 !important; }
-    #locusInvestorBrief .brief-brand { font-weight: 750 !important; }
-    #locusInvestorBrief .brief-score { font-weight: 450 !important; }
-    #locusInvestorBrief .brief-iai-value { font-weight: 550 !important; }
-    #locusInvestorBrief .brief-metrics strong { font-weight: 650 !important; }
-    #locusInvestorBrief .brief-evidence pre { font-family: Consolas, monospace !important; }
+    #locusInvestorBrief .brief-hero-empty strong,
+    #locusInvestorBrief .brief-checklist li > span:nth-child(2) { font-family: Georgia, 'Times New Roman', serif !important; }
+    #locusInvestorBrief .brief-section-heading h1 { font-weight: 400 !important; line-height: 1.08 !important; letter-spacing: -.7pt !important; }
+    #locusInvestorBrief h2, #locusInvestorBrief h3 { font-weight: 650 !important; line-height: 1.28 !important; letter-spacing: -.2pt !important; }
+    #locusInvestorBrief .brief-brand { font-weight: 800 !important; }
+    #locusInvestorBrief .brief-iai-value { font-weight: 650 !important; }
+    #locusInvestorBrief .brief-metrics strong { font-weight: 700 !important; }
+    #locusInvestorBrief .brief-evidence pre,
+    #locusInvestorBrief .brief-source-list code { font-family: Consolas, monospace !important; }
   }
 }
+
+/* Standalone screen preview styling on investment-report.php so preview matches the PDF */
+body[data-page="city-investment-report"] #locusInvestorBrief {
+  --brief-ink: #0f1d2e;
+  --brief-muted: #5b6e7b;
+  --brief-accent: #8b1e24;
+  --brief-brass: #b89758;
+  color: #0f1d2e;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-masthead {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-bottom: 12px; margin-bottom: 18px; border-bottom: 1px solid #cbd5e1; position: relative;
+}
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-masthead::after {
+  content: ''; position: absolute; bottom: -1px; left: 0; width: 84px; height: 2.5px; background: #8b1e24;
+}
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-brand-group { display: flex; align-items: center; gap: 10px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-brand-logo { width: 40px; height: 40px; object-fit: contain; border-radius: 6px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-brand { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.6px; color: #0f1d2e; line-height: 1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-brand > span { color: #8b1e24; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-brand small { display: block; font-size: 9px; font-weight: 600; letter-spacing: 1px; color: #5b6e7b; margin-top: 5px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-document-edition { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11px; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-document-edition b { font-size: 10px; letter-spacing: 1.2px; color: #0f1d2e; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-document-reference { color: #8b1e24; font-weight: 700; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-section-heading { position: relative; padding-right: 56px; margin-bottom: 14px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-section-heading::after { content: attr(data-section); position: absolute; top: -6px; right: 0; font-size: 48px; font-weight: 300; color: #e2e8f0; line-height: 1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-eyebrow { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-section-heading > .brief-eyebrow { color: #8b1e24; margin-bottom: 6px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-section-heading h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 32px; font-weight: 400; line-height: 1.12; margin: 0 0 6px; color: #0f1d2e; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-section-heading > p { margin: 0; font-size: 12.5px; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-listing-strip { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; color: #334857; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-listing-strip i { font-style: normal; padding: 0 6px; color: #94a3b8; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-pill { display: inline-block; padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; background: #f8f1ea; color: #7c3f26; border: 1px solid #e6d3c1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-pill.is-neutral { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-pill.is-released { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero { margin: 0 0 16px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-photo-stage { border-radius: 8px 8px 0 0; overflow: hidden; border: 1px solid #d8dfe4; border-bottom: 0; background: #0f1d2e; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero.has-mosaic-2 .brief-photo-stage,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero.has-mosaic-3 .brief-photo-stage { display: grid; grid-template-columns: 66% 34%; gap: 3px; background: #ffffff; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-photo-primary img { display: block; width: 100%; height: 240px; object-fit: cover; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-photo-stack { display: grid; gap: 3px; height: 240px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero.has-mosaic-3 .brief-photo-stack { grid-template-rows: 1fr 1fr; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-photo-stack img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-geo-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: #0f1d2e; color: #ffffff; border-top: 2px solid #b89758; border-radius: 0 0 8px 8px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-geo-primary strong { display: block; font-size: 14px; font-weight: 700; color: #ffffff; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-geo-primary span { font-size: 11px; color: #cbd5e1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-geo-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11px; color: #cbd5e1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-geo-meta b { color: #ffffff; font-weight: 600; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero-empty { display: none; padding: 28px; background: #f4f6f8; border: 1px solid #d8dfe4; border-left: 4px solid #b89758; border-radius: 8px; flex-direction: column; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero.no-photo .brief-hero-empty,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero.photo-unavailable .brief-hero-empty { display: flex; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero.photo-unavailable .brief-photo-stage,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero.photo-unavailable .brief-geo-bar { display: none; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hero figcaption { font-size: 11px; color: #5b6e7b; margin-top: 6px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; background: #f7f6f2; border: 1px solid #dce1dc; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-metrics.has-four-cols { grid-template-columns: 1.15fr 0.9fr 1fr 1.05fr; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-metrics > div { padding-right: 12px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-metrics > div + div { padding-left: 14px; border-left: 1px solid #d8dfe4; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-metrics strong { display: block; font-size: 19px; font-weight: 700; margin: 4px 0; color: #0f1d2e; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-metrics .is-asking-primary strong { color: #8b1e24; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-metrics small { display: block; font-size: 11px; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; margin: 0 0 14px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-facts > div { padding: 8px 0; border-bottom: 1px solid #e2e7ea; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-facts dt { font-size: 11px; color: #5b6e7b; margin-bottom: 2px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-facts dd { margin: 0; font-size: 12.5px; font-weight: 600; color: #0f1d2e; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-system-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; background: #f4f6f8; border: 1px solid #d8dfe4; border-left: 3px solid #0f1d2e; border-radius: 6px; padding: 12px 14px; margin-top: 12px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-system-strip strong { display: block; font-size: 15px; font-weight: 700; color: #0f1d2e; margin: 2px 0; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-system-strip small { display: block; font-size: 10.5px; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-score-panel { display: grid; grid-template-columns: 35% 1fr; gap: 20px; align-items: center; background: #0f1d2e; color: #ffffff; border-radius: 8px; border-top: 4px solid #b89758; padding: 16px 20px; margin-bottom: 14px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-score-gauge-col { text-align: center; border-right: 1px solid rgba(255,255,255,0.16); padding-right: 16px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-score-gauge-col .brief-eyebrow,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-score-summary-col .brief-eyebrow { color: #cbd5e1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-arc-svg { width: 146px; height: 80px; display: block; margin: 6px auto 0; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-score-sr,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-score-accessible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-score-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-iai-value { display: block; font-size: 20px; font-weight: 700; color: #ffffff; margin-top: 2px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-score-panel .brief-pill { background: rgba(255,255,255,0.12); color: #f8fafc; border-color: rgba(203,213,225,0.35); }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-release-line { font-size: 11.5px; color: #cbd5e1; margin-bottom: 6px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-score-panel p { margin: 0; font-size: 12px; color: #e2e8f0; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-coverage { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); padding: 10px 0; border-bottom: 1px solid #d8dfe4; margin-bottom: 14px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-coverage > div + div { border-left: 1px solid #e2e8f0; padding-left: 16px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-coverage strong { display: block; font-size: 22px; font-weight: 700; color: #0f1d2e; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-coverage strong small { font-size: 13px; color: #5b6e7b; font-weight: 500; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-coverage span { font-size: 11px; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-analytics-split { display: grid; grid-template-columns: 64% 36%; gap: 16px; align-items: stretch; margin-bottom: 14px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-radar-card { background: #faf9f6; border: 1px solid #d8dfe4; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-radar-svg { width: 100%; max-width: 215px; height: auto; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-radar-card small { font-size: 10.5px; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table caption { text-align: left; font-size: 11px; color: #5b6e7b; padding-bottom: 6px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table th,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table td { padding: 7px 8px; border-bottom: 1px solid #e2e7ea; vertical-align: top; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table thead th { background: #f1f4f6; font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: #475569; border-bottom: 1.5px solid #0f1d2e; text-align: right; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table thead th:first-child,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table tbody th:first-child { text-align: left; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table td { text-align: right; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table tfoot th,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-table tfoot td { background: #f4f6f8; font-weight: 700; border-bottom: 1.5px solid #0f1d2e; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-row-index { display: inline-block; width: 22px; color: #8b1e24; font-weight: 700; font-size: 10.5px; vertical-align: top; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-crit-cell { display: inline-flex; flex-direction: column; gap: 3px; width: calc(100% - 24px); }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-crit-cell small { font-size: 10.5px; font-weight: 400; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-crit-meter { display: block; height: 4px; width: 100%; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 2px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-crit-meter b { display: block; height: 100%; background: #0f1d2e; border-radius: 99px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-formula { background: #f4f6f8; border: 1px solid #d8dfe4; border-left: 3px solid #0f1d2e; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-formula p { margin: 2px 0; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-bir-card { background: #faf9f6; border: 1px solid #d8dfe4; border-top: 3px solid #8b1e24; border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-bir-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-bir-card-head p { margin: 2px 0 0; font-size: 11px; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-bir-mini-table { margin-bottom: 0; font-size: 11.5px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-bir-mini-table th:first-child,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-bir-mini-table td:first-child,
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-bir-mini-table td:nth-child(2),
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-bir-mini-table td:nth-child(3) { text-align: left; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-class-tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: #f1f5f9; color: #334155; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-class-tag.is-commercial { background: #fef3c7; color: #92400e; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-class-tag.is-residential { background: #ede9fe; color: #5b21b6; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-class-tag.is-industrial { background: #dbeafe; color: #1e40af; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-class-tag.is-agricultural { background: #dcfce7; color: #166534; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-class-tag.is-institutional { background: #ccfbf1; color: #115e59; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 12px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-zoning { background: #f7f6f2; border: 1px solid #d8dfe4; border-left: 3px solid #0f1d2e; border-radius: 6px; padding: 14px 16px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-mobility-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-mobility-grid > div { background: #faf9f6; border: 1px solid #d8dfe4; border-radius: 6px; padding: 10px 12px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-mobility-grid strong { display: block; font-size: 19px; font-weight: 700; color: #0f1d2e; margin: 2px 0; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-mobility-grid strong small { font-size: 11px; color: #5b6e7b; font-weight: 500; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-mobility-grid > div > small { display: block; font-size: 10.5px; color: #5b6e7b; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-heading-row { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 8px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hazard-table td { text-align: left; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hazard-pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700; border: 1px solid #cbd5e1; background: #f1f5f9; color: #475569; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hazard-pill.is-clear { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hazard-pill.is-low { background: #f0f9ff; color: #075985; border-color: #bae6fd; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hazard-pill.is-moderate { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-hazard-pill.is-high { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; margin: 10px 0 16px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-places > div { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #e2e7ea; font-size: 12.5px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-places strong { background: #f1f5f9; color: #0f1d2e; padding: 2px 7px; border-radius: 4px; font-size: 11px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-checklist { list-style: none; padding: 0; margin: 0 0 16px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-checklist li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e2e7ea; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-check-box { width: 15px; height: 15px; border: 1.5px solid #64748b; border-radius: 3px; flex: 0 0 15px; margin-top: 4px; background: #ffffff; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-checklist li > span:nth-child(2) { font-family: Georgia, 'Times New Roman', serif; font-size: 19px; color: #8b1e24; flex: 0 0 26px; line-height: 1.1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-contact { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #0f1d2e; color: #ffffff; padding: 16px 20px; border-radius: 8px; border-left: 4px solid #b89758; margin-bottom: 16px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-contact .brief-eyebrow { color: #d6c39c; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-contact strong { display: block; font-size: 16px; margin: 4px 0; color: #ffffff; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-contact p { margin: 0; font-size: 12px; color: #cbd5e1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-contact-ref { background: rgba(255,255,255,0.08); border: 1px solid rgba(203,213,225,0.28); border-radius: 6px; padding: 8px 12px; text-align: right; flex-shrink: 0; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-contact-ref span { display: block; font-size: 9px; letter-spacing: 1px; color: #cbd5e1; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-contact-ref b { font-size: 12.5px; color: #ffffff; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-source-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; list-style: none; padding: 0; margin: 0 0 12px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-source-list li { padding: 8px 0; border-bottom: 1px solid #e2e7ea; font-size: 11.5px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-source-list li.is-verified-source { background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 3px solid #15803d; border-radius: 5px; padding: 8px 10px; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-source-list strong { display: block; color: #0f1d2e; }
+body[data-page="city-investment-report"] #locusInvestorBrief .brief-source-list span { display: block; color: #5b6e7b; margin-top: 2px; }
+
 @media print {
   @page locus-investor {
     size: A4 portrait;
-    margin: 12mm 14mm 17mm;
+    margin: 11mm 13mm 14mm;
     @top-left { content: ''; }
     @top-center { content: ''; }
     @top-right { content: ''; }
     @bottom-left {
-      content: 'LOCUS—SF  /  PROPERTY INTELLIGENCE';
-      font: 600 6.5pt 'LOCUS Inter', Arial, sans-serif;
-      letter-spacing: .7pt;
-      color: #526776;
-      border-top: .5pt solid #d7dfe2;
-      padding-top: 3mm;
+      content: 'LOCUS-SF  ·  CITY OF SAN FERNANDO, LA UNION  ·  INVESTMENT BRIEF';
+      font: 600 6pt 'LOCUS Inter', Arial, sans-serif;
+      letter-spacing: .65pt;
+      color: #5b6e7b;
+      border-top: .5pt solid #d8dfe4;
+      padding-top: 2.5mm;
       vertical-align: top;
     }
     @bottom-right {
       content: counter(page) ' / ' counter(pages);
-      font: 600 7pt 'LOCUS Inter', Arial, sans-serif;
-      color: #142d3e;
-      border-top: .5pt solid #d7dfe2;
-      padding-top: 3mm;
+      font: 700 6.8pt 'LOCUS Inter', Arial, sans-serif;
+      color: #0f1d2e;
+      border-top: .5pt solid #d8dfe4;
+      padding-top: 2.5mm;
       vertical-align: top;
     }
   }
 
   #locusInvestorBrief {
     page: locus-investor;
-    --brief-ink: #142d3e;
-    --brief-muted: #61727b;
-    --brief-accent: #8e353d;
-    font: 9pt/1.5 'LOCUS Inter', Arial, sans-serif !important;
-    color: #142d3e !important;
+    --brief-ink: #0f1d2e;
+    --brief-muted: #5b6e7b;
+    --brief-accent: #8b1e24;
+    --brief-brass: #b89758;
+    font: 8.5pt/1.46 'LOCUS Inter', Arial, sans-serif !important;
+    color: #0f1d2e !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   #locusInvestorBrief, #locusInvestorBrief * {
     font-family: 'LOCUS Inter', Arial, sans-serif !important;
     text-transform: none !important;
     box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   #locusInvestorBrief .brief-page {
     padding: 0 !important;
@@ -1649,19 +1816,20 @@ body[data-page="city-investment-report"] .brief-page {
     max-width: none !important;
     background: #fff !important;
   }
-  #locusInvestorBrief p { font-size: 8.5pt; line-height: 1.55; margin: 0 0 2.5mm; }
-  #locusInvestorBrief h2 { font-size: 11pt; font-weight: 650; line-height: 1.3; margin: 0 0 2.5mm; letter-spacing: -.25pt; }
-  #locusInvestorBrief h3 { font-size: 9.5pt; font-weight: 650; line-height: 1.35; }
-  #locusInvestorBrief .brief-eyebrow { font-size: 6.6pt; font-weight: 650; letter-spacing: 1.15pt; text-transform: uppercase !important; }
+  #locusInvestorBrief p { font-size: 8pt; line-height: 1.48; margin: 0 0 2mm; color: #334857 !important; }
+  #locusInvestorBrief h2 { font-size: 10pt; font-weight: 650; line-height: 1.28; margin: 0 0 1.8mm; letter-spacing: -.2pt; color: #0f1d2e; }
+  #locusInvestorBrief h3 { font-size: 8.6pt; font-weight: 650; line-height: 1.3; color: #0f1d2e; }
+  #locusInvestorBrief .brief-eyebrow { font-size: 6pt; font-weight: 700; letter-spacing: 1pt; text-transform: uppercase !important; color: #5b6e7b; }
 
+  /* Official LOCUS-SF Crest Masthead */
   #locusInvestorBrief .brief-masthead {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 14mm;
-    padding: 0 0 3mm;
-    margin: 0 0 4.5mm;
-    border-bottom: .65pt solid #cbd6dc;
+    min-height: 12.5mm;
+    padding: 0 0 2.5mm;
+    margin: 0 0 3.5mm;
+    border-bottom: .65pt solid #cbd5e1;
     position: relative;
   }
   #locusInvestorBrief .brief-masthead::after {
@@ -1669,135 +1837,417 @@ body[data-page="city-investment-report"] .brief-page {
     position: absolute;
     bottom: -.65pt;
     left: 0;
-    width: 24mm;
-    height: 2pt;
-    background: #8e353d;
+    width: 22mm;
+    height: 1.8pt;
+    background: #8b1e24;
   }
-  #locusInvestorBrief .brief-brand-group { display: flex; align-items: center; gap: 2.5mm; text-align: left; }
-  #locusInvestorBrief .brief-brand-mark { width: 12mm; height: 12mm; color: #8e353d; flex: 0 0 12mm; }
-  #locusInvestorBrief .brief-brand { display: block; font-size: 19pt; font-weight: 750; line-height: 1; letter-spacing: -.9pt; color: #142d3e; }
-  #locusInvestorBrief .brief-brand > span { color: #8e353d; padding: 0 .5pt; }
-  #locusInvestorBrief .brief-brand small { display: block; font-size: 5.7pt; font-weight: 550; letter-spacing: 1.15pt; margin-top: 2mm; }
-  #locusInvestorBrief .brief-document-edition { display: flex; flex-direction: column; gap: .7mm; text-align: right; font-size: 7pt; line-height: 1.4; }
-  #locusInvestorBrief .brief-document-edition b { font-size: 6.5pt; font-weight: 650; letter-spacing: 1.35pt; }
-  #locusInvestorBrief .brief-document-edition > span { font-size: 7pt; color: #61727b; }
-  #locusInvestorBrief .brief-document-edition .brief-document-reference { font-size: 6.2pt; letter-spacing: .65pt; color: #8e353d; }
+  #locusInvestorBrief .brief-brand-group { display: flex; align-items: center; gap: 2.8mm; text-align: left; }
+  #locusInvestorBrief .brief-brand-logo {
+    width: 10mm;
+    height: 10mm;
+    flex: 0 0 10mm;
+    object-fit: contain;
+    border-radius: 1.5mm;
+    background: #ffffff;
+    display: block;
+  }
+  #locusInvestorBrief .brief-brand { display: block; font-size: 16.5pt; font-weight: 800; line-height: 1; letter-spacing: -.6pt; color: #0f1d2e; }
+  #locusInvestorBrief .brief-brand > span { color: #8b1e24; padding: 0 .3pt; }
+  #locusInvestorBrief .brief-brand small { display: block; font-size: 5.5pt; font-weight: 600; letter-spacing: .95pt; margin-top: 1.5mm; color: #5b6e7b; }
+  #locusInvestorBrief .brief-document-edition { display: flex; flex-direction: column; gap: .5mm; text-align: right; font-size: 6.6pt; line-height: 1.35; }
+  #locusInvestorBrief .brief-document-edition b { font-size: 6pt; font-weight: 700; letter-spacing: 1.2pt; color: #0f1d2e; }
+  #locusInvestorBrief .brief-document-edition > span { font-size: 6.6pt; color: #5b6e7b; }
+  #locusInvestorBrief .brief-document-edition .brief-document-reference { font-size: 6.4pt; font-weight: 700; letter-spacing: .5pt; color: #8b1e24; }
 
-  #locusInvestorBrief .brief-section-heading { position: relative; padding-right: 13mm; margin-bottom: 3mm; break-inside: avoid; }
-  #locusInvestorBrief .brief-section-heading::after { content: attr(data-section); position: absolute; top: -2mm; right: 0; font-size: 38pt; font-weight: 350; line-height: 1; letter-spacing: -2pt; color: #e5e9e9; }
-  #locusInvestorBrief .brief-section-heading > .brief-eyebrow { color: #8e353d; margin-bottom: 2mm; }
-  #locusInvestorBrief .brief-section-heading h1 { font-family: Georgia, 'Times New Roman', serif !important; font-size: 26pt; font-weight: 400; line-height: 1.08; letter-spacing: -.8pt; margin: 0 0 2.5mm; color: #142d3e; }
-  #locusInvestorBrief .brief-section-heading > p { font-size: 8pt; line-height: 1.45; color: #61727b !important; margin: 0; }
-  #locusInvestorBrief #locusBriefPage1 .brief-section-heading h1 { font-size: 31pt; letter-spacing: -.9pt; }
-  #locusInvestorBrief .brief-listing-strip { font-size: 7.5pt; padding: 0; margin-bottom: 3mm; gap: 3mm; }
-  #locusInvestorBrief .brief-listing-strip > span:first-child { color: #435a67; }
-  #locusInvestorBrief .brief-pill { font-size: 6.8pt; font-weight: 550; line-height: 1.35; padding: 1.4mm 2.6mm; border-radius: 1.5mm; background: #f6f0e9; color: #7a4934; border: .5pt solid #e2d5c7; }
+  /* Section Headings */
+  #locusInvestorBrief .brief-section-heading { position: relative; padding-right: 12mm; margin-bottom: 2.5mm; break-inside: avoid; }
+  #locusInvestorBrief .brief-section-heading::after { content: attr(data-section); position: absolute; top: -1.5mm; right: 0; font-size: 32pt; font-weight: 300; line-height: 1; letter-spacing: -1.5pt; color: #e5eaee; }
+  #locusInvestorBrief .brief-section-heading > .brief-eyebrow { color: #8b1e24; margin-bottom: 1.2mm; }
+  #locusInvestorBrief .brief-section-heading h1 { font-family: Georgia, 'Times New Roman', serif !important; font-size: 21.5pt; font-weight: 400; line-height: 1.08; letter-spacing: -.6pt; margin: 0 0 1.5mm; color: #0f1d2e; }
+  #locusInvestorBrief #locusBriefPage1 .brief-section-heading h1 { font-size: 24pt; letter-spacing: -.7pt; }
+  #locusInvestorBrief .brief-section-heading > p { font-size: 7.4pt; line-height: 1.4; color: #5b6e7b !important; margin: 0; }
+  #locusInvestorBrief .brief-listing-strip { display: flex; justify-content: space-between; align-items: center; font-size: 7.2pt; padding: 0; margin-bottom: 2.5mm; gap: 3mm; }
+  #locusInvestorBrief .brief-listing-strip > span:first-child { color: #334857; }
+  #locusInvestorBrief .brief-listing-strip i { font-style: normal; color: #94a3b8; padding: 0 1.4mm; }
+  #locusInvestorBrief .brief-pill { display: inline-block; font-size: 6.3pt; font-weight: 600; line-height: 1.3; padding: 1mm 2.3mm; border-radius: 1.3mm; background: #f8f1ea; color: #7c3f26; border: .5pt solid #e5d2bf; }
+  #locusInvestorBrief .brief-pill.is-neutral { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+  #locusInvestorBrief .brief-pill.is-released { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
 
-  #locusInvestorBrief .brief-hero { margin: 0 0 4mm; gap: 0; }
-  #locusInvestorBrief .brief-hero.has-photo { grid-template-columns: 65% 35%; }
-  #locusInvestorBrief .brief-hero img { height: 70mm; width: 100%; padding: 3mm; object-fit: contain; background: #edf0ed; border-radius: 2.5mm 0 0 2.5mm; }
-  #locusInvestorBrief .brief-image-context { position: relative; min-width: 0; padding: 5mm; border-radius: 0 2.5mm 2.5mm 0; border-top: 1.5mm solid #c5ab83; background: #142d3e; }
-  #locusInvestorBrief .brief-location-mark { width: 10mm; height: 10mm; color: #cbb792; margin-bottom: 4mm; }
-  #locusInvestorBrief .brief-image-context .brief-eyebrow { font-size: 6pt; letter-spacing: 1.4pt; color: #cbb792; margin-bottom: 2mm; }
-  #locusInvestorBrief .brief-image-context strong { font-family: Georgia, 'Times New Roman', serif !important; font-size: 21pt; font-weight: 400; line-height: 1.1; letter-spacing: -.4pt; color: #fff; }
-  #locusInvestorBrief .brief-image-context p { font-size: 7.8pt; line-height: 1.5; margin: 2mm 0 3mm; }
-  #locusInvestorBrief .brief-image-context small { font-size: 6.8pt; line-height: 1.65; letter-spacing: .15pt; color: #d1dce1; }
-  #locusInvestorBrief .brief-image-context .brief-image-context-note { font-size: 6.5pt; line-height: 1.5; border-top: .5pt solid #49606b; margin: 3mm 0 0; padding-top: 2mm; color: #d1dce1 !important; }
-  #locusInvestorBrief .brief-hero figcaption { font-size: 6.1pt; line-height: 1.4; padding-top: 1.8mm; color: #61727b; }
-  #locusInvestorBrief .brief-hero-empty { min-height: 54mm; padding: 7mm; background: #eef1ee; border: .5pt solid #d7dfdb; border-radius: 2.5mm; border-left: 1.5mm solid #c5ab83; }
-  #locusInvestorBrief .brief-hero-empty strong { font-family: Georgia, 'Times New Roman', serif !important; font-size: 25pt; font-weight: 400; }
-  #locusInvestorBrief .brief-hero-empty p { font-size: 8.5pt; margin-top: 3mm; }
+  /* Page 1: Full-Bleed Architectural Photo Stage & Mosaic + Obsidian Geospatial Bar */
+  #locusInvestorBrief .brief-hero { display: block; margin: 0 0 3.2mm; break-inside: avoid; }
+  #locusInvestorBrief .brief-photo-stage {
+    display: block;
+    width: 100%;
+    border-radius: 2mm 2mm 0 0;
+    overflow: hidden;
+    border: .5pt solid #d8dfe4;
+    border-bottom: 0;
+    background: #0f1d2e;
+  }
+  #locusInvestorBrief .brief-hero.has-mosaic-2 .brief-photo-stage,
+  #locusInvestorBrief .brief-hero.has-mosaic-3 .brief-photo-stage {
+    display: grid;
+    grid-template-columns: 66% 34%;
+    gap: .8mm;
+    background: #ffffff;
+  }
+  #locusInvestorBrief .brief-photo-primary { min-width: 0; overflow: hidden; }
+  #locusInvestorBrief .brief-photo-primary img {
+    display: block;
+    width: 100%;
+    height: 60mm;
+    padding: 0;
+    object-fit: cover;
+    object-position: center;
+    background: #0f1d2e;
+    border-radius: 0;
+  }
+  #locusInvestorBrief .brief-photo-stack {
+    display: grid;
+    gap: .8mm;
+    height: 60mm;
+    overflow: hidden;
+  }
+  #locusInvestorBrief .brief-hero.has-mosaic-3 .brief-photo-stack { grid-template-rows: 1fr 1fr; }
+  #locusInvestorBrief .brief-photo-stack img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    object-fit: cover;
+    object-position: center;
+    background: #0f1d2e;
+    border-radius: 0;
+  }
+  #locusInvestorBrief .brief-geo-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4mm;
+    padding: 2.4mm 3.8mm;
+    background: #0f1d2e;
+    color: #ffffff;
+    border-top: 1.2pt solid #b89758;
+    border-radius: 0 0 2mm 2mm;
+  }
+  #locusInvestorBrief .brief-geo-primary strong { display: block; font-size: 9.8pt; font-weight: 700; line-height: 1.15; color: #ffffff; }
+  #locusInvestorBrief .brief-geo-primary span { display: block; font-size: 6.4pt; color: #cbd5e1; margin-top: .4mm; }
+  #locusInvestorBrief .brief-geo-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .4mm; text-align: right; font-size: 6.3pt; color: #cbd5e1; }
+  #locusInvestorBrief .brief-geo-meta b { color: #ffffff; font-weight: 600; }
+  #locusInvestorBrief .brief-hero.photo-unavailable .brief-photo-stage,
+  #locusInvestorBrief .brief-hero.photo-unavailable .brief-geo-bar { display: none; }
+  #locusInvestorBrief .brief-hero figcaption { font-size: 6pt; line-height: 1.35; padding-top: 1.3mm; color: #5b6e7b; }
+  #locusInvestorBrief .brief-hero-empty {
+    min-height: 44mm;
+    padding: 6mm;
+    background: #f4f6f8;
+    border: .5pt solid #d8dfe4;
+    border-radius: 2mm;
+    border-left: 1.5mm solid #b89758;
+  }
+  #locusInvestorBrief .brief-hero-empty strong { font-family: Georgia, 'Times New Roman', serif !important; font-size: 20pt; font-weight: 400; color: #0f1d2e; }
+  #locusInvestorBrief .brief-hero-empty p { font-size: 8pt; margin-top: 2mm; color: #5b6e7b !important; }
 
-  #locusInvestorBrief .brief-metrics { grid-template-columns: 1.1fr 1fr 1fr; gap: 0; margin: 0 0 5mm; padding: 4.5mm 4mm; background: #f5f4ef; border: .5pt solid #e1e2da; border-radius: 2mm; }
-  #locusInvestorBrief .brief-metrics > div { padding-right: 3mm; min-width: 0; }
-  #locusInvestorBrief .brief-metrics > div + div { padding-left: 4mm; border-left: .5pt solid #d6dcd6; }
-  #locusInvestorBrief .brief-metrics .brief-eyebrow { font-size: 6.2pt; letter-spacing: .8pt; color: #61727b; }
-  #locusInvestorBrief .brief-metrics strong { font-size: 16pt; font-weight: 650; line-height: 1.2; letter-spacing: -.6pt; margin: 2mm 0; color: #142d3e; }
-  #locusInvestorBrief .brief-metrics > div:first-child strong { color: #8e353d; }
-  #locusInvestorBrief .brief-metrics small { font-size: 6.5pt; line-height: 1.5; color: #61727b; }
-  #locusInvestorBrief .brief-description { font-size: 8.8pt; line-height: 1.6; margin-bottom: 3mm !important; }
-  #locusInvestorBrief .brief-facts { gap: 0 6mm; margin-bottom: 3mm; }
-  #locusInvestorBrief .brief-facts > div { padding: 1.7mm 0; border-bottom: .5pt solid #e0e5e5; }
-  #locusInvestorBrief .brief-facts dt { font-size: 6.7pt; line-height: 1.45; color: #61727b; margin-bottom: .8mm; }
-  #locusInvestorBrief .brief-facts dd { font-size: 8pt; line-height: 1.45; font-weight: 550; color: #203d4e; }
-  #locusInvestorBrief .brief-amenities { font-size: 7.3pt; line-height: 1.5; }
-  #locusInvestorBrief .brief-note { padding: 3mm 4mm; margin: 3mm 0; border-left: 2pt solid #8e353d; border-radius: 0 1.5mm 1.5mm 0; background: #f7f2ed; }
-  #locusInvestorBrief .brief-note .brief-eyebrow { font-size: 6.3pt; letter-spacing: .9pt; margin-bottom: 1.3mm; }
-  #locusInvestorBrief .brief-note p { font-size: 7.8pt; line-height: 1.5; margin: 0; }
-  #locusInvestorBrief .brief-note.is-neutral { background: #eff3f2; border-left-color: #80968f; }
+  /* Page 1: Executive 4-Col KPI Strip (Asking Price Strictly Separate from BIR DO 045-2019) */
+  #locusInvestorBrief .brief-metrics {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 0;
+    margin: 0 0 3.2mm;
+    padding: 3mm 3.2mm;
+    background: #f7f6f2;
+    border: .5pt solid #dce1dc;
+    border-radius: 1.8mm;
+    break-inside: avoid;
+  }
+  #locusInvestorBrief .brief-metrics.has-four-cols { grid-template-columns: 1.12fr .88fr .96fr 1.04fr; }
+  #locusInvestorBrief .brief-metrics > div { padding-right: 2.4mm; min-width: 0; }
+  #locusInvestorBrief .brief-metrics > div + div { padding-left: 2.8mm; border-left: .5pt solid #d8dfe4; }
+  #locusInvestorBrief .brief-metrics .brief-eyebrow { font-size: 5.7pt; letter-spacing: .65pt; color: #5b6e7b; }
+  #locusInvestorBrief .brief-metrics strong { display: block; font-size: 12.6pt; font-weight: 700; line-height: 1.18; letter-spacing: -.4pt; margin: 1.2mm 0; color: #0f1d2e; }
+  #locusInvestorBrief .brief-metrics .is-asking-primary strong { color: #8b1e24; font-size: 13pt; }
+  #locusInvestorBrief .brief-metrics .is-bir-benchmark strong { color: #0f1d2e; }
+  #locusInvestorBrief .brief-metrics small { display: block; font-size: 6pt; line-height: 1.38; color: #5b6e7b; }
 
-  #locusInvestorBrief .brief-score-panel { grid-template-columns: 39% 1fr; gap: 5mm; padding: 4mm; background: #142d3e; border-radius: 2.5mm; border-top: 1.2mm solid #c5ab83; }
-  #locusInvestorBrief .brief-score-panel > div:first-child { padding-right: 4mm; border-color: #49606b; }
-  #locusInvestorBrief .brief-score-panel .brief-eyebrow { color: #d0dce0; font-size: 6.2pt; letter-spacing: .85pt; }
-  #locusInvestorBrief .brief-score { font-size: 43pt; font-weight: 450; line-height: 1.2; letter-spacing: -2pt; margin-top: 3mm; color: #fff; }
-  #locusInvestorBrief .brief-score small { font-size: 11pt; font-weight: 400; letter-spacing: 0; color: #cbb792; }
-  #locusInvestorBrief .brief-score-panel.is-pending .brief-score { font-size: 29pt; letter-spacing: -1pt; }
-  #locusInvestorBrief .brief-iai-value { font-size: 20pt; font-weight: 550; letter-spacing: -.6pt; line-height: 1.25; color: #fff; margin: 2mm 0; }
-  #locusInvestorBrief .brief-score-panel .brief-pill { font-size: 6.3pt; background: #2b4553; border-color: #6a8088; color: #eef3f2; margin-bottom: 2mm; }
-  #locusInvestorBrief .brief-score-panel p { font-size: 7.5pt; line-height: 1.5; margin: 0; }
-  #locusInvestorBrief .brief-release-line { font-size: 6.8pt; line-height: 1.5; margin-bottom: 2mm; }
-  #locusInvestorBrief .brief-coverage { gap: 0; margin: 0 0 3mm; padding: 3mm 0; border-bottom: .5pt solid #d5dfe2; }
-  #locusInvestorBrief .brief-coverage > div { padding-left: 3.5mm; }
+  #locusInvestorBrief .brief-description { font-size: 8.1pt; line-height: 1.5; margin-bottom: 2.4mm !important; color: #243949 !important; }
+  #locusInvestorBrief .brief-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 5.5mm; margin: 0 0 2.5mm; }
+  #locusInvestorBrief .brief-facts > div { padding: 1.35mm 0; border-bottom: .5pt solid #e2e7ea; break-inside: avoid; }
+  #locusInvestorBrief .brief-facts dt { font-size: 6.2pt; line-height: 1.35; color: #5b6e7b; margin-bottom: .4mm; }
+  #locusInvestorBrief .brief-facts dd { margin: 0; font-size: 7.5pt; line-height: 1.38; font-weight: 600; color: #0f1d2e; }
+  #locusInvestorBrief .brief-amenities { font-size: 6.9pt; line-height: 1.45; margin-bottom: 2.2mm !important; }
+
+  /* Page 1: PSA 2020 / FIES & Live LOCUS-SF System Benchmark Strip */
+  #locusInvestorBrief .brief-system-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5mm;
+    background: #f4f6f8;
+    border: .5pt solid #d8dfe4;
+    border-left: 2pt solid #0f1d2e;
+    border-radius: 1.5mm;
+    padding: 2.4mm 3mm;
+    margin-top: 2mm;
+    break-inside: avoid;
+  }
+  #locusInvestorBrief .brief-system-strip > div { min-width: 0; }
+  #locusInvestorBrief .brief-system-strip > div + div { padding-left: 2.4mm; border-left: .5pt solid #dce2e7; }
+  #locusInvestorBrief .brief-system-strip .brief-eyebrow { font-size: 5.5pt; letter-spacing: .6pt; color: #5b6e7b; }
+  #locusInvestorBrief .brief-system-strip strong { display: block; font-size: 10.2pt; font-weight: 700; color: #0f1d2e; line-height: 1.2; margin: .8mm 0 .4mm; }
+  #locusInvestorBrief .brief-system-strip small { display: block; font-size: 5.8pt; line-height: 1.32; color: #5b6e7b; }
+
+  #locusInvestorBrief .brief-note { padding: 2.2mm 3.4mm; margin: 2.2mm 0; border-left: 2pt solid #8b1e24; border-radius: 0 1.4mm 1.4mm 0; background: #faf5f0; break-inside: avoid; }
+  #locusInvestorBrief .brief-note .brief-eyebrow { font-size: 5.9pt; letter-spacing: .85pt; color: #8b1e24; margin-bottom: .8mm; }
+  #locusInvestorBrief .brief-note p { font-size: 7.3pt; line-height: 1.42; margin: 0; }
+  #locusInvestorBrief .brief-note.is-neutral { background: #f2f5f7; border-left-color: #64748b; }
+  #locusInvestorBrief .brief-note.is-neutral .brief-eyebrow { color: #334155; }
+
+  /* Page 2: Unified Precision Arc Gauge Scorecard */
+  #locusInvestorBrief .brief-score-panel {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    gap: 4.5mm;
+    align-items: center;
+    padding: 3mm 4mm;
+    margin-bottom: 2.4mm;
+    background: #0f1d2e;
+    color: #ffffff;
+    border-radius: 2mm;
+    border-top: 1.2mm solid #b89758;
+    break-inside: avoid;
+  }
+  #locusInvestorBrief .brief-score-gauge-col {
+    text-align: center;
+    padding-right: 4mm;
+    border-right: .5pt solid rgba(255, 255, 255, 0.18);
+  }
+  #locusInvestorBrief .brief-score-panel .brief-eyebrow { color: #cbd5e1; font-size: 5.8pt; letter-spacing: .85pt; }
+  #locusInvestorBrief .brief-arc-svg { width: 37mm; height: 20.5mm; display: block; margin: 1mm auto 0; }
+  #locusInvestorBrief .brief-score-sr,
+  #locusInvestorBrief .brief-score-accessible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #locusInvestorBrief .brief-score-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 3mm; margin-bottom: 1.2mm; }
+  #locusInvestorBrief .brief-iai-value { display: block; font-size: 13.5pt; font-weight: 700; letter-spacing: -.3pt; line-height: 1.2; color: #ffffff; margin: .8mm 0 0; }
+  #locusInvestorBrief .brief-score-panel .brief-pill { font-size: 6pt; background: rgba(255, 255, 255, 0.12); border-color: rgba(203, 213, 225, 0.35); color: #f8fafc; margin: 0; }
+  #locusInvestorBrief .brief-release-line { font-size: 6.6pt; line-height: 1.4; margin-bottom: 1.2mm; color: #cbd5e1; }
+  #locusInvestorBrief .brief-release-line b { color: #ffffff; }
+  #locusInvestorBrief .brief-score-panel p { font-size: 7pt; line-height: 1.42; margin: 0; color: #e2e8f0 !important; }
+
+  /* Page 2: Coverage Strip (3 or 4 cols) */
+  #locusInvestorBrief .brief-coverage {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0;
+    margin: 0 0 2.4mm;
+    padding: 1.8mm 0;
+    border-bottom: .5pt solid #d8dfe4;
+    break-inside: avoid;
+  }
+  #locusInvestorBrief .brief-coverage > div { padding-left: 3mm; }
   #locusInvestorBrief .brief-coverage > div:first-child { padding-left: 0; }
-  #locusInvestorBrief .brief-coverage strong { font-size: 21pt; font-weight: 500; line-height: 1.2; letter-spacing: -.6pt; }
-  #locusInvestorBrief .brief-coverage strong small { font-size: 10pt; letter-spacing: 0; }
-  #locusInvestorBrief .brief-coverage span { font-size: 6.7pt; line-height: 1.4; color: #61727b; }
+  #locusInvestorBrief .brief-coverage > div + div { border-left: .5pt solid #e2e7ea; }
+  #locusInvestorBrief .brief-coverage strong { display: block; font-size: 15.5pt; font-weight: 700; line-height: 1.15; letter-spacing: -.4pt; color: #0f1d2e; }
+  #locusInvestorBrief .brief-coverage strong small { font-size: 8.5pt; font-weight: 500; letter-spacing: 0; color: #5b6e7b; }
+  #locusInvestorBrief .brief-coverage span { display: block; font-size: 6.2pt; line-height: 1.3; color: #5b6e7b; margin-top: .5mm; }
 
-  #locusInvestorBrief .brief-table { font-size: 8pt; line-height: 1.45; margin-bottom: 3mm; }
-  #locusInvestorBrief .brief-table caption { font-size: 7pt; line-height: 1.5; padding-bottom: 2mm; }
-  #locusInvestorBrief .brief-table th, #locusInvestorBrief .brief-table td { padding: 1.7mm 2mm; border-bottom: .5pt solid #e0e6e5; }
-  #locusInvestorBrief .brief-table thead th { background: #edf1ef; color: #526973; border-bottom: .7pt solid #bbcbd0; font-size: 6pt; font-weight: 650; letter-spacing: .7pt; text-transform: uppercase !important; }
-  #locusInvestorBrief .brief-table th:first-child { padding-left: 2.5mm; width: 47%; }
-  #locusInvestorBrief .brief-table tbody th { font-weight: 550; }
-  #locusInvestorBrief .brief-table tbody tr:nth-child(even) { background: #f8f9f6; }
-  #locusInvestorBrief .brief-table tfoot th, #locusInvestorBrief .brief-table tfoot td { font-size: 8pt; font-weight: 650; border-bottom: .8pt solid #b8c8ce; background: #f2f4f1; padding-top: 2mm; padding-bottom: 2mm; }
-  #locusInvestorBrief .brief-row-index { width: 6mm; color: #8e353d; font-size: 6pt; font-weight: 600; }
-  #locusInvestorBrief .brief-pending { color: #8b614b; font-size: 7pt; }
-  #locusInvestorBrief .brief-formula { padding: 3mm 4mm; margin-bottom: 3mm; background: #f1f4f3; border: .5pt solid #dce3df; border-radius: 1.5mm; }
-  #locusInvestorBrief .brief-formula .brief-eyebrow { font-size: 6.3pt; margin-bottom: 2mm; }
-  #locusInvestorBrief .brief-formula p, #locusInvestorBrief .brief-formula strong { font-size: 7.3pt; line-height: 1.5; }
-  #locusInvestorBrief .brief-formula strong { display: block; margin-bottom: 1.5mm; font-weight: 600; }
+  /* Page 2: Two-Column Analytics Split (Authoritative MCE Table + SVG Pentagon Radar) */
+  #locusInvestorBrief .brief-analytics-split {
+    display: grid;
+    grid-template-columns: 65% 35%;
+    gap: 3.2mm;
+    align-items: stretch;
+    margin-bottom: 2.4mm;
+    break-inside: avoid;
+  }
+  #locusInvestorBrief .brief-analytics-table-col { min-width: 0; }
+  #locusInvestorBrief .brief-radar-card {
+    background: #faf9f6;
+    border: .5pt solid #d8dfe4;
+    border-radius: 1.8mm;
+    padding: 2.2mm 2mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    break-inside: avoid;
+  }
+  #locusInvestorBrief .brief-radar-card .brief-eyebrow { font-size: 5.6pt; color: #0f1d2e; }
+  #locusInvestorBrief .brief-radar-svg { width: 100%; max-width: 55mm; height: auto; display: block; }
+  #locusInvestorBrief .brief-radar-card small { font-size: 5.7pt; line-height: 1.35; color: #5b6e7b; }
+
+  /* Tables & Inline Hairline Criterion Meters */
+  #locusInvestorBrief .brief-table { width: 100%; border-collapse: collapse; font-size: 7.3pt; line-height: 1.36; margin-bottom: 2.2mm; table-layout: fixed; }
+  #locusInvestorBrief .locus-brief-assessment-table { margin-bottom: 0; }
+  #locusInvestorBrief .brief-table caption { text-align: left; font-size: 6.3pt; line-height: 1.38; color: #5b6e7b; padding: 0 0 1.4mm; caption-side: top; }
+  #locusInvestorBrief .brief-table th, #locusInvestorBrief .brief-table td { padding: 1.25mm 1.5mm; border-bottom: .5pt solid #e2e7ea; vertical-align: top; }
+  #locusInvestorBrief .brief-table thead th { background: #eef2f5; color: #334857; border-bottom: .8pt solid #0f1d2e; font-size: 5.7pt; font-weight: 700; letter-spacing: .55pt; text-transform: uppercase !important; }
+  #locusInvestorBrief .brief-table th:first-child { text-align: left; padding-left: 1.6mm; width: 53%; }
+  #locusInvestorBrief .brief-table tbody th { font-weight: 600; color: #0f1d2e; }
+  #locusInvestorBrief .brief-table tbody tr:nth-child(even) { background: #fafbfc; }
+  #locusInvestorBrief .brief-table tfoot th, #locusInvestorBrief .brief-table tfoot td { font-size: 7.4pt; font-weight: 700; border-bottom: .8pt solid #0f1d2e; background: #f2f5f7; padding-top: 1.6mm; padding-bottom: 1.6mm; color: #0f1d2e; }
+  #locusInvestorBrief .brief-row-index { display: inline-block; width: 5.2mm; color: #8b1e24; font-size: 5.9pt; font-weight: 700; vertical-align: top; }
+  #locusInvestorBrief .brief-crit-cell { display: inline-flex; flex-direction: column; gap: .45mm; width: calc(100% - 5.8mm); }
+  #locusInvestorBrief .brief-crit-cell b { font-weight: 600; color: #0f1d2e; }
+  #locusInvestorBrief .brief-crit-cell small { font-size: 5.9pt; font-weight: 400; color: #5b6e7b; line-height: 1.25; }
+  #locusInvestorBrief .brief-crit-meter { display: block; height: 1.1mm; width: 100%; background: #e2e8f0; border-radius: 1mm; overflow: hidden; margin-top: .3mm; }
+  #locusInvestorBrief .brief-crit-meter b { display: block; height: 100%; background: #0f1d2e; border-radius: 1mm; }
+  #locusInvestorBrief .brief-pending { color: #8b614b; font-size: 6.8pt; }
+
+  #locusInvestorBrief .brief-formula { padding: 2mm 3.2mm; margin-bottom: 2.2mm; background: #f4f6f8; border: .5pt solid #d8dfe4; border-left: 2pt solid #0f1d2e; border-radius: 1.4mm; break-inside: avoid; }
+  #locusInvestorBrief .brief-formula .brief-eyebrow { font-size: 5.7pt; margin-bottom: .8mm; color: #0f1d2e; }
+  #locusInvestorBrief .brief-formula p, #locusInvestorBrief .brief-formula strong { font-size: 6.8pt; line-height: 1.4; }
+  #locusInvestorBrief .brief-formula strong { display: block; margin-bottom: .7mm; font-weight: 700; color: #0f1d2e; }
   #locusInvestorBrief .brief-formula p:last-child { margin-bottom: 0; }
-  #locusInvestorBrief .brief-two-col { gap: 6mm; margin-bottom: 3mm; }
-  #locusInvestorBrief .brief-two-col p { font-size: 7.8pt; line-height: 1.5; }
-  #locusInvestorBrief .brief-methodology { font-size: 6.5pt !important; line-height: 1.5; padding-top: 2.5mm; margin-top: 2mm !important; color: #61727b !important; }
-  #locusInvestorBrief .brief-scenario-snapshot { font-size: 7pt !important; }
-  /* Leave room for an activity response and its scope notes on the assessment sheet. */
-  #locusInvestorBrief #locusBriefPage2 .brief-score-panel { padding: 3.5mm 4mm; }
-  #locusInvestorBrief #locusBriefPage2 .brief-coverage { padding: 2.5mm 0; margin-bottom: 2.5mm; }
-  #locusInvestorBrief #locusBriefPage2 .brief-table th,
-  #locusInvestorBrief #locusBriefPage2 .brief-table td { padding-top: 1.5mm; padding-bottom: 1.5mm; }
-  #locusInvestorBrief #locusBriefPage2 .brief-formula { padding: 2.5mm 4mm; margin-bottom: 2.5mm; }
-  #locusInvestorBrief #locusBriefPage2 .brief-scenario-snapshot { font-size: 6.6pt !important; line-height: 1.45; margin-bottom: 2mm; }
 
-  #locusInvestorBrief .brief-zoning { padding: 4.5mm; background: #f2f3ee; border: .5pt solid #dde3db; border-radius: 2mm; }
-  #locusInvestorBrief .brief-zoning .brief-eyebrow { font-size: 6.2pt; letter-spacing: 1pt; margin-bottom: 2mm; }
-  #locusInvestorBrief .brief-zoning h2 { font-size: 14pt; font-weight: 550; margin-bottom: 2mm; }
-  #locusInvestorBrief .brief-zoning p { font-size: 7pt; line-height: 1.5; margin: 0; }
-  #locusInvestorBrief .brief-heading-row { margin: 4.5mm 0 2mm; }
+  /* Page 2: Official BIR DO 045-2019 Barangay Schedule Mini-Table */
+  #locusInvestorBrief .brief-bir-card {
+    background: #faf9f6;
+    border: .5pt solid #d8dfe4;
+    border-top: 1.4pt solid #8b1e24;
+    border-radius: 1.5mm;
+    padding: 2.2mm 2.8mm;
+    margin-bottom: 2.2mm;
+    break-inside: avoid;
+  }
+  #locusInvestorBrief .brief-bir-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 3mm; margin-bottom: 1.5mm; }
+  #locusInvestorBrief .brief-bir-card-head .brief-eyebrow { color: #8b1e24; font-size: 5.8pt; }
+  #locusInvestorBrief .brief-bir-card-head p { font-size: 6.2pt; line-height: 1.35; margin: .4mm 0 0; color: #5b6e7b !important; }
+  #locusInvestorBrief .brief-bir-mini-table { margin-bottom: 0; font-size: 6.6pt; }
+  #locusInvestorBrief .brief-bir-mini-table th, #locusInvestorBrief .brief-bir-mini-table td { padding: .95mm 1.4mm; }
+  #locusInvestorBrief .brief-bir-mini-table th:first-child { width: 11%; text-align: left; }
+  #locusInvestorBrief .brief-bir-mini-table th:nth-child(2) { width: 55%; text-align: left; }
+  #locusInvestorBrief .brief-bir-mini-table th:nth-child(3) { width: 13%; text-align: left; }
+  #locusInvestorBrief .brief-bir-mini-table th:nth-child(4) { width: 21%; text-align: right; }
+  #locusInvestorBrief .brief-bir-mini-table td:first-child,
+  #locusInvestorBrief .brief-bir-mini-table td:nth-child(2),
+  #locusInvestorBrief .brief-bir-mini-table td:nth-child(3) { text-align: left; }
+  #locusInvestorBrief .brief-bir-mini-table td:nth-child(4) { text-align: right; color: #0f1d2e; }
+  #locusInvestorBrief .brief-class-tag { display: inline-block; padding: .4mm 1.5mm; border-radius: .9mm; font-size: 5.8pt; font-weight: 700; background: #f1f5f9; color: #334155; }
+  #locusInvestorBrief .brief-class-tag.is-commercial { background: #fef3c7; color: #92400e; }
+  #locusInvestorBrief .brief-class-tag.is-residential { background: #ede9fe; color: #5b21b6; }
+  #locusInvestorBrief .brief-class-tag.is-industrial { background: #dbeafe; color: #1e40af; }
+  #locusInvestorBrief .brief-class-tag.is-agricultural { background: #dcfce7; color: #166534; }
+  #locusInvestorBrief .brief-class-tag.is-institutional { background: #ccfbf1; color: #115e59; }
+
+  #locusInvestorBrief .brief-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5mm; margin-bottom: 2mm; }
+  #locusInvestorBrief .brief-two-col p { font-size: 7.2pt; line-height: 1.42; margin: 0; }
+  #locusInvestorBrief .brief-methodology { font-size: 6pt !important; line-height: 1.4; padding-top: 1.8mm; margin-top: 1.5mm !important; border-top: .5pt solid #d8dfe4; color: #5b6e7b !important; }
+  #locusInvestorBrief .brief-scenario-snapshot { font-size: 6.4pt !important; line-height: 1.4; margin-bottom: 1.6mm; }
+
+  /* Page 3: Zoning, Mobility Index Grid & Semantic Hazard Register */
+  #locusInvestorBrief .brief-zoning { padding: 3.4mm 4mm; background: #f7f6f2; border: .5pt solid #d8dfe4; border-left: 2pt solid #0f1d2e; border-radius: 1.6mm; margin-bottom: 2.8mm; }
+  #locusInvestorBrief .brief-zoning .brief-eyebrow { font-size: 5.8pt; letter-spacing: .9pt; margin-bottom: 1.2mm; }
+  #locusInvestorBrief .brief-zoning h2 { font-size: 12pt; font-weight: 650; margin-bottom: 1.2mm; color: #0f1d2e; }
+  #locusInvestorBrief .brief-zoning p { font-size: 6.8pt; line-height: 1.42; margin: 0; }
+  #locusInvestorBrief .brief-heading-row { display: flex; justify-content: space-between; align-items: baseline; margin: 3.2mm 0 1.8mm; break-after: avoid; }
   #locusInvestorBrief .brief-heading-row h2 { margin-bottom: 0; }
-  #locusInvestorBrief .brief-hazard-table th:first-child { width: 39%; }
-  #locusInvestorBrief .brief-hazard-table td { text-align: left; }
-  #locusInvestorBrief .brief-hazard-table small { font-size: 6.6pt; line-height: 1.5; margin-top: 1mm; color: #61727b; }
-  #locusInvestorBrief .brief-map-link { font-size: 8pt; line-height: 1.5; padding: 3mm 0; margin-bottom: 2mm; border-color: #d5dfe2; }
-  #locusInvestorBrief .brief-map-link span { font-size: 7pt; }
-  #locusInvestorBrief .brief-small { font-size: 7pt !important; line-height: 1.55; }
 
-  #locusInvestorBrief .brief-places { column-gap: 6mm; margin: 3mm 0 4mm; }
-  #locusInvestorBrief .brief-places > div { padding: 2.5mm 0; font-size: 8pt; line-height: 1.45; }
-  #locusInvestorBrief .brief-places strong { font-size: 7pt; font-weight: 600; color: #61727b; }
-  #locusInvestorBrief .brief-next-title { margin-top: 4mm !important; }
-  #locusInvestorBrief .brief-checklist { margin-bottom: 4mm; }
-  #locusInvestorBrief .brief-checklist li { gap: 3mm; padding: 3mm 0; border-bottom: .5pt solid #e0e6e5; }
-  #locusInvestorBrief .brief-checklist li > span { font-size: 18pt; line-height: 1.2; font-weight: 400; color: #8e353d; flex-basis: 8mm; }
-  #locusInvestorBrief .brief-checklist h3 { font-size: 9pt; margin-bottom: 1mm; }
-  #locusInvestorBrief .brief-checklist p { font-size: 7.5pt; line-height: 1.5; margin: 0; }
-  #locusInvestorBrief .brief-contact { padding: 4mm 5mm; margin-bottom: 4mm; background: #142d3e; border-radius: 2mm; border-left: 1.2mm solid #c5ab83; }
-  #locusInvestorBrief .brief-contact .brief-eyebrow { font-size: 6pt; letter-spacing: 1pt; color: #cbb792; }
-  #locusInvestorBrief .brief-contact strong { font-size: 12pt; font-weight: 550; margin: 2mm 0; color: #fff; }
-  #locusInvestorBrief .brief-contact p { font-size: 7.5pt; line-height: 1.5; margin: 0; }
-  #locusInvestorBrief .brief-source-list { margin-bottom: 3mm; }
-  #locusInvestorBrief .brief-source-list li { font-size: 7pt; line-height: 1.5; padding: 2mm 0; }
-  #locusInvestorBrief .brief-evidence { margin: 0 0 5mm; }
-  #locusInvestorBrief .brief-evidence pre { font-family: Consolas, monospace !important; font-size: 7pt; line-height: 1.55; padding: 4mm; border: .5pt solid #dce3df; border-radius: 1.5mm; }
+  #locusInvestorBrief .brief-mobility-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5mm;
+    margin-bottom: 3mm;
+    break-inside: avoid;
+  }
+  #locusInvestorBrief .brief-mobility-grid > div {
+    background: #faf9f6;
+    border: .5pt solid #d8dfe4;
+    border-radius: 1.5mm;
+    padding: 2.2mm 2.8mm;
+  }
+  #locusInvestorBrief .brief-mobility-grid strong { display: block; font-size: 13pt; font-weight: 700; color: #0f1d2e; line-height: 1.15; margin: .8mm 0 .5mm; }
+  #locusInvestorBrief .brief-mobility-grid strong small { font-size: 7.2pt; font-weight: 500; color: #5b6e7b; }
+  #locusInvestorBrief .brief-mobility-grid > div > small { display: block; font-size: 6pt; line-height: 1.32; color: #5b6e7b; }
+
+  #locusInvestorBrief .brief-hazard-table th:first-child { width: 35%; }
+  #locusInvestorBrief .brief-hazard-table th:nth-child(2) { width: 23%; text-align: left; }
+  #locusInvestorBrief .brief-hazard-table th:nth-child(3) { width: 42%; text-align: left; }
+  #locusInvestorBrief .brief-hazard-table td { text-align: left; vertical-align: middle; }
+  #locusInvestorBrief .brief-hazard-table small { display: block; font-size: 6.2pt; line-height: 1.38; margin-top: .4mm; color: #5b6e7b; font-weight: 400; }
+  #locusInvestorBrief .brief-hazard-pill {
+    display: inline-block;
+    padding: .7mm 2.2mm;
+    border-radius: 3mm;
+    font-size: 6.2pt;
+    font-weight: 700;
+    border: .5pt solid #cbd5e1;
+    background: #f1f5f9;
+    color: #475569;
+  }
+  #locusInvestorBrief .brief-hazard-pill.is-clear { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+  #locusInvestorBrief .brief-hazard-pill.is-low { background: #f0f9ff; color: #075985; border-color: #bae6fd; }
+  #locusInvestorBrief .brief-hazard-pill.is-moderate { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+  #locusInvestorBrief .brief-hazard-pill.is-high { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+  #locusInvestorBrief .brief-map-link { display: flex; justify-content: space-between; font-size: 7.6pt; line-height: 1.45; padding: 2.2mm 0; margin-bottom: 1.8mm; border-bottom: .5pt solid #d8dfe4; color: #0f1d2e; text-decoration: none; }
+  #locusInvestorBrief .brief-map-link span { font-size: 6.8pt; color: #5b6e7b; }
+  #locusInvestorBrief .brief-small { font-size: 6.7pt !important; line-height: 1.45; color: #5b6e7b !important; }
+
+  /* Page 4: Mapped Places, Printable Due Diligence Checkboxes, Obsidian Contact & Verified Source Registry */
+  #locusInvestorBrief .brief-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5.5mm; margin: 2mm 0 3.2mm; }
+  #locusInvestorBrief .brief-places > div { display: flex; justify-content: space-between; align-items: center; gap: 2.5mm; padding: 1.8mm 0; border-bottom: .5pt solid #e2e7ea; font-size: 7.5pt; line-height: 1.38; break-inside: avoid; }
+  #locusInvestorBrief .brief-places strong { font-size: 6.5pt; font-weight: 700; color: #0f1d2e; background: #f1f5f9; padding: .4mm 1.6mm; border-radius: .9mm; white-space: nowrap; }
+  #locusInvestorBrief .brief-next-title { margin-top: 3mm !important; }
+  #locusInvestorBrief .brief-checklist { list-style: none; padding: 0; margin: 0 0 3.5mm; }
+  #locusInvestorBrief .brief-checklist li { display: flex; align-items: flex-start; gap: 2.8mm; padding: 2.2mm 0; border-bottom: .5pt solid #e2e7ea; break-inside: avoid; }
+  #locusInvestorBrief .brief-check-box {
+    display: inline-block;
+    width: 3.5mm;
+    height: 3.5mm;
+    flex: 0 0 3.5mm;
+    margin-top: .9mm;
+    border: .8pt solid #64748b;
+    border-radius: .6mm;
+    background: #ffffff;
+  }
+  #locusInvestorBrief .brief-checklist li > span:nth-child(2) {
+    font-family: Georgia, 'Times New Roman', serif !important;
+    font-size: 14pt;
+    line-height: 1.1;
+    font-weight: 400;
+    color: #8b1e24;
+    flex: 0 0 6.2mm;
+  }
+  #locusInvestorBrief .brief-checklist h3 { font-size: 8.5pt; margin: 0 0 .6mm; }
+  #locusInvestorBrief .brief-checklist p { font-size: 7.2pt; line-height: 1.44; margin: 0; }
+
+  #locusInvestorBrief .brief-contact {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4mm;
+    padding: 3.4mm 4.5mm;
+    margin-bottom: 3.4mm;
+    background: #0f1d2e;
+    color: #ffffff;
+    border-radius: 2mm;
+    border-left: 1.4mm solid #b89758;
+    break-inside: avoid;
+  }
+  #locusInvestorBrief .brief-contact .brief-eyebrow { font-size: 5.8pt; letter-spacing: 1pt; color: #d6c39c; }
+  #locusInvestorBrief .brief-contact strong { display: block; font-size: 11pt; font-weight: 650; margin: 1.2mm 0; color: #ffffff; }
+  #locusInvestorBrief .brief-contact p { font-size: 7.2pt; line-height: 1.44; margin: 0; color: #cbd5e1 !important; }
+  #locusInvestorBrief .brief-contact-ref {
+    background: rgba(255, 255, 255, 0.08);
+    border: .5pt solid rgba(203, 213, 225, 0.28);
+    border-radius: 1.5mm;
+    padding: 1.8mm 2.8mm;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  #locusInvestorBrief .brief-contact-ref span { display: block; font-size: 5.5pt; letter-spacing: .9pt; color: #cbd5e1; }
+  #locusInvestorBrief .brief-contact-ref b { font-size: 7.8pt; font-weight: 700; color: #ffffff; }
+
+  #locusInvestorBrief .brief-source-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5mm 4.5mm; list-style: none; padding: 0; margin: 0 0 2.5mm; }
+  #locusInvestorBrief .brief-source-list li { font-size: 6.7pt; line-height: 1.42; padding: 1.6mm 0; border-bottom: .5pt solid #e2e7ea; break-inside: avoid; }
+  #locusInvestorBrief .brief-source-list li.is-verified-source {
+    background: #f0fdf4;
+    border: .5pt solid #bbf7d0;
+    border-left: 2pt solid #15803d;
+    border-radius: 1.2mm;
+    padding: 1.6mm 2.4mm;
+  }
+  #locusInvestorBrief .brief-source-list strong { display: block; color: #0f1d2e; }
+  #locusInvestorBrief .brief-source-list span { display: block; color: #5b6e7b; }
+  #locusInvestorBrief .brief-disclaimer { border-top: .5pt solid #d8dfe4; padding-top: 2mm; margin-top: 1.5mm !important; font-size: 6.2pt !important; line-height: 1.45; }
+  #locusInvestorBrief .brief-evidence { margin: 0 0 4.5mm; }
+  #locusInvestorBrief .brief-evidence pre { font-family: Consolas, monospace !important; font-size: 6.8pt; line-height: 1.5; padding: 3.5mm; border: .5pt solid #d8dfe4; border-radius: 1.5mm; background: #f4f6f8; }
 }

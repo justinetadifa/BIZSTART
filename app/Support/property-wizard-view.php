@@ -292,6 +292,13 @@ $pwSectionIcons = [
                   </label>
                   <p class="pw-rent-summary" data-lease-price-summary role="status">Enter rent and choose how it is billed.</p>
                 </div>
+                <?php if ($pwUserRole === 'seller'): ?>
+                <div class="pw-field pw-full zlv-broker-control zlv-broker-pricing-strip">
+                  <button type="button" class="pw-button pw-button-light pw-button-small" data-open-broker-land-values aria-haspopup="dialog">Look up official BIR zonal value</button>
+                  <small class="pw-muted">Asking price stays separate from BIR DO 045-2019 zonal values.</small>
+                  <span data-broker-land-value-label role="status"></span>
+                </div>
+                <?php endif; ?>
               </div>
             </article>
 
