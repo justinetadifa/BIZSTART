@@ -38,54 +38,80 @@ body.theme-night .live-properties-dock { --property-surface: var(--map-nav-surfa
 .live-properties-count { display: grid; place-items: center; min-width: 22px; min-height: 22px; padding-inline: 5px; border: 0; border-radius: 99px; background: rgb(255 255 255 / 22%); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .live-properties-count[hidden], .live-properties-panel[hidden] { display: none; }
 
-#map-scout-toggle,
-#map-bir-toggle,
-#map-hazards-toggle {
+.map-lens-bar {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 6px 11px;
+  gap: 2px;
+  min-height: 38px;
+  padding: 3px;
   border: 1px solid var(--property-rule);
   border-radius: 999px;
-  color: var(--map-nav-ink);
   background: var(--property-surface);
   box-shadow: inset 0 1px var(--map-nav-sheen), var(--map-nav-shadow);
-  font-size: 13px;
+}
+
+#map-scout-toggle,
+#map-bir-toggle,
+#map-hazards-toggle,
+#map-satellite-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--map-nav-ink);
+  background: transparent;
+  box-shadow: none;
+  font-size: 12.5px;
   font-weight: 700;
+  letter-spacing: -.015em;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
 #map-scout-toggle svg,
 #map-bir-toggle svg,
-#map-hazards-toggle svg { color: var(--map-nav-accent); }
-#map-scout-toggle:is(:hover, [aria-pressed='true'], [aria-expanded='true']),
+#map-hazards-toggle svg,
+#map-satellite-toggle svg { color: var(--map-nav-accent); width: 15px; height: 15px; }
+#map-scout-toggle:hover,
 #map-bir-toggle:hover,
-#map-hazards-toggle:hover { background: var(--map-nav-hover); }
+#map-hazards-toggle:hover,
+#map-satellite-toggle:hover { background: var(--map-nav-hover); }
+#map-scout-toggle:is([aria-pressed='true'], [aria-expanded='true']) {
+  background: var(--map-nav-selected);
+  color: var(--map-nav-selected-ink);
+  box-shadow: var(--map-nav-selected-shadow);
+}
 body #map-bir-toggle[aria-pressed='true'],
 body #map-bir-toggle.is-active {
   background: #0f1d2e;
-  border-color: #0f1d2e;
   color: #ffffff;
-  box-shadow: 0 3px 12px rgb(15 29 46 / 28%);
+  box-shadow: 0 2px 8px rgb(15 29 46 / 26%);
 }
 body #map-bir-toggle[aria-pressed='true'] svg,
 body #map-bir-toggle.is-active svg { color: #f4be55; }
 body #map-hazards-toggle[aria-pressed='true'],
 body #map-hazards-toggle.is-active {
   background: #1d3557;
-  border-color: #1d3557;
   color: #ffffff;
-  box-shadow: 0 3px 12px rgb(29 53 87 / 30%);
+  box-shadow: 0 2px 8px rgb(29 53 87 / 28%);
 }
 body #map-hazards-toggle[aria-pressed='true'] svg,
 body #map-hazards-toggle.is-active svg { color: #fbbf24; }
+body #map-satellite-toggle[aria-pressed='true'],
+body #map-satellite-toggle.is-active {
+  background: #0f5c4d;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgb(15 92 77 / 30%);
+}
+body #map-satellite-toggle[aria-pressed='true'] svg,
+body #map-satellite-toggle.is-active svg { color: #7ef0d6; }
 body.theme-night #map-bir-toggle[aria-pressed='true'],
 body.theme-night #map-bir-toggle.is-active {
   background: #9e1b22;
-  border-color: #d65b67;
   color: #ffffff;
 }
 body.theme-night #map-bir-toggle[aria-pressed='true'] svg,
@@ -93,11 +119,17 @@ body.theme-night #map-bir-toggle.is-active svg { color: #ffe2a4; }
 body.theme-night #map-hazards-toggle[aria-pressed='true'],
 body.theme-night #map-hazards-toggle.is-active {
   background: #1e40af;
-  border-color: #60a5fa;
   color: #ffffff;
 }
 body.theme-night #map-hazards-toggle[aria-pressed='true'] svg,
 body.theme-night #map-hazards-toggle.is-active svg { color: #fde68a; }
+body.theme-night #map-satellite-toggle[aria-pressed='true'],
+body.theme-night #map-satellite-toggle.is-active {
+  background: #147a66;
+  color: #ffffff;
+}
+body.theme-night #map-satellite-toggle[aria-pressed='true'] svg,
+body.theme-night #map-satellite-toggle.is-active svg { color: #a7f3d0; }
 
 .live-properties-panel {
   position: absolute;
@@ -362,12 +394,11 @@ body .live-property-map-popup .maplibregl-popup-content { padding-right: 32px !i
 @supports (backdrop-filter: blur(1px)) {
   @media (prefers-reduced-transparency: no-preference) {
     .live-properties-panel,
-    #map-scout-toggle:not(:hover, [aria-pressed='true'], [aria-expanded='true']),
-    #map-bir-toggle:not(:hover, [aria-pressed='true'], .is-active),
-    #map-hazards-toggle:not(:hover, [aria-pressed='true'], .is-active) { background: var(--map-nav-glass, var(--property-surface)); }
-    #map-scout-toggle,
-    #map-bir-toggle,
-    #map-hazards-toggle { backdrop-filter: blur(14px) saturate(135%); }
+    .map-lens-bar {
+      background: var(--map-nav-glass, var(--property-surface));
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+    }
   }
 }
 
@@ -387,7 +418,9 @@ body .live-property-map-popup .maplibregl-popup-content { padding-right: 32px !i
   .city-map-embed .live-properties-dock { top: 144px; }
   .live-properties-panel { padding: 10px; border-radius: 21px; }
   .live-properties-heading h2 { font-size: 19px; }
-  .live-properties-toggle, #map-scout-toggle, #map-bir-toggle, #map-hazards-toggle { min-height: 40px; font-size: 12px; }
+  .live-properties-toggle { min-height: 38px; font-size: 12px; }
+  .map-lens-bar { min-height: 38px; }
+  #map-scout-toggle, #map-bir-toggle, #map-hazards-toggle, #map-satellite-toggle { min-height: 32px; padding: 0 9px; font-size: 12px; }
   .live-property-row-image { width: 38px; height: 38px; flex-basis: 38px; }
   .live-property-popup { gap: 4px; max-height: 43dvh; overflow-y: auto; }
 }
@@ -400,6 +433,7 @@ body .live-property-map-popup .maplibregl-popup-content { padding-right: 32px !i
 }
 
 .map-compact #map .live-properties-dock { position: static; inset: auto; width: auto; max-width: none; flex: none; }
+.map-compact #map .map-lens-bar { display: none; }
 .map-compact #map .live-properties-panel {
   position: absolute;
   top: calc(100% + 8px);

@@ -20,8 +20,25 @@ const VERIFIED_LANDMARKS = [
     bearing: -22,
     heightNote: 'Illustrative civic model (~13.5 m cornice; OSM footprint fallback 5 m estimated)',
     verification: 'Verified via packaged OSM footprint (46 × 34 m) & POI [120.317336, 16.616788]; exterior modeled after Wikimedia Commons photo (Jan 2024).',
-    summary: 'Modern civic headquarters facing Lion’s Park & City Plaza, featuring twin teal-green glass curtain wings, silver-clad central balcony portal with white balustrade, circular city seal, overhanging white cornice, Jose Rizal monument, and 5 flagpoles.',
+    summary: 'Modern civic headquarters facing San Fernando City Fountain & City Plaza, featuring twin teal-green glass curtain wings, silver-clad central balcony portal with white balustrade, circular city seal, overhanging white cornice, Jose Rizal monument, and 5 flagpoles.',
     kind: 'cityhall'
+  },
+  {
+    id: 'sf-city-fountain',
+    name: 'San Fernando City Fountain',
+    shortName: 'City Fountain',
+    category: 'Civic Plaza & Water Feature',
+    lng: 120.317092,
+    lat: 16.616290,
+    rotDeg: -11.5,
+    excludeRadiusM: 45,
+    zoom: 18.0,
+    pitch: 58,
+    bearing: -24,
+    heightNote: 'Illustrative civic plaza & dancing fountain model (~5.8 m peak water jet; aligned to z18 aerial satellite footprint)',
+    verification: 'Anchored to verified z18 Esri World Imagery aerial footprint [120.317092, 16.616290] across Francisco Ortega Hwy from City Hall.',
+    summary: 'Modernized San Fernando City Plaza interactive dancing fountain and curved white amphitheater directly across from City Hall, featuring a sculpted winged travertine promenade, 11 m circular illuminated water basin, choreographed multi-ring water jets, and night light show.',
+    kind: 'fountain'
   },
   {
     id: 'la-union-capitol',
@@ -165,8 +182,8 @@ const VERIFIED_LANDMARKS = [
     pitch: 58,
     bearing: 24,
     heightNote: 'OSM footprint (284 × 166 m, h=8 m) + drone-matched coastal wave fins, shell canopies, skylights, rooftop parking & cinema block (~16.8 m)',
-    verification: 'Verified via packaged seam-stitched OSM footprint & POI [120.322614, 16.625701] along Diversion Rd, Brgy. Biday; exterior matched to aerial drone photo.',
-    summary: 'Flagship coastal mall featuring multicolor undulating ocean-wave vertical fins, crisp white SM medallion prow, 5 turquoise shell shade canopies, cantilevered glass corner pavilion, reflection fountain, curved riverfront louvered wing, circular roof skylights, elevated rooftop parking deck, and rear butter-cream cinema multiplex.',
+    verification: 'Verified via packaged seam-stitched OSM footprint & POI [120.322614, 16.625701] along Diversion Rd, Brgy. Biday (opened Oct 17, 2025); exterior matched to aerial drone photo.',
+    summary: 'Flagship coastal mall (opened October 17, 2025) featuring multicolor undulating ocean-wave vertical fins, crisp white SM medallion prow, 5 turquoise shell shade canopies, cantilevered glass corner pavilion, reflection fountain, curved riverfront louvered wing, circular roof skylights, elevated rooftop parking deck, and rear butter-cream cinema multiplex.',
     kind: 'smmall'
   },
   {
@@ -450,6 +467,9 @@ const VERIFIED_LANDMARKS = [
     tealGlassHi: [0.26, 0.62, 0.64],
     civicNavy: [0.14, 0.28, 0.49],  // City of San Fernando official seal blue
     bronze: [0.64, 0.51, 0.30],  // Jose Rizal bronze monument
+    fountainWater: [0.14, 0.56, 0.74],  // Modern San Fernando City Fountain deep cerulean basin
+    fountainWaterHi: [0.26, 0.74, 0.88],  // Sunlit turquoise-aquamarine fountain water surface
+    fountainFoam: [0.88, 0.97, 1.00],  // Crisp white aerated fountain spray ring
     cathRoof: [0.57, 0.64, 0.73],  // Cathedral cool architectural roof
     brickLouver: [0.58, 0.27, 0.23],  // Cathedral bell-tower vertical brick-red louver slit
     crimsonDot: [0.76, 0.24, 0.22],  // Cathedral Sacred Heart emblem / Chinese pillars
@@ -2436,6 +2456,8 @@ const VERIFIED_LANDMARKS = [
 
   // Footprint exclusion zones for city-buildings.js (suppresses generic box extrusion only; picking stays 100% intact!)
   const SCULPTED_FOOTPRINT_EXCLUSIONS = [
+    // Modernized San Fernando City Fountain & People's Park amphitheater deck
+    { lng: 120.317092, lat: 16.616290, radiusM: 22 },
     // Provincial Capitol, Hospitals & UCC full envelopes
     { lng: 120.318360, lat: 16.612973, radiusM: 46 },
     { lng: 120.320359, lat: 16.588327, radiusM: 72 },
@@ -2580,9 +2602,113 @@ const VERIFIED_LANDMARKS = [
     return m;
   }
 
+  /* =========================================================================
+   * 3B. SAN FERNANDO CITY FOUNTAIN & AMPHITHEATER — Modernized People's Park Water Feature
+   *     Anchored to exact z18 aerial satellite footprint [120.317092, 16.616290] across from City Hall
+   * ========================================================================= */
+  function buildCityFountain(rotDeg) {
+    const m = new MeshBuilder(rotDeg);
+
+    // 1. Winged bright-white marble/travertine plaza promenade deck (38.0 × 17.0 m, matching z18 aerial footprint)
+    m.box(0, 0, 0.0, 39.2, 18.0, 0.14, PAL.doveGrey, PAL.plinth, false);
+    m.box(0, 0, 0.14, 37.8, 16.8, 0.22, PAL.alabaster, PAL.pureWhite, false);
+    // Subtle raised architectural promenade border strips & east/west terraced seating wings
+    for (const side of [-1, 1]) {
+      m.box(side * 15.6, 0.4, 0.36, 6.2, 14.2, 0.18, PAL.pureWhite, PAL.alabaster, false);
+      // Curved-step landscaped planter islands with manicured low hedges flanking the deck
+      m.box(side * 15.8, 4.6, 0.54, 4.4, 3.0, 0.42, PAL.pureWhite, PAL.doveGrey, false);
+      m.box(side * 15.8, 4.6, 0.96, 3.7, 2.3, 0.36, PAL.treeLeafB, PAL.treeLeafA, false);
+      m.box(side * 15.8, -4.4, 0.54, 4.4, 3.0, 0.42, PAL.pureWhite, PAL.doveGrey, false);
+      m.box(side * 15.8, -4.4, 0.96, 3.7, 2.3, 0.36, PAL.treeLeafA, PAL.treeLeafB, false);
+      // Marble seating benches facing the circular fountain basin
+      m.box(side * 9.8, 0.0, 0.36, 1.05, 6.4, 0.52, PAL.pureWhite, PAL.warmCream, false);
+    }
+    // North grand civic entry steps facing Francisco Ortega Highway & San Fernando City Hall
+    for (let s = 0; s < 3; s++) {
+      m.box(0, 8.7 + s * 0.58, 0.02 + (2 - s) * 0.10, 15.0 + s * 1.4, 0.62, 0.12, PAL.alabaster, PAL.pureWhite, false);
+    }
+
+    // 2. Square inner marble coping frame (13.6 × 13.6 m) enclosing the 11 m circular dancing fountain basin
+    m.box(0, 0, 0.36, 13.8, 13.8, 0.18, PAL.doveGrey, PAL.pureWhite, false);
+    // Shimmering cerulean-aquamarine circular water pool recessed cleanly inside the raised marble coping lip (r = 5.28 m)
+    m.prism(0, 0, 0.54, 5.32, 0.64, 5.28, 24, PAL.fountainWater, PAL.fountainWaterHi, 0, false);
+    // True hollow 24-segment circular raised white marble coping rim surrounding the water pool (r = 5.25..5.72 m, z = 0.54..0.84 m)
+    const rimSegs = 24;
+    const rIn = 5.22, rOut = 5.74, zBot = 0.54, zTop = 0.84;
+    for (let i = 0; i < rimSegs; i++) {
+      const a0 = (i / rimSegs) * Math.PI * 2;
+      const a1 = ((i + 1) / rimSegs) * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0);
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const oi0 = [c0 * rOut, s0 * rOut, zBot], oi1 = [c1 * rOut, s1 * rOut, zBot];
+      const ot0 = [c0 * rOut, s0 * rOut, zTop], ot1 = [c1 * rOut, s1 * rOut, zTop];
+      const it0 = [c0 * rIn, s0 * rIn, zTop], it1 = [c1 * rIn, s1 * rIn, zTop];
+      const ib0 = [c0 * rIn, s0 * rIn, zBot], ib1 = [c1 * rIn, s1 * rIn, zBot];
+      m.quad(oi0, oi1, ot1, ot0, PAL.pureWhite, true);
+      m.quad(ot0, ot1, it1, it0, PAL.alabaster, false);
+      m.quad(it0, it1, ib1, ib0, PAL.doveGrey, false);
+      m.edge(ot0, ot1);
+      m.edge(it0, it1);
+    }
+    // Concentric aerated water foam rings cleanly layered above water surface (z = 0.66..0.72 m)
+    m.prism(0, 0, 0.64, 4.18, 0.67, 4.02, 24, PAL.fountainFoam, PAL.fountainFoam, 0, false);
+    m.prism(0, 0, 0.65, 3.84, 0.69, 3.82, 24, PAL.fountainWaterHi, PAL.fountainWaterHi, 0, false);
+    m.prism(0, 0, 0.66, 2.28, 0.71, 2.12, 20, PAL.fountainFoam, PAL.fountainFoam, 0, false);
+    m.prism(0, 0, 0.67, 1.94, 0.73, 1.92, 20, PAL.fountainWater, PAL.fountainWaterHi, 0, false);
+    // Central sculpted multi-tier granite fountain centerpiece & brushed bronze crown nozzle
+    m.prism(0, 0, 0.62, 1.24, 0.96, 1.06, 16, PAL.alabaster, PAL.pureWhite, 0, true);
+    m.prism(0, 0, 0.96, 0.76, 1.28, 0.56, 12, PAL.doveGrey, PAL.pureWhite, 0, true);
+    m.prism(0, 0, 1.28, 0.30, 1.56, 0.18, 10, PAL.bronze, PAL.templeGold, 0, false);
+    // 12 outer ring & 8 inner ring brushed-steel fountain jet nozzles
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      m.prism(Math.cos(a) * 4.05, Math.sin(a) * 4.05, 0.64, 0.14, 0.86, 0.08, 6, PAL.silverTrim, PAL.silverPanel, 0, false);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      m.prism(Math.cos(a) * 2.15, Math.sin(a) * 2.15, 0.66, 0.16, 0.94, 0.09, 6, PAL.silverTrim, PAL.silverPanel, 0, false);
+    }
+
+    // 3. Four architectural plaza light columns framing the square fountain promenade
+    for (const sx of [-10.2, 10.2]) {
+      for (const sy of [-6.4, 6.4]) {
+        m.box(sx, sy, 0.36, 0.92, 0.92, 0.62, PAL.doveGrey, PAL.pureWhite, false);
+        m.prism(sx, sy, 0.98, 0.20, 3.65, 0.14, 8, PAL.pureWhite, PAL.silverPanel, 0, true);
+        m.prism(sx, sy, 3.65, 0.36, 4.18, 0.28, 8, PAL.templeGold, PAL.pureWhite, 0, false);
+      }
+    }
+
+    // 4. Sweeping curved pure-white south amphitheater terrace overlooking City Plaza (matching z18 aerial arc!)
+    const arcSegs = 7;
+    const spanX = 33.6;
+    for (let i = 0; i < arcSegs; i++) {
+      const t0 = -1 + (2 * i) / arcSegs;
+      const t1 = -1 + (2 * (i + 1)) / arcSegs;
+      const tm = (t0 + t1) * 0.5;
+      const segW = (spanX / arcSegs) + 0.38;
+      const cx = tm * (spanX * 0.5);
+      const curveY = -11.4 - 2.4 * (1 - tm * tm);
+      // 3 stepped white marble amphitheater seating rows facing south toward City Plaza
+      for (let tier = 0; tier < 3; tier++) {
+        m.box(cx, curveY - tier * 1.02, 0.08, segW, 1.08, 0.34 + (2 - tier) * 0.34, PAL.pureWhite, PAL.alabaster, tier === 0);
+      }
+      // Crisp bright-white sculpted amphitheater crest canopy / parapet band visible from above
+      m.box(cx, curveY + 0.85, 1.08, segW, 1.35, 0.36, PAL.doveGrey, PAL.pureWhite, true);
+      m.box(cx, curveY + 0.85, 1.44, segW * 0.96, 1.55, 0.18, PAL.pureWhite, PAL.pureWhite, false);
+    }
+
+    // 5. Restrained sculptural shade trees tucked neatly outside the east & west wing verges
+    addScaleTree(m, 21.6, 1.8, 0.96, PAL.treeLeafA);
+    addScaleTree(m, 21.2, -6.2, 0.92, PAL.treeLeafC);
+    addScaleTree(m, -21.4, -2.5, 0.90, PAL.treeLeafB);
+
+    return m;
+  }
+
   function buildLandmarkMesh(lm) {
     switch (lm.kind) {
       case 'cityhall': return buildCityHall(lm.rotDeg);
+      case 'fountain': return buildCityFountain(lm.rotDeg);
       case 'capitol': return buildProvincialCapitol(lm.rotDeg);
       case 'cathedral': return buildCathedral(lm.rotDeg);
       case 'plaza': return buildCityPlaza(lm.rotDeg);

@@ -132,18 +132,24 @@ ob_start();
             <span class="live-properties-label-short" aria-hidden="true">Properties</span>
             <span class="live-properties-count" data-live-property-count hidden></span>
           </button>
-          <button type="button" id="map-scout-toggle" class="map-scout-toggle" aria-pressed="false" aria-controls="side-panel" aria-label="Market Scout">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>
-            <span>Scout</span>
-          </button>
-          <button type="button" id="map-bir-toggle" class="map-bir-toggle" aria-pressed="false" title="Toggle official BIR DO 045-2019 barangay land value lens (V)" aria-label="Toggle BIR DO 045-2019 land values">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 16V9m5 7V5m5 11v-5"/></svg>
-            <span>BIR Values</span>
-          </button>
-          <button type="button" id="map-hazards-toggle" class="map-hazards-toggle" aria-pressed="false" title="Toggle MGB Flood &amp; PHIVOLCS Fault screening overlays (X)" aria-label="Toggle hazard screening overlay">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8.5 8 9.5 4.6-1 8-4.5 8-9.5V7l-8-4Z"/><path d="M12 8.5v4.5m0 3h.01"/></svg>
-            <span>Hazards</span>
-          </button>
+          <div class="map-lens-bar" role="group" aria-label="Map analysis overlays and imagery">
+            <button type="button" id="map-scout-toggle" class="map-scout-toggle" aria-pressed="false" aria-controls="side-panel" aria-label="Market Scout">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>
+              <span>Scout</span>
+            </button>
+            <button type="button" id="map-bir-toggle" class="map-bir-toggle" aria-pressed="false" title="Toggle official BIR DO 045-2019 barangay land value lens (V)" aria-label="Toggle BIR DO 045-2019 land values">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 16V9m5 7V5m5 11v-5"/></svg>
+              <span>BIR Values</span>
+            </button>
+            <button type="button" id="map-hazards-toggle" class="map-hazards-toggle" aria-pressed="false" title="Toggle MGB Flood &amp; PHIVOLCS Fault screening overlays (X)" aria-label="Toggle hazard screening overlay">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8.5 8 9.5 4.6-1 8-4.5 8-9.5V7l-8-4Z"/><path d="M12 8.5v4.5m0 3h.01"/></svg>
+              <span>Hazards</span>
+            </button>
+            <button type="button" id="map-satellite-toggle" class="map-satellite-toggle" aria-pressed="false" title="Toggle up-to-date aerial Satellite 3D Hybrid imagery (S)" aria-label="Toggle Satellite 3D Hybrid imagery">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5a12.5 12.5 0 0 1 0 17M12 3.5a12.5 12.5 0 0 0 0 17"/></svg>
+              <span>Satellite</span>
+            </button>
+          </div>
           <section id="live-properties-panel" class="live-properties-panel" aria-labelledby="live-properties-title" hidden>
             <div class="live-properties-heading">
               <div>
@@ -288,6 +294,7 @@ ob_start();
             <label><input type="checkbox" id="toggle-barangays"> Barangays</label>
             <label><input type="checkbox" id="toggle-bir-lens"> BIR DO 045-2019 values</label>
             <label><input type="checkbox" id="toggle-hazards"> Hazard screening</label>
+            <label><input type="checkbox" id="toggle-satellite"> Satellite 3D imagery</label>
             <label class="legend-street-motion"><input type="checkbox" id="toggle-street-motion" checked> Animate traffic and pedestrians</label>
           </div>
           <div class="legend-display">

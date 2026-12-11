@@ -19,7 +19,7 @@
   const ROOF_WEIGHTS = [0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 6, 6];
   const MATERIAL = ROOF_MATERIALS[0];
   const FULL_LANDMARK_IDS = new Set([
-    'sf-city-hall', 'la-union-capitol', 'st-william-cathedral', 'sf-city-plaza', 'plaza-hotel', 'ma-cho-temple',
+    'sf-city-hall', 'sf-city-fountain', 'la-union-capitol', 'st-william-cathedral', 'sf-city-plaza', 'plaza-hotel', 'ma-cho-temple',
     'sm-city-la-union', 'robinsons-la-union', 'itrmc-hospital', 'lorma-medical', 'bethany-hospital',
     'union-christian-college', 'manna-mall', 'csi-city-mall', 'taskus-la-union',
     'slc-carlatan', 'dmmmsu-mluc', 'la-union-high', 'poro-point-lighthouse', 'sf-airport-terminal'

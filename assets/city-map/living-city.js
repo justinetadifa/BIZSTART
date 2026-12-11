@@ -265,9 +265,9 @@
 
   // Curated Botanical Grove Clusters (strictly inside verified parks, hills, coastal edges & green verges!)
   const BOTANICAL_GROVES = [
-    // Downtown City Plaza & City Hall perimeter botanical shade groves
-    { lng: 120.31712, lat: 16.61612, radiusM: 34, count: 10, palms: 0.35 },
-    { lng: 120.31742, lat: 16.61646, radiusM: 22, count: 6, palms: 0.45 },
+    // Downtown City Plaza south park & City Hall perimeter botanical shade groves (clear of City Fountain deck)
+    { lng: 120.31695, lat: 16.61546, radiusM: 28, count: 8, palms: 0.30 },
+    { lng: 120.31748, lat: 16.61654, radiusM: 18, count: 5, palms: 0.42 },
     // Poro Point Lighthouse & Baywalk coastal palms + Airport greenway
     { lng: 120.28420, lat: 16.61810, radiusM: 64, count: 16, palms: 0.72 },
     { lng: 120.30360, lat: 16.59680, radiusM: 60, count: 12, palms: 0.55 },
@@ -968,6 +968,20 @@
         return false;
       };
 
+      // Keep modernized City Fountain promenade & City Plaza Civic Court clear of random trees
+      const plazaClearZones = [
+        [...toENU(120.317092, 16.616290), 25.0], // San Fernando City Fountain & curved amphitheater
+        [...toENU(120.317080, 16.615800), 22.0]  // City Plaza Civic Auditorium Court
+      ];
+      const isInClearZone = (tx, ty) => {
+        for (let z = 0; z < plazaClearZones.length; z++) {
+          const [zx, zy, zr] = plazaClearZones[z];
+          const dx = tx - zx, dy = ty - zy;
+          if (dx * dx + dy * dy < zr * zr) return true;
+        }
+        return false;
+      };
+
       let fSeed = 918273;
       const fRand = () => { fSeed = (Math.imul(fSeed, 1664525) + 1013904223) >>> 0; return fSeed / 4294967296; };
 
@@ -980,6 +994,7 @@
           const tx = gx + Math.cos(ang) * dist;
           const ty = gy + Math.sin(ang) * dist;
           if (isNearRoad(tx, ty, 13.5)) continue;
+          if (isInClearZone(tx, ty)) continue;
           // Never plant a tree inside (or brushing) a mapped OSM building footprint
           if (foliageObstacleTest) {
             let blocked = false;
@@ -1633,6 +1648,85 @@
               if (p.x < minEx || p.x > maxEx || p.y < minEy || p.y > maxEy) continue;
               const sway = Math.sin(simTime * 1.6 + p.phase) * 0.25;
               emitHuman(p.x, p.y, p.z, p.ux, p.uy, simTime * 1.4 + p.phase, 0.15 + Math.abs(sway) * 0.2, p.shirt, p.pants, p.skin, p.hair, false, false, highDetailHuman);
+            }
+          }
+        }
+
+        // 2B. Animated 3D San Fernando City Fountain Dancing Water Jets & Night Light Show (z >= 15.0)
+        if (zoom >= 15.0) {
+          const [fx, fy] = toENU(120.317092, 16.616290);
+          if (fx >= minEx && fx <= maxEx && fy >= minEy && fy <= maxEy) {
+            const litShow = Math.max(nightFactor, lightingWarmth * 0.55);
+            const showPalette = [
+              [0.22, 0.78, 0.98], // Coastal Cyan-Sapphire
+              [0.98, 0.76, 0.24], // Warm Civic Gold
+              [0.96, 0.34, 0.52], // Coral Rose
+              [0.20, 0.88, 0.68]  // Luminous Turquoise
+            ];
+            const phaseColor = (offset) => {
+              const p = ((simTime * 0.34 + offset) % showPalette.length + showPalette.length) % showPalette.length;
+              const idx0 = Math.floor(p);
+              const idx1 = (idx0 + 1) % showPalette.length;
+              const frac = p - idx0;
+              const c0 = showPalette[idx0], c1 = showPalette[idx1];
+              return [
+                c0[0] + (c1[0] - c0[0]) * frac,
+                c0[1] + (c1[1] - c0[1]) * frac,
+                c0[2] + (c1[2] - c0[2]) * frac
+              ];
+            };
+            const mainHue = phaseColor(0.0);
+            const accentHue = phaseColor(1.5);
+            const waterCol = litShow > 0.15
+              ? [0.68 + mainHue[0] * 0.32, 0.84 + mainHue[1] * 0.16, 0.94 + mainHue[2] * 0.06]
+              : [0.74, 0.92, 0.98];
+            const foamCol = litShow > 0.15
+              ? [0.85 + accentHue[0] * 0.15, 0.90 + accentHue[1] * 0.10, 0.95 + accentHue[2] * 0.05]
+              : [0.95, 0.99, 1.00];
+
+            // Central soaring vertical dancing column (1.5 m -> ~5.6 m)
+            const centerTop = 4.2 + 1.45 * Math.sin(simTime * 2.15);
+            pushOrientedFrustum(fx, fy, 1.48, centerTop, 0.22, 0.22, 0.44, 0.44, 1, 0, waterCol, foamCol, 0);
+            pushOrientedFrustum(fx, fy, centerTop - 0.35, centerTop + 0.52, 0.46, 0.46, 0.18, 0.18, 1, 0, foamCol, foamCol, 0);
+
+            // Inner ring of 8 choreographed arcing dancing water jets (r = 2.15 m)
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              const ux = Math.cos(a), uy = Math.sin(a);
+              const jx = fx + ux * 2.15, jy = fy + uy * 2.15;
+              const jH = 2.15 + 1.15 * Math.sin(simTime * 2.85 - i * 0.785);
+              pushOrientedFrustum(jx, jy, 0.88, 0.88 + jH, 0.12, 0.12, 0.26, 0.26, ux, uy, waterCol, foamCol, -0.35);
+              if (litShow > 0.12) {
+                const ic = phaseColor(i * 0.35);
+                pushGlowDisc(jx, jy, 0.74, 1.35, ic[0], ic[1], ic[2], 0.52 * litShow);
+              }
+            }
+
+            // Outer ring of 12 rhythmic mist jets (r = 4.05 m)
+            for (let i = 0; i < 12; i++) {
+              const a = (i / 12) * Math.PI * 2;
+              const ux = Math.cos(a), uy = Math.sin(a);
+              const jx = fx + ux * 4.05, jy = fy + uy * 4.05;
+              const jH = 1.28 + 0.78 * Math.sin(simTime * 2.35 + i * 0.523);
+              pushOrientedFrustum(jx, jy, 0.82, 0.82 + jH, 0.10, 0.10, 0.21, 0.21, ux, uy, waterCol, foamCol, -0.45);
+            }
+
+            // Dynamic sunlit ripple shimmer (Day) + luminous colorful dancing fountain glow (Golden/Night)
+            const shimmerR = 5.1 + 0.35 * Math.sin(simTime * 3.1);
+            pushGlowDisc(fx, fy, 0.72, shimmerR, mainHue[0], mainHue[1], mainHue[2], litShow > 0.12 ? (0.78 * litShow) : 0.22);
+            pushGlowDisc(fx, fy, centerTop * 0.65, 2.7, accentHue[0], accentHue[1], accentHue[2], litShow > 0.12 ? (0.64 * litShow) : 0.16);
+
+            // 4 illuminated corner plaza light columns (warm golden pools at Golden Hour / Night)
+            if (litShow > 0.12) {
+              const rotRad = -11.5 * Math.PI / 180;
+              const cr = Math.cos(rotRad), sr = Math.sin(rotRad);
+              for (const lx of [-10.2, 10.2]) {
+                for (const ly of [-6.4, 6.4]) {
+                  const wx = fx + lx * cr - ly * sr;
+                  const wy = fy + lx * sr + ly * cr;
+                  pushGlowDisc(wx, wy, 4.15, 3.2, 1.0, 0.84, 0.44, 0.72 * litShow);
+                }
+              }
             }
           }
         }

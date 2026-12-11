@@ -104,6 +104,7 @@ let pendingLinkUid = null;
 let pendingScoutSite = null;
 let draggingScoutSite = null;
 let lightingMode = 'day';
+let satelliteModeActive = false;
 let scout = null;
 let uiWorkspace = 'explore';
 let activeEvidence = null;
@@ -316,6 +317,13 @@ const style = {
       maxzoom: 14,
       attribution: '© <a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://openmaptiles.org">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
     },
+    satelliteImagery: {
+      type: 'raster',
+      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+      tileSize: 256,
+      maxzoom: 18,
+      attribution: 'Imagery © Esri, Maxar, Earthstar Geographics'
+    },
     city: { type: 'geojson', data: cityBoundary },
     cityMask: { type: 'geojson', data: cityOutsideMask },
     botanicalMeadows: { type: 'geojson', data: botanicalMeadowsGeoJSON },
@@ -350,6 +358,21 @@ const style = {
   layers: [
     // Warm travertine architectural urban base (San Fernando urban maquette palette)
     { id: 'land', type: 'background', paint: { 'background-color': '#e6e4dd' } },
+
+    // Live high-resolution aerial Satellite 3D Hybrid imagery (Esri World Imagery, toggleable via Satellite pill / S)
+    {
+      id: 'satellite-imagery',
+      type: 'raster',
+      source: 'satelliteImagery',
+      layout: { visibility: 'none' },
+      paint: {
+        'raster-opacity': 1.0,
+        'raster-fade-duration': 220,
+        'raster-saturation': -0.04,
+        'raster-contrast': 0.05,
+        'raster-brightness-max': 1.0
+      }
+    },
 
     // Subtle desaturated coastal sage-olive relief contours strictly for upland slopes & greenbelts
     {
@@ -1117,14 +1140,15 @@ const style = {
         'symbol-sort-key': ['match', ['get', 'shortName'],
           'City Hall', 0,
           'Provincial Capitol', 1,
-          'Cathedral', 2,
-          'City Plaza', 3,
-          'Ma-Cho Temple', 4,
-          'Public Market', 5,
-          'Old Market', 6,
-          'SM City', 7,
-          'Robinsons', 8,
-          'CSI Mall', 9,
+          'City Fountain', 2,
+          'Cathedral', 3,
+          'City Plaza', 4,
+          'Ma-Cho Temple', 5,
+          'Public Market', 6,
+          'Old Market', 7,
+          'SM City', 8,
+          'Robinsons', 9,
+          'CSI Mall', 10,
           12
         ],
         'text-max-width': 11,
@@ -1689,8 +1713,12 @@ function applyLightingFrame(w, n = currentNight) {
     setPaint('roads-center-secondary', 'line-color', dayMix('#f5f4ee', '#f2e9d6', '#607696'));
     setPaint('roads-center-major', 'line-color', dayMix('#f0c44d', '#f5bd45', '#f5c556'));
 
-    // Crisp label contrast in both Day Mode and Night Mode
-    const isDarkText = n >= 0.45;
+    // Crisp label contrast in Day Mode, Night Mode, and Satellite 3D Hybrid Mode
+    const isDarkText = n >= 0.45 || satelliteModeActive;
+    if (satelliteModeActive) {
+      setPaint('satellite-imagery', 'raster-brightness-max', Math.max(0.46, 1.0 - n * 0.48));
+      setPaint('satellite-imagery', 'raster-saturation', -0.04 - n * 0.14);
+    }
     setPaint('landmark-labels', 'text-color', isDarkText ? '#f5ecd5' : '#0f1d2e');
     setPaint('landmark-labels', 'text-halo-color', isDarkText ? 'rgba(9,16,30,0.92)' : 'rgba(255,255,255,0.98)');
     setPaint('community-names', 'text-color', isDarkText ? '#e6eefb' : '#1b2836');
@@ -4302,6 +4330,7 @@ if (cityMapEmbed.enabled && mapMoreToggle) {
     [byId('map-scout-toggle'), floatingBar, byId('fs-theme-btn')],
     ...(byId('map-bir-toggle') ? [[byId('map-bir-toggle'), floatingBar, byId('fs-theme-btn')]] : []),
     ...(byId('map-hazards-toggle') ? [[byId('map-hazards-toggle'), floatingBar, byId('fs-theme-btn')]] : []),
+    ...(byId('map-satellite-toggle') ? [[byId('map-satellite-toggle'), floatingBar, byId('fs-theme-btn')]] : []),
     [byId('orbit-cw'), floatingBar],
     [byId('fs-exit-btn'), byId('map-mobile-dismiss')],
   ].map(([control, container, before]) => ({ control, container, before, parent: control.parentNode, next: control.nextSibling }));
@@ -4326,7 +4355,7 @@ if (cityMapEmbed.enabled && mapMoreToggle) {
   });
   mapMorePanel.addEventListener('click', event => {
     const control = event.target.closest('button');
-    if (!['downtown', 'city', 'tilt', 'fs-show-panel-btn', 'map-scout-toggle', 'map-bir-toggle', 'map-hazards-toggle'].includes(control?.id)) return;
+    if (!['downtown', 'city', 'tilt', 'fs-show-panel-btn', 'map-scout-toggle', 'map-bir-toggle', 'map-hazards-toggle', 'map-satellite-toggle'].includes(control?.id)) return;
     setMapMoreOpen(false, byId('side-panel').inert);
     if (!byId('side-panel').inert) byId('sheet-toggle').focus({ preventScroll: true });
   });
@@ -4365,6 +4394,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'l') setLightingMode(nextLightingMode());
   else if (k === 'v') { e.preventDefault(); setBirLens(!birLensActive); }
   else if (k === 'x') { e.preventDefault(); setHazardLens(!hazardLensActive); }
+  else if (k === 's') { e.preventDefault(); setSatelliteMode(!satelliteModeActive); }
   else if (k === 'c') byId('city').click();
 });
 
@@ -4774,6 +4804,70 @@ if (byId('map-hazards-toggle')) {
   byId('map-hazards-toggle').onclick = () => setHazardLens(!hazardLensActive);
 }
 
+// =========================================================================
+// LIVE SATELLITE 3D HYBRID BASEMAP (UP-TO-DATE AERIAL IMAGERY + 3D MODELS)
+// =========================================================================
+const SATELLITE_HIDDEN_GROUND_LAYERS = [
+  'botanical-meadows', 'botanical-woodlands', 'farmland', 'woods', 'civic-greens',
+  'urban-commercial', 'campus-grounds', 'beaches', 'grass-parks', 'parks', 'pitches',
+  'sea', 'sea-shallow-rim', 'sea-shoreline', 'rivers',
+  'aeroway-ground', 'aeroway-apron', 'aeroway-taxiway', 'aeroway-taxiway-center',
+  'aeroway-runway-casing', 'aeroway-runway', 'aeroway-runway-center',
+  'roads-sidewalk-minor', 'roads-sidewalk-major', 'roads-bridge-parapet', 'roads-crosswalks'
+];
+const SATELLITE_HYBRID_ROAD_LAYERS = [
+  'roads-surface-path', 'roads-surface-service', 'roads-surface-minor',
+  'roads-surface-tertiary', 'roads-surface-secondary', 'roads-surface-major'
+];
+
+function setSatelliteMode(enabled) {
+  satelliteModeActive = Boolean(enabled);
+  document.body.classList.toggle('map-satellite', satelliteModeActive);
+  const chk = byId('toggle-satellite');
+  if (chk) chk.checked = satelliteModeActive;
+  const pill = byId('map-satellite-toggle');
+  if (pill) {
+    pill.setAttribute('aria-pressed', String(satelliteModeActive));
+    pill.classList.toggle('is-active', satelliteModeActive);
+  }
+
+  const applySat = () => {
+    setLayersVisibility(['satellite-imagery'], satelliteModeActive);
+    setLayersVisibility(SATELLITE_HIDDEN_GROUND_LAYERS, !satelliteModeActive);
+    for (const id of SATELLITE_HYBRID_ROAD_LAYERS) {
+      if (map.getLayer(id)) map.setPaintProperty(id, 'line-opacity', satelliteModeActive ? 0.24 : 1.0);
+    }
+    if (map.getLayer('roads-center-secondary')) {
+      map.setPaintProperty('roads-center-secondary', 'line-opacity', satelliteModeActive
+        ? 0.28
+        : ['interpolate', ['linear'], ['zoom'], 14.2, 0.38, 16, 0.78]);
+    }
+    if (map.getLayer('roads-center-major')) {
+      map.setPaintProperty('roads-center-major', 'line-opacity', satelliteModeActive
+        ? 0.56
+        : ['interpolate', ['linear'], ['zoom'], 12.5, 0.48, 15.5, 0.90]);
+    }
+    if (map.getLayer('satellite-imagery')) {
+      map.setPaintProperty('satellite-imagery', 'raster-brightness-max', Math.max(0.46, 1.0 - currentNight * 0.48));
+    }
+    applyLightingFrame(currentWarmth, currentNight);
+  };
+  if (map.getLayer('satellite-imagery')) applySat();
+  else map.once('style.load', applySat);
+
+  setStatus(satelliteModeActive
+    ? 'Satellite 3D Hybrid active — streaming latest Esri aerial imagery beneath San Fernando 3D landmarks & buildings.'
+    : 'Architectural 3D City Map active.');
+  window.dispatchEvent(new CustomEvent('locus:satellite-mode-changed', { detail: { active: satelliteModeActive } }));
+}
+
+if (byId('toggle-satellite')) {
+  byId('toggle-satellite').onchange = e => setSatelliteMode(e.target.checked);
+}
+if (byId('map-satellite-toggle')) {
+  byId('map-satellite-toggle').onclick = () => setSatelliteMode(!satelliteModeActive);
+}
+
 // Offline JSON / CSV official thesis data loader
 byId('official-file').onchange = async e => {
   const file = e.target.files && e.target.files[0];
@@ -4873,6 +4967,8 @@ window.LOCUS_SF = {
   getBirStatus: () => ({ active: birLensActive, joinedBarangays: birJoinedCount, summary: birAtlasData?.summary || null }),
   setHazardLens,
   getHazardStatus: () => ({ active: hazardLensActive, zoneCount: hazardGeoData?.features?.length || 0 }),
+  setSatelliteMode,
+  getSatelliteStatus: () => ({ active: satelliteModeActive }),
   setFullscreen: setFullscreenMap,
   toggleFullscreen: () => setFullscreenMap(!isFullscreenMap),
   setPanelHidden,

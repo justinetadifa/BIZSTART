@@ -42,7 +42,7 @@
       id: 'downtown-cbd',
       title: 'Downtown Commercial Core',
       tag: 'CBD Prime',
-      sub: 'City Hall \u00b7 Quezon Ave \u00b7 Old Market',
+      sub: 'City Hall \u00b7 City Fountain \u00b7 Old Market',
       center: [120.3171, 16.6166],
       zoom: 17.2,
       pitch: 58,
@@ -84,13 +84,19 @@
     }
   ];
 
-  // Curated 9-stop Guided Helicopter Tour with real-time lighting transitions
+  // Curated 10-stop Guided Helicopter Tour with real-time lighting transitions
   const TOUR_STOPS = [
     {
       id: 'sf-city-hall',
       lighting: 'day',
       lightingLabel: 'DAYLIGHT',
-      note: 'Modern civic headquarters facing City Plaza and the heart of downtown San Fernando.'
+      note: 'Modern civic headquarters facing San Fernando City Fountain and the heart of downtown.'
+    },
+    {
+      id: 'sf-city-fountain',
+      lighting: 'day',
+      lightingLabel: 'DAYLIGHT',
+      note: 'Modernized City Plaza dancing fountain, winged travertine deck, and curved white amphitheater.'
     },
     {
       id: 'st-william-cathedral',
