@@ -609,6 +609,18 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
 .sw-park { background: #4eb274; border-radius: 3px; }
 .sw-beach { background: #eadfc3; border: 1px solid #cbbd98; border-radius: 3px; }
 .sw-limit { width: 14px; height: 0; border-top: 2px dashed #275178; border-radius: 0; }
+.sw-bir-1 { background: #efe6cf; border: 1px solid #c9ba94; border-radius: 3px; }
+.sw-bir-2 { background: #e8c88b; border-radius: 3px; }
+.sw-bir-3 { background: #df975a; border-radius: 3px; }
+.sw-bir-4 { background: #cc5e45; border-radius: 3px; }
+.sw-bir-5 { background: #9e1b22; border-radius: 3px; }
+.legend-bir { margin: 6px 0 8px; padding-top: 6px; border-top: 1px solid rgba(22, 44, 64, 0.1); }
+.legend-bir[hidden], .legend-hazards[hidden] { display: none; }
+.legend-hazards { margin: 6px 0 8px; padding-top: 6px; border-top: 1px solid rgba(22, 44, 64, 0.1); }
+.sw-haz-flood-high { background: rgba(37, 99, 235, 0.72); border: 1.5px solid #1d4ed8; border-radius: 3px; }
+.sw-haz-flood-low { background: rgba(96, 165, 250, 0.42); border: 1px solid #0284c7; border-radius: 3px; }
+.sw-haz-fault-high { background: rgba(225, 29, 72, 0.56); border: 1.5px dashed #be123c; border-radius: 3px; }
+.sw-haz-fault-low { background: rgba(16, 185, 129, 0.30); border: 1px dashed #059669; border-radius: 3px; }
 
 .legend-toggles {
   display: flex;
@@ -2841,10 +2853,10 @@ body.map-fullscreen .orbit-fs-btn .fs-exit-ico { display: block; color: var(--cy
   max-width: 332px;
   font-size: 12px;
   overflow: hidden;
-  transition: width 0.2s var(--ease-ios), border-radius 0.2s var(--ease-ios);
+  transition: width 0.18s var(--ease-ios);
 }
 .map-legend.collapsed {
-  border-radius: var(--radius-pill) !important;
+  border-radius: 20px !important;
 }
 .legend-head {
   display: flex;
@@ -4044,6 +4056,11 @@ select option { background: #141c2b; color: #f1f5fb; }
 
 .city-map-embed body .map-floating-bar .dock-btn {
   display: inline-flex !important;
+}
+
+/* Keep time-of-day lighting solely in the 3-way Sun Dial to avoid duplicate Day/Night controls. */
+.city-map-embed body .map-floating-bar #fs-theme-btn {
+  display: none !important;
 }
 
 .city-map-embed #map-fs-btn {

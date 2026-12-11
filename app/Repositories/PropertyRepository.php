@@ -10,6 +10,7 @@ use App\Support\PropertyAssessment;
 use App\Support\AutomaticPropertyAssessment;
 use App\Support\PropertyNearby;
 use App\Support\PropertyParcel;
+use App\Support\PropertyHazardScreening;
 use App\Support\ZoningLandValueService;
 use InvalidArgumentException;
 use OutOfBoundsException;
@@ -123,7 +124,8 @@ final class PropertyRepository
         $visibility = $this->visibilityCondition(null, $params);
         $statement = $this->pdo->prepare(
             'SELECT p.id, p.name, p.city, p.barangay, p.lat, p.lng, p.area, p.parcel_json, p.category, p.subcategory,
-                    p.type, p.status, p.listing_purpose, p.price, p.lease_price, p.lease_period, p.lease_price_unit, p.image_url
+                    p.type, p.status, p.listing_purpose, p.price, p.price_per_sqm, p.lease_price, p.lease_period,
+                    p.lease_price_unit, p.image_url, p.score, p.zoning_classification, p.corridor
              FROM properties p LEFT JOIN users seller ON seller.id = p.seller_user_id
              WHERE ' . $visibility . ' ORDER BY p.created_at DESC, p.id DESC'
         );
@@ -163,6 +165,19 @@ final class PropertyRepository
                 ? reset($prices)
                 : 'Sale: ' . $prices['Sale price'] . ' · Lease: ' . $prices['Lease price'];
             $area = $this->effectiveAreaHectares($row);
+            $areaSqm = $area !== null && is_finite($area) && $area > 0 ? round($area * 10000, 2) : null;
+            $salePrice = float_or_null($row['price']);
+            $storedPps = float_or_null($row['price_per_sqm']);
+            $pricePerSqm = null;
+            if ($purpose !== 'lease') {
+                if ($salePrice !== null && $salePrice > 0 && $areaSqm !== null && $areaSqm > 0) {
+                    $pricePerSqm = round($salePrice / $areaSqm, 2);
+                } elseif ($storedPps !== null && $storedPps > 0) {
+                    $pricePerSqm = round($storedPps, 2);
+                }
+            }
+            $mceScore = float_or_null($row['score']);
+            $hazardEval = PropertyHazardScreening::evaluate($hasPoint ? $lat : null, $hasPoint ? $lng : null, $boundary);
             $listings[] = [
                 'id' => (int) $row['id'],
                 'title' => (string) $row['name'],
@@ -171,12 +186,32 @@ final class PropertyRepository
                 'latitude' => $hasPoint ? $lat : null,
                 'longitude' => $hasPoint ? $lng : null,
                 'boundary' => $boundary,
-                'area_sqm' => $area !== null && is_finite($area) && $area > 0 ? round($area * 10000, 2) : null,
+                'has_boundary' => $boundary !== null,
+                'area_sqm' => $areaSqm,
                 'category' => string_or_null($row['category']) ?? $row['type'],
                 'subcategory' => string_or_null($row['subcategory']),
                 'status' => (string) $row['status'],
                 'purpose' => $purpose,
                 'price_text' => $priceText,
+                'price_per_sqm' => $pricePerSqm,
+                'zoning_classification' => string_or_null($row['zoning_classification']),
+                'corridor' => string_or_null($row['corridor']),
+                'mce_score' => $mceScore !== null && $mceScore > 0 ? round($mceScore, 1) : null,
+                'hazards' => [
+                    'flood' => [
+                        'status' => (string) ($hazardEval['flood']['status'] ?? 'not_assessed'),
+                        'badge' => (string) ($hazardEval['flood']['badge'] ?? 'NOT ASSESSED'),
+                        'source' => (string) ($hazardEval['flood']['source'] ?? ''),
+                        'reference' => $hazardEval['flood']['reference'] ?? null,
+                    ],
+                    'fault' => [
+                        'status' => (string) ($hazardEval['fault']['status'] ?? 'not_assessed'),
+                        'badge' => (string) ($hazardEval['fault']['badge'] ?? 'NOT ASSESSED'),
+                        'proximity' => (string) ($hazardEval['fault']['proximity'] ?? ''),
+                        'source' => (string) ($hazardEval['fault']['source'] ?? ''),
+                        'reference' => $hazardEval['fault']['reference'] ?? null,
+                    ],
+                ],
                 'image_url' => (string) $row['image_url'],
             ];
         }

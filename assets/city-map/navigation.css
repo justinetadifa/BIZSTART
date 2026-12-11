@@ -10,19 +10,19 @@
 body {
   --map-ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", 'DM Sans', 'Segoe UI', system-ui, sans-serif;
   --map-nav-surface: #ffffff;
-  --map-nav-glass: rgb(255 255 255 / 84%);
-  --map-nav-ink: #1d1d1f;
-  --map-nav-muted: #6e6e73;
-  --map-nav-rule: rgb(0 0 0 / 8%);
-  --map-nav-field: #f2f2f7;
-  --map-nav-hover: #e5e5ea;
+  --map-nav-glass: rgb(255 255 255 / 90%);
+  --map-nav-ink: #0f1d2e;
+  --map-nav-muted: #5b6877;
+  --map-nav-rule: rgb(15 29 46 / 9%);
+  --map-nav-field: #f2f4f7;
+  --map-nav-hover: #e6eaf0;
   --map-nav-accent: #11224d;
   --map-nav-brand: #9e1b22;
   --map-nav-selected: #fff;
-  --map-nav-selected-ink: #1d1d1f;
-  --map-nav-selected-shadow: 0 1px 4px rgb(0 0 0 / 12%), inset 0 0 0 0.5px rgb(0 0 0 / 6%);
-  --map-nav-shadow: 0 4px 18px rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 6%);
-  --map-nav-sheen: rgb(255 255 255 / 82%);
+  --map-nav-selected-ink: #0f1d2e;
+  --map-nav-selected-shadow: 0 1px 4px rgb(15 29 46 / 12%), inset 0 0 0 0.5px rgb(15 29 46 / 8%);
+  --map-nav-shadow: 0 6px 22px -6px rgb(15 29 46 / 16%), 0 1px 3px rgb(15 29 46 / 8%);
+  --map-nav-sheen: rgb(255 255 255 / 88%);
   --map-nav-success: #156b55;
   --map-nav-success-bg: #e1f3eb;
   --map-nav-warm: #97401e;
@@ -534,7 +534,7 @@ body .popup-detail-btn:hover {
   border: 0 !important;
   background: transparent !important;
 }
-.map-compact #map .map-more-panel :is(.dock-btn, #map-scout-toggle, #orbit-cw) {
+.map-compact #map .map-more-panel :is(.dock-btn, #map-scout-toggle, #map-bir-toggle, #map-hazards-toggle, #orbit-cw) {
   display: inline-flex !important;
   justify-content: center;
   align-items: center;
@@ -550,7 +550,10 @@ body .popup-detail-btn:hover {
   white-space: nowrap;
 }
 .map-compact #map .map-more-panel .map-floating-bar > button { background: var(--map-nav-field); box-shadow: none; }
-.map-compact #map .map-more-panel .map-floating-bar > button:is(:hover, .active, [aria-expanded='true'], [aria-pressed='true']) { background: var(--map-nav-hover); }
+.map-compact #map .map-more-panel .map-floating-bar > button:not(#map-bir-toggle, #map-hazards-toggle):is(:hover, .active, [aria-expanded='true'], [aria-pressed='true']) { background: var(--map-nav-hover); }
+.map-compact #map .map-more-panel .map-floating-bar > #map-bir-toggle[aria-pressed='true'] { background: #0f1d2e; color: #ffffff; }
+.map-compact #map .map-more-panel .map-floating-bar > #map-hazards-toggle[aria-pressed='true'] { background: #1d3557; color: #ffffff; }
+.map-compact #map .map-more-panel .map-floating-bar > #orbit-cw { grid-column: 1 / -1; }
 .map-compact #map .map-more-panel .map-floating-bar svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .map-compact #map .map-more-panel .map-mobile-rotate-label { display: inline; }
 .map-compact #map .map-orbit-dock { display: none; }

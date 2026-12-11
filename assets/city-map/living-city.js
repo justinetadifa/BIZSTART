@@ -265,6 +265,12 @@
 
   // Curated Botanical Grove Clusters (strictly inside verified parks, hills, coastal edges & green verges!)
   const BOTANICAL_GROVES = [
+    // Downtown City Plaza & City Hall perimeter botanical shade groves
+    { lng: 120.31712, lat: 16.61612, radiusM: 34, count: 10, palms: 0.35 },
+    { lng: 120.31742, lat: 16.61646, radiusM: 22, count: 6, palms: 0.45 },
+    // Poro Point Lighthouse & Baywalk coastal palms + Airport greenway
+    { lng: 120.28420, lat: 16.61810, radiusM: 64, count: 16, palms: 0.72 },
+    { lng: 120.30360, lat: 16.59680, radiusM: 60, count: 12, palms: 0.55 },
     // Pagoda Hill & Capitol Hill lush tropical woodland
     { lng: 120.31935, lat: 16.61455, radiusM: 55, count: 16, palms: 0.22 },
     { lng: 120.31885, lat: 16.61225, radiusM: 48, count: 14, palms: 0.28 },
@@ -356,9 +362,9 @@
     [0.12, 0.11, 0.12], [0.22, 0.16, 0.12], [0.16, 0.14, 0.14]
   ];
   const FOLIAGE_PAL = [
-    [0.64, 0.82, 0.34], // Sunlit pistachio-lime crown
-    [0.44, 0.69, 0.29], // Lush botanical olive-emerald
-    [0.32, 0.56, 0.23]  // Deep grove shaded green
+    [0.50, 0.70, 0.34], // Refined sunlit botanical olive-sage crown
+    [0.37, 0.58, 0.27], // Rich architectural tropical canopy green
+    [0.26, 0.45, 0.21]  // Deep grove shaded botanical green
   ];
   const TRUNK_COL = [0.45, 0.34, 0.24];
 
@@ -395,6 +401,9 @@
     let nightFactor = 0.0;
     let visible = true;
     let paused = Boolean(options.paused);
+    const densityScale = Math.max(0.35, Math.min(1.0, Number(options.densityScale) || 1.0));
+    const walkerScale = Math.max(0.55, densityScale);
+    const foliageScale = Math.max(0.65, densityScale);
 
     // Smooth Catmull-Rom C1 spline builder with true arc-length table
     function buildSplinePath(llPts, closed = false) {
@@ -587,7 +596,7 @@
         }
       }
       const dirs = cor.twoWay ? [0, 1] : [0];
-      const carsPerDir = Math.max(2, Math.round(cor.cars / dirs.length));
+      const carsPerDir = Math.max(2, Math.round((cor.cars / dirs.length) * densityScale));
       for (const dir of dirs) {
         const laneKey = `${corIdx}_${dir}`;
         const laneIdx = lanes.length;
@@ -664,7 +673,8 @@
     for (const pp of PEDESTRIAN_PATHS) {
       const path = buildSplinePath(pp.pts, Boolean(pp.closed));
       if (!path || path.total < 4) continue;
-      for (let i = 0; i < pp.count; i++) {
+      const wCount = Math.max(2, Math.round(pp.count * walkerScale));
+      for (let i = 0; i < wCount; i++) {
         walkers.push({
           path, z: pp.z, closed: Boolean(pp.closed),
           dir: (i % 2 === 0) ? 1 : -1,
@@ -963,7 +973,8 @@
 
       for (const g of BOTANICAL_GROVES) {
         const [gx, gy] = toENU(g.lng, g.lat);
-        for (let i = 0; i < g.count; i++) {
+        const gCount = Math.max(4, Math.round(g.count * foliageScale));
+        for (let i = 0; i < gCount; i++) {
           const ang = fRand() * Math.PI * 2;
           const dist = Math.sqrt(fRand()) * g.radiusM;
           const tx = gx + Math.cos(ang) * dist;

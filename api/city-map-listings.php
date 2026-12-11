@@ -22,5 +22,23 @@ api_handle(function (array $container): array {
     }
     unset($listing);
 
+    try {
+        if (isset($container['landValues'])) {
+            $overview = $container['landValues']->overview();
+            if (!empty($overview['atlas']['barangays'])) {
+                $feed['bir_atlas'] = [
+                    'summary' => $overview['atlas']['summary'] ?? null,
+                    'barangays' => $overview['atlas']['barangays'],
+                    'hub_url' => $base . '/zoning-land-values.php',
+                ];
+            }
+        }
+    } catch (\Throwable) {
+        // Keep listings endpoint resilient when BIR schedule tables are unavailable.
+    }
+
+    $feed['hazards_url'] = $base . '/api/hazards.php';
+    $feed['compare_url'] = $base . '/compare-decision.php';
+
     return $feed;
 });

@@ -623,6 +623,9 @@ $pwSectionIcons = [
                 <button type="button" class="pw-tool-pill" data-boundary-action="draw">
                   <?= $pwIcon('boundary') ?> Draw Boundary
                 </button>
+                <button type="button" class="pw-tool-pill" data-boundary-action="seed-box" title="Place an editable starter rectangle around your pin, then drag corners to match your survey">
+                  <?= $pwIcon('area') ?> Starter Box
+                </button>
                 <button type="button" class="pw-tool-pill" data-boundary-action="edit" disabled>
                   <?= $pwIcon('edit') ?> Edit Boundary
                 </button>
@@ -631,6 +634,9 @@ $pwSectionIcons = [
                 </button>
                 <button type="button" class="pw-tool-pill pw-tool-secondary" data-boundary-action="coords-view" title="View or edit exact vertex coordinates">
                   <?= $pwIcon('document') ?> Coordinates
+                </button>
+                <button type="button" class="pw-tool-pill pw-tool-3d" data-boundary-action="preview-3d" aria-expanded="false" title="Preview how this parcel boundary extrudes in 3D on the San Fernando City Map">
+                  <?= $pwIcon('layers') ?> Preview in 3D
                 </button>
               </div>
 
@@ -662,6 +668,18 @@ $pwSectionIcons = [
                 <div class="pw-vertex-actions">
                   <button type="button" class="pw-button pw-button-light pw-button-small" data-apply-vertices>Apply Polygon Vertices</button>
                 </div>
+              </div>
+
+              <!-- Live 3D Parcel Volume Preview Drawer -->
+              <div class="pw-3d-preview-drawer" data-boundary-3d-panel hidden>
+                <div class="pw-3d-preview-head">
+                  <div>
+                    <h5>3D Map Parcel Preview</h5>
+                    <span class="pw-small pw-muted" data-boundary-3d-meta>Draw a lot boundary to preview its crimson 3D parcel volume.</span>
+                  </div>
+                  <button type="button" class="pw-btn-close-sm" data-close-3d-preview aria-label="Close 3D preview">&times;</button>
+                </div>
+                <iframe class="pw-3d-preview-frame" data-boundary-3d-frame title="3D Parcel Volume Preview" loading="lazy"></iframe>
               </div>
             </div>
           </div>

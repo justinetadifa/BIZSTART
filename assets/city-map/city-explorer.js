@@ -36,7 +36,55 @@
     }
   ];
 
-  // Curated 7-stop Guided Helicopter Tour with real-time lighting transitions
+  // 4 Curated San Fernando Investor Corridors (1-click 3D flyover with lighting)
+  const INVESTOR_CORRIDORS = [
+    {
+      id: 'downtown-cbd',
+      title: 'Downtown Commercial Core',
+      tag: 'CBD Prime',
+      sub: 'City Hall \u00b7 Quezon Ave \u00b7 Old Market',
+      center: [120.3171, 16.6166],
+      zoom: 17.2,
+      pitch: 58,
+      bearing: -26,
+      lighting: 'day'
+    },
+    {
+      id: 'diversion-logistics',
+      title: 'Diversion Road Logistics',
+      tag: 'Logistics',
+      sub: 'Biday \u00b7 Bypass Corridor \u00b7 Warehousing',
+      center: [120.3266, 16.6318],
+      zoom: 15.6,
+      pitch: 52,
+      bearing: -18,
+      lighting: 'day'
+    },
+    {
+      id: 'poro-sez',
+      title: 'Poro Point SEZ & Coast',
+      tag: 'Freeport SEZ',
+      sub: 'Lighthouse \u00b7 SF Airport \u00b7 Thunderbird',
+      center: [120.2932, 16.6088],
+      zoom: 14.9,
+      pitch: 56,
+      bearing: -34,
+      lighting: 'golden'
+    },
+    {
+      id: 'northern-growth',
+      title: 'Northern Retail Growth',
+      tag: 'Retail Hub',
+      sub: 'Pagdaraoan \u00b7 SM City \u00b7 CSI Mall',
+      center: [120.3212, 16.6254],
+      zoom: 15.9,
+      pitch: 56,
+      bearing: -22,
+      lighting: 'golden'
+    }
+  ];
+
+  // Curated 9-stop Guided Helicopter Tour with real-time lighting transitions
   const TOUR_STOPS = [
     {
       id: 'sf-city-hall',
@@ -61,6 +109,18 @@
       lighting: 'golden',
       lightingLabel: 'GOLDEN HOUR',
       note: 'Golden hour over the hilltop Taoist sanctuary overlooking the West Philippine Sea.'
+    },
+    {
+      id: 'poro-point-lighthouse',
+      lighting: 'golden',
+      lightingLabel: 'GOLDEN HOUR',
+      note: 'Historic coastal beacon marking Poro Point Peninsula and the San Fernando Baywalk.'
+    },
+    {
+      id: 'sf-airport-terminal',
+      lighting: 'golden',
+      lightingLabel: 'GOLDEN HOUR',
+      note: 'Regional aviation gateway serving the Poro Point Freeport and northern Luzon corridor.'
     },
     {
       id: 'thunderbird-poro',
@@ -328,6 +388,13 @@
         </div>
         <button type="button" class="explorer-surprise-btn" id="explorer-surprise-btn">${ICON_SPARK}<span>Surprise me</span></button>
       </div>
+      <div class="explorer-corridors-section">
+        <div class="explorer-chapter-head">
+          <div class="explorer-chapter-label">Investor Corridors</div>
+          <span class="explorer-chapter-tally">4 growth zones</span>
+        </div>
+        <div class="explorer-corridors-grid" data-corridors-root></div>
+      </div>
       <div class="explorer-chapters-root" data-chapters-root></div>
     </div>
   `;
@@ -362,6 +429,44 @@
     <div class="explorer-tour-progress"><i data-tour-progress-bar></i></div>
   `;
   mapEl.appendChild(tourCard);
+
+  // Build Investor Corridor flyover cards
+  const corridorsRoot = passportPanel.querySelector('[data-corridors-root]');
+  function flyToCorridor(corridorId) {
+    const cor = INVESTOR_CORRIDORS.find(c => c.id === corridorId);
+    if (!cor) return null;
+    setPassportOpen(false);
+    stopTour();
+    api.setPanelHidden(true);
+    if (cor.lighting && cor.lighting !== state.lighting) {
+      api.setLightingMode(cor.lighting);
+    }
+    map.flyTo({
+      center: cor.center,
+      zoom: cor.zoom,
+      pitch: cor.pitch,
+      bearing: cor.bearing,
+      speed: 1.15,
+      curve: 1.32,
+      essential: true
+    });
+    pulseBeaconAt({ lng: cor.center[0], lat: cor.center[1] }, 3400);
+    showToast(cor.title, cor.sub, false);
+    return cor;
+  }
+  if (corridorsRoot) {
+    INVESTOR_CORRIDORS.forEach(cor => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'explorer-corridor-card';
+      btn.dataset.corridorId = cor.id;
+      btn.innerHTML = `<span class="explorer-corridor-top"><strong>${cor.title}</strong><em>${cor.tag}</em></span><span class="explorer-corridor-sub">${cor.sub}</span>`;
+      btn.onclick = () => flyToCorridor(cor.id);
+      corridorsRoot.appendChild(btn);
+    });
+  }
+  api.flyToCorridor = flyToCorridor;
+  api.investorCorridors = INVESTOR_CORRIDORS;
 
   // Build chapter buttons once
   const chaptersRoot = passportPanel.querySelector('[data-chapters-root]');

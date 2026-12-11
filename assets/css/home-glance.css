@@ -34,22 +34,23 @@ body[data-page="city-landing"] #at-a-glance.home-glance {
   padding: 6px;
   border: 0;
   border-radius: 30px;
+  scroll-margin-top: 14px;
   background: #ffffff;
   box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 6%),
-    0 2px 6px rgb(0 0 0 / 3%),
-    0 16px 36px -20px rgb(15 23 42 / 18%);
+    0 0 0 0.5px rgb(15 29 46 / 7%),
+    0 2px 8px rgb(15 29 46 / 4%),
+    0 18px 40px -22px rgb(15 23 42 / 20%);
 }
-#at-a-glance .glance-map-heading { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 11px 14px 13px; }
-#at-a-glance .glance-map-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px; background: #f2f2f7; color: #1d1d1f; }
-#at-a-glance .glance-map-icon svg { width: 19px; height: 19px; }
+#at-a-glance .glance-map-heading { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 10px 14px 12px; }
+#at-a-glance .glance-map-icon { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 12px; background: #f2f4f7; color: #0f1d2e; }
+#at-a-glance .glance-map-icon svg { width: 18px; height: 18px; }
 #at-a-glance .glance-map-heading h3 { margin: 0; color: var(--glance-ink); }
 #at-a-glance .glance-map-heading p { margin: 2px 0 0; color: var(--glance-muted); font-size: 13px; line-height: 1.4; }
-#at-a-glance .glance-map-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 13px; border: 0; border-radius: 999px; background: #f2f2f7; color: var(--glance-ink); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease; }
+#at-a-glance .glance-map-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 14px; border: 0; border-radius: 999px; background: #f2f4f7; color: #0f1d2e; font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease; }
 #at-a-glance .glance-map-link[hidden] { display: none; }
-#at-a-glance .glance-map-link:hover { background: #e5e5ea; }
+#at-a-glance .glance-map-link:hover { background: #e6eaf0; }
 #at-a-glance .glance-map-link:focus-visible { outline: 2.5px solid #11224d; outline-offset: 3px; }
-#at-a-glance .glance-map-slot { height: clamp(460px, 42vw, 620px); }
+#at-a-glance .glance-map-slot { height: clamp(420px, min(42vw, calc(100dvh - 246px)), 590px); }
 #at-a-glance .glance-map-viewport { position: relative; isolation: isolate; inset: auto; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; border-radius: 24px; background: #e5e5ea; }
 #at-a-glance .glance-map-viewport::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 8%); pointer-events: none; }
 #at-a-glance .glance-map-viewport:modal { position: fixed; inset: 0; width: calc(100% - 32px); height: calc(100dvh - 32px); margin: auto; border-radius: 22px; box-shadow: 0 24px 80px #0d193b5c; }

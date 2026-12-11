@@ -138,13 +138,15 @@ maplibregl.addProtocol('atlas', async ({ url }) => {
   };
 });
 
-// Check whether a community POI name duplicates an already-labeled Verified 3D Landmark on the same site
+// Suppress community POI labels/dots that duplicate a Verified 3D Landmark or sit directly atop its sculpted roof footprint
 function isDuplicateOfLandmarkLabel(rec) {
   if (!rec || !rec.hasValidCoords || !window.VERIFIED_LANDMARKS) return false;
   const rn = String(rec.name || '').toLowerCase();
   for (const lm of VERIFIED_LANDMARKS) {
     const d = Math.hypot((rec.lng - lm.lng) * 106500, (rec.lat - lm.lat) * 110600);
     if (d > 68) continue;
+    const coreRadius = lm.excludeRadiusM ? Math.min(lm.excludeRadiusM * 0.72, 46) : 40;
+    if (d <= coreRadius) return true;
     const ln = lm.name.toLowerCase();
     const sn = lm.shortName.toLowerCase();
     if (rn === ln || rn === sn || rn.includes(sn) || ln.includes(rn)) return true;
@@ -152,18 +154,29 @@ function isDuplicateOfLandmarkLabel(rec) {
   return false;
 }
 
+function poiSortPriority(sourceType, group, brandStatus) {
+  if (sourceType === 'official') return 0;
+  if (brandStatus === 'verified_open') return 1;
+  if (group === 'banks' || group === 'health' || group === 'hospitality') return 2;
+  if (group === 'retail' || group === 'food') return 3;
+  return 4;
+}
+
 function makeCommunityGeoJSON() {
   return collection(registry.getCommunityRecords().map(r => {
     const bInfo = window.LocusBrands ? window.LocusBrands.getBrandInfo(r.osmIndex, r.name) : null;
+    const group = InvestorSites.groupFor(r);
+    const bStatus = bInfo ? bInfo.status : '';
     return point([r.lng, r.lat], {
       uid: r.uid,
       name: r.name,
       category: r.category,
-      icon: 'investor-' + InvestorSites.groupFor(r),
+      icon: 'investor-' + group,
       sourceType: 'community',
       matchType: r.buildingMatchType || 'pending',
       brandIcon: bInfo ? bInfo.iconId : '',
-      brandStatus: bInfo ? bInfo.status : '',
+      brandStatus: bStatus,
+      sortPriority: poiSortPriority('community', group, bStatus),
       suppressedByLandmark: isDuplicateOfLandmarkLabel(r),
       scoutDim: scout ? scout.getRecordDimState(r) : 0,
       scoutRole: scout ? scout.getRecordScoutRole(r) : 0
@@ -172,18 +185,22 @@ function makeCommunityGeoJSON() {
 }
 
 function makeOfficialGeoJSON() {
-  return collection(registry.getMappedOfficialRecords().map(r => point([r.lng, r.lat], {
-    uid: r.uid,
-    officialId: r.officialId || '',
-    name: r.name,
-    category: r.category,
-    icon: 'investor-' + InvestorSites.groupFor(r),
-    sourceType: 'official',
-    matchType: r.buildingMatchType || 'pending',
-    verifiedAt: r.verifiedAt,
-    scoutDim: scout ? scout.getRecordDimState(r) : 0,
-    scoutRole: scout ? scout.getRecordScoutRole(r) : 0
-  })));
+  return collection(registry.getMappedOfficialRecords().map(r => {
+    const group = InvestorSites.groupFor(r);
+    return point([r.lng, r.lat], {
+      uid: r.uid,
+      officialId: r.officialId || '',
+      name: r.name,
+      category: r.category,
+      icon: 'investor-' + group,
+      sourceType: 'official',
+      matchType: r.buildingMatchType || 'pending',
+      sortPriority: 0,
+      verifiedAt: r.verifiedAt,
+      scoutDim: scout ? scout.getRecordDimState(r) : 0,
+      scoutRole: scout ? scout.getRecordScoutRole(r) : 0
+    });
+  }));
 }
 
 function makeLandmarkGeoJSON() {
@@ -213,19 +230,20 @@ const businessSymbols = (id, source, filter, minzoom, maxzoom, named = false) =>
   layout: {
     'icon-image': ['get', 'icon'],
     ...(named ? {
-      'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.2,
-      'text-anchor': 'top', 'text-offset': [0, 1.25], 'text-max-width': 10,
-      'text-padding': 6, 'text-optional': true
+      'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 10.8,
+      'text-anchor': 'top', 'text-offset': [0, 1.18], 'text-max-width': 9.5,
+      'text-padding': 10, 'text-optional': true
     } : {}),
-    'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.64, 16.35, 0.76, 18.5, 0.94],
-    'icon-padding': 5, 'icon-allow-overlap': false,
-    'symbol-sort-key': ['case', ['==', ['get', 'sourceType'], 'official'], 0, 1]
+    'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.58, 16.5, 0.72, 18.5, 0.88],
+    'icon-padding': named ? 10 : 8,
+    'icon-allow-overlap': false,
+    'symbol-sort-key': ['coalesce', ['get', 'sortPriority'], 4]
   },
   paint: {
-    'icon-opacity': ['case', ['==', ['get', 'scoutDim'], 1], 0.34, 1],
+    'icon-opacity': ['case', ['==', ['get', 'scoutDim'], 1], 0.30, 0.96],
     ...(named ? {
-      'text-color': '#132620', 'text-halo-color': 'rgba(255,255,252,0.97)', 'text-halo-width': 2.15,
-      'text-opacity': ['case', ['==', ['get', 'scoutDim'], 1], 0.34, 1]
+      'text-color': '#1b2836', 'text-halo-color': 'rgba(255,255,255,0.96)', 'text-halo-width': 2.25,
+      'text-opacity': ['case', ['==', ['get', 'scoutDim'], 1], 0.30, 1]
     } : {})
   }
 });
@@ -256,6 +274,30 @@ const labelLayout = (field, size = 11.5) => ({
   'text-size': size
 });
 
+// Crisp downtown zebra pedestrian crosswalks at primary signalized intersections (z16.5+)
+function makeCrosswalkGeoJSON() {
+  const crossings = [
+    // Quezon Ave × F. Ortega Hwy (City Plaza / City Hall junction)
+    [[120.31681, 16.61658], [120.31691, 16.61655]],
+    [[120.31684, 16.61676], [120.31694, 16.61673]],
+    [[120.31696, 16.61660], [120.31699, 16.61670]],
+    // Quezon Ave × Gomez St (City Plaza south-west corner)
+    [[120.31654, 16.61562], [120.31664, 16.61559]],
+    [[120.31668, 16.61566], [120.31671, 16.61576]],
+    // F. Ortega Hwy × City Hall / P. Tavera St
+    [[120.31730, 16.61646], [120.31733, 16.61636]],
+    [[120.31826, 16.61618], [120.31829, 16.61608]],
+    // Quezon Ave × P. Burgos / Osmeña (Old Market approach)
+    [[120.31707, 16.61768], [120.31717, 16.61765]],
+    [[120.31710, 16.61784], [120.31720, 16.61781]]
+  ];
+  return collection(crossings.map(coords => ({
+    type: 'Feature',
+    properties: {},
+    geometry: { type: 'LineString', coordinates: coords }
+  })));
+}
+
 // Muted terrain and mapped roads beneath the building and property layers.
 const style = {
   version: 8,
@@ -280,6 +322,11 @@ const style = {
     botanicalWoodlands: { type: 'geojson', data: botanicalWoodlandsGeoJSON },
     barangays: { type: 'geojson', data: typeof cityBarangays !== 'undefined' ? cityBarangays : collection([]) },
     barangayLabels: { type: 'geojson', data: makeBarangayLabelPoints() },
+    birValues: { type: 'geojson', data: collection([]) },
+    birLabels: { type: 'geojson', data: collection([]) },
+    hazardZones: { type: 'geojson', data: collection([]) },
+    hazardLabels: { type: 'geojson', data: collection([]) },
+    crosswalks: { type: 'geojson', data: makeCrosswalkGeoJSON() },
     selectedBarangay: { type: 'geojson', data: collection([]) },
     communityPlaces: { type: 'geojson', data: makeCommunityGeoJSON() },
     communityClusters: {
@@ -301,103 +348,103 @@ const style = {
     selectedPoint: { type: 'geojson', data: collection([]) }
   },
   layers: [
-    // Sunlit architectural pistachio-meadow base land (coastal La Union botanical palette)
-    { id: 'land', type: 'background', paint: { 'background-color': '#bbd675' } },
+    // Warm travertine architectural urban base (San Fernando urban maquette palette)
+    { id: 'land', type: 'background', paint: { 'background-color': '#e6e4dd' } },
 
-    // Layered multi-tone illustrated green meadows & woodland pockets (strictly beneath real OSM urban blocks, beaches & sea)
+    // Subtle desaturated coastal sage-olive relief contours strictly for upland slopes & greenbelts
     {
       id: 'botanical-meadows',
       type: 'fill',
       source: 'botanicalMeadows',
-      paint: { 'fill-color': '#95c45b', 'fill-opacity': 0.56 }
+      paint: { 'fill-color': '#cad7b8', 'fill-opacity': 0.42 }
     },
     {
       id: 'botanical-woodlands',
       type: 'fill',
       source: 'botanicalWoodlands',
-      paint: { 'fill-color': '#6ba248', 'fill-opacity': 0.48 }
+      paint: { 'fill-color': '#9eb88c', 'fill-opacity': 0.40 }
     },
 
     // Natural & civic landcover / landuse anchored strictly to real OSM polygons
     layer('farmland', 'fill', 'landcover', {
-      'fill-color': '#9ec85d',
-      'fill-opacity': 0.84
+      'fill-color': '#c8d6b2',
+      'fill-opacity': 0.72
     }, { filter: ['==', ['get', 'class'], 'farmland'] }),
 
     layer('woods', 'fill', 'landcover', {
-      'fill-color': '#639d46',
-      'fill-opacity': 0.90
+      'fill-color': '#95b384',
+      'fill-opacity': 0.82
     }, { filter: ['==', ['get', 'class'], 'wood'] }),
 
     layer('civic-greens', 'fill', 'landuse', {
-      'fill-color': '#88bc57',
-      'fill-opacity': 0.68
+      'fill-color': '#bacaa7',
+      'fill-opacity': 0.56
     }, { filter: ['in', ['get', 'class'], ['literal', ['cemetery', 'military']]] }),
 
-    // Sunlit pale sage-cream urban blocks so 3D architectural buildings & cast shadows pop vividly
+    // Crisp sunlit limestone-concrete urban blocks so 3D buildings & cast shadows stand out cleanly
     layer('urban-commercial', 'fill', 'landuse', {
-      'fill-color': '#e5ebc4',
-      'fill-outline-color': '#cdd99c',
-      'fill-opacity': 0.72
+      'fill-color': '#f2f0e9',
+      'fill-outline-color': '#dbd8ce',
+      'fill-opacity': 0.92
     }, { filter: ['in', ['get', 'class'], ['literal', ['commercial', 'retail', 'industrial', 'residential', 'bus_station', 'garages']]] }),
 
     layer('campus-grounds', 'fill', 'landuse', {
-      'fill-color': '#d1e29b',
-      'fill-outline-color': '#b3cb74',
-      'fill-opacity': 0.80
+      'fill-color': '#dde4d5',
+      'fill-outline-color': '#c4ceb9',
+      'fill-opacity': 0.84
     }, { filter: ['in', ['get', 'class'], ['literal', ['school', 'college', 'university', 'hospital', 'kindergarten']]] }),
 
     // Warm sunlit La Union coastal sand beaches
     layer('beaches', 'fill', 'landcover', {
-      'fill-color': '#f6eed4',
-      'fill-outline-color': '#e4d7ae',
+      'fill-color': '#f3ead0',
+      'fill-outline-color': '#dfd2ab',
       'fill-opacity': 0.96
     }, { filter: ['==', ['get', 'class'], 'sand'] }),
 
-    // Lush botanical parks, plazas & recreation pitches
+    // Refined botanical parks, plazas & recreation pitches
     layer('grass-parks', 'fill', 'landcover', {
-      'fill-color': '#82b954',
-      'fill-outline-color': '#9ed06e'
+      'fill-color': '#b5cea0',
+      'fill-outline-color': '#9eb989'
     }, { filter: ['==', ['get', 'class'], 'grass'] }),
 
     layer('parks', 'fill', 'park', {
-      'fill-color': '#6da74a',
-      'fill-opacity': 0.92
+      'fill-color': '#a4c18e',
+      'fill-opacity': 0.88
     }),
 
     layer('pitches', 'fill', 'landuse', {
-      'fill-color': '#5f9b43',
-      'fill-outline-color': '#a5d176',
-      'fill-opacity': 0.95
+      'fill-color': '#8fb17b',
+      'fill-outline-color': '#c3d8b2',
+      'fill-opacity': 0.90
     }, { filter: ['in', ['get', 'class'], ['literal', ['pitch', 'playground', 'track']]] }),
 
-    // Jewel-toned coastal cerulean-teal sea, shallow turquoise shelf, crisp shoreline & rivers
+    // Architectural marine cerulean-slate sea, shallow shelf, crisp shoreline & rivers
     layer('sea', 'fill', 'water', {
-      'fill-color': '#3a8d9e'
+      'fill-color': '#64a4bc'
     }),
     layer('sea-shallow-rim', 'line', 'water', {
-      'line-color': '#5ab0be',
+      'line-color': '#8cc2d3',
       'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.0, 14, 6.2, 17, 11.5],
-      'line-opacity': 0.66
+      'line-opacity': 0.68
     }),
     layer('sea-shoreline', 'line', 'water', {
-      'line-color': '#e9f5f0',
+      'line-color': '#eef6f7',
       'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.4, 15, 2.2, 18, 3.0],
       'line-opacity': 0.92
     }),
     layer('rivers', 'line', 'waterway', {
-      'line-color': '#499cae',
+      'line-color': '#72afc4',
       'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 10, 1.3, 14, 3.6, 17, 8.2]
     }, { layout: { 'line-cap': 'round', 'line-join': 'round' } }),
 
-    // Subtle outside-city botanical veil emphasizing San Fernando at city scale
+    // Subtle outside-city atmospheric veil emphasizing San Fernando at city scale
     {
       id: 'city-outside-mask',
       type: 'fill',
       source: 'cityMask',
       paint: {
-        'fill-color': '#6e8d5e',
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.22, 13.0, 0.12, 15.0, 0.03]
+        'fill-color': '#98a39e',
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.24, 13.0, 0.13, 15.0, 0.04]
       }
     },
 
@@ -434,14 +481,91 @@ const style = {
       }
     },
 
-    // San Fernando Airport (Poro Point): sunlit turf, asphalt runway 01/19, taxiways, aprons & helipads
+    // Official BIR DO 045-2019 59-barangay zonal value lens (toggled via BIR Values pill or legend checkbox)
+    {
+      id: 'bir-barangay-fill',
+      type: 'fill',
+      source: 'birValues',
+      layout: { visibility: 'none' },
+      paint: {
+        'fill-color': [
+          'step', ['coalesce', ['get', 'maxRate'], 0],
+          '#efe6cf',
+          2000, '#e8c88b',
+          5000, '#df975a',
+          12000, '#cc5e45',
+          20000, '#9e1b22'
+        ],
+        'fill-opacity': 0.44
+      }
+    },
+    {
+      id: 'bir-barangay-outline',
+      type: 'line',
+      source: 'birValues',
+      layout: { visibility: 'none' },
+      paint: {
+        'line-color': 'rgba(15, 29, 46, 0.56)',
+        'line-width': ['interpolate', ['linear'], ['zoom'], 10.5, 0.9, 14, 1.6, 17, 2.2]
+      }
+    },
+
+    // MGB Region 1 Flood & PHIVOLCS Active Fault screening overlays (toggleable via Hazards pill or legend)
+    {
+      id: 'hazard-fault-fill',
+      type: 'fill',
+      source: 'hazardZones',
+      filter: ['==', ['get', 'hazard_type'], 'fault'],
+      layout: { visibility: 'none' },
+      paint: {
+        'fill-color': ['match', ['get', 'hazard_status'], 'high', '#e11d48', '#10b981'],
+        'fill-opacity': ['match', ['get', 'hazard_status'], 'high', 0.28, 0.08]
+      }
+    },
+    {
+      id: 'hazard-flood-fill',
+      type: 'fill',
+      source: 'hazardZones',
+      filter: ['==', ['get', 'hazard_type'], 'flood'],
+      layout: { visibility: 'none' },
+      paint: {
+        'fill-color': ['match', ['get', 'hazard_status'], 'high', '#2563eb', 'moderate', '#3b82f6', '#60a5fa'],
+        'fill-opacity': ['match', ['get', 'hazard_status'], 'high', 0.36, 0.14]
+      }
+    },
+    {
+      id: 'hazard-fault-line',
+      type: 'line',
+      source: 'hazardZones',
+      filter: ['==', ['get', 'hazard_type'], 'fault'],
+      layout: { visibility: 'none' },
+      paint: {
+        'line-color': ['match', ['get', 'hazard_status'], 'high', '#be123c', '#059669'],
+        'line-width': ['match', ['get', 'hazard_status'], 'high', 2.4, 1.4],
+        'line-dasharray': [5, 3]
+      }
+    },
+    {
+      id: 'hazard-flood-line',
+      type: 'line',
+      source: 'hazardZones',
+      filter: ['==', ['get', 'hazard_type'], 'flood'],
+      layout: { visibility: 'none' },
+      paint: {
+        'line-color': ['match', ['get', 'hazard_status'], 'high', '#1d4ed8', '#0284c7'],
+        'line-width': ['match', ['get', 'hazard_status'], 'high', 2.2, 1.3],
+        'line-dasharray': [3, 2]
+      }
+    },
+
+    // San Fernando Airport (Poro Point): desaturated coastal turf, asphalt runway 01/19, taxiways, aprons & helipads
     layer('aeroway-ground', 'fill', 'aeroway', {
-      'fill-color': '#98c45e',
-      'fill-opacity': 0.72
+      'fill-color': '#ced8be',
+      'fill-opacity': 0.66
     }, { filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['==', ['get', 'class'], 'aerodrome']] }),
     layer('aeroway-apron', 'fill', 'aeroway', {
-      'fill-color': '#c9cbc5',
-      'fill-outline-color': '#e7eff7'
+      'fill-color': '#d2d4cf',
+      'fill-outline-color': '#eaeef2'
     }, { filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['in', ['get', 'class'], ['literal', ['apron', 'helipad']]]] }),
     layer('aeroway-taxiway', 'line', 'aeroway', {
       'line-color': '#495563',
@@ -466,11 +590,11 @@ const style = {
     }, { minzoom: 12, filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'class'], 'runway']] }),
 
     // =========================================================================
-    // Mapped roads — sunlit warm-cream sidewalks & coastal slate asphalt hierarchy
+    // Mapped roads — crisp architectural concrete sidewalks & slate asphalt hierarchy
     // =========================================================================
 
     layer('roads-sidewalk-minor', 'line', 'transportation', {
-      'line-color': '#ece8d4',
+      'line-color': '#f4f2eb',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'],
         13.2, 1.4,
         15, ['match', ['get', 'class'], ['service', 'path', 'track'], 2.5, 5.6],
@@ -487,7 +611,7 @@ const style = {
     }),
 
     layer('roads-sidewalk-major', 'line', 'transportation', {
-      'line-color': '#f4f0de',
+      'line-color': '#faf9f5',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'],
         10, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 3.6, ['secondary'], 2.5, 1.5],
         14, ['match', ['get', 'class'], ['trunk', 'primary', 'motorway'], 9.6, ['secondary'], 7.4, 5.8],
@@ -503,7 +627,7 @@ const style = {
     }),
 
     layer('roads-bridge-parapet', 'line', 'transportation', {
-      'line-color': '#fbf9ee',
+      'line-color': '#ffffff',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 12, 3.0, 15, 11.5, 18, 32.0]
     }, {
       filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'brunnel'], 'bridge']],
@@ -511,7 +635,7 @@ const style = {
     }),
 
     layer('roads-surface-path', 'line', 'transportation', {
-      'line-color': '#c4c9b3',
+      'line-color': '#d2d4cc',
       'line-dasharray': [2.2, 1.4],
       'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 14.0, 0.7, 16, 2.1, 19, 6.2]
     }, {
@@ -521,7 +645,7 @@ const style = {
     }),
 
     layer('roads-surface-service', 'line', 'transportation', {
-      'line-color': '#b5beb2',
+      'line-color': '#c2c7ca',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 13.8, 0.85, 15.5, 2.3, 17, 4.8, 19, 10.5]
     }, {
       minzoom: 13.8,
@@ -530,7 +654,7 @@ const style = {
     }),
 
     layer('roads-surface-minor', 'line', 'transportation', {
-      'line-color': '#9da8a4',
+      'line-color': '#adb5ba',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 12.8, 0.9, 14, 2.4, 16, 5.5, 19, 18.2]
     }, {
       minzoom: 12.8,
@@ -542,7 +666,7 @@ const style = {
     }),
 
     layer('roads-surface-tertiary', 'line', 'transportation', {
-      'line-color': '#77858e',
+      'line-color': '#7c8995',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 11.2, 1.0, 14, 3.8, 16, 9.0, 19, 23.0]
     }, {
       minzoom: 11.2,
@@ -551,7 +675,7 @@ const style = {
     }),
 
     layer('roads-surface-secondary', 'line', 'transportation', {
-      'line-color': '#5f6d78',
+      'line-color': '#5d6b78',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 10, 1.6, 14, 5.2, 16, 11.8, 19, 29.0]
     }, {
       filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'class'], 'secondary']],
@@ -559,7 +683,7 @@ const style = {
     }),
 
     layer('roads-surface-major', 'line', 'transportation', {
-      'line-color': '#4b5763',
+      'line-color': '#45515e',
       'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 10, 2.5, 14, 7.0, 16, 15.8, 19, 39.0]
     }, {
       filter: ['all',
@@ -570,7 +694,7 @@ const style = {
     }),
 
     layer('roads-center-secondary', 'line', 'transportation', {
-      'line-color': '#f2efe2',
+      'line-color': '#f5f4ee',
       'line-opacity': ['interpolate', ['linear'], ['zoom'], 14.2, 0.38, 16, 0.78],
       'line-dasharray': [2.8, 2.8],
       'line-width': ['interpolate', ['linear'], ['zoom'], 14.2, 0.65, 17, 1.35]
@@ -581,7 +705,7 @@ const style = {
     }),
 
     layer('roads-center-major', 'line', 'transportation', {
-      'line-color': '#f4c852',
+      'line-color': '#f0c44d',
       'line-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, 0.48, 15.5, 0.90],
       'line-dasharray': [3.4, 2.2],
       'line-width': ['interpolate', ['linear'], ['zoom'], 12.5, 0.75, 16, 1.65, 19, 3.0]
@@ -590,6 +714,20 @@ const style = {
       filter: ['all', ['==', ['geometry-type'], 'LineString'], ['in', ['get', 'class'], ['literal', ['trunk', 'primary', 'motorway']]]],
       layout: { 'line-cap': 'butt', 'line-join': 'round' }
     }),
+
+    {
+      id: 'roads-crosswalks',
+      type: 'line',
+      source: 'crosswalks',
+      minzoom: 16.4,
+      layout: { 'line-cap': 'butt' },
+      paint: {
+        'line-color': '#f9f8f4',
+        'line-opacity': ['interpolate', ['linear'], ['zoom'], 16.4, 0.0, 17.0, 0.82],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 16.4, 4.0, 18.2, 8.5],
+        'line-dasharray': [0.45, 0.45]
+      }
+    },
 
     layer('piers-casing', 'line', 'transportation', {
       'line-color': '#2c4c73',
@@ -625,14 +763,14 @@ const style = {
     ...InvestorSites.groundLayers,
     // Neighborhood massing. WebGL footprints take over at zoom 14.
     layer('shade-mid', 'fill', 'building', {
-      'fill-color': '#72746c', 'fill-opacity': 0.13,
+      'fill-color': '#757a7e', 'fill-opacity': 0.12,
       'fill-translate': [-1.2, 1.4], 'fill-translate-anchor': 'map'
     }, { minzoom: 13.5, maxzoom: 14 }),
     layer('buildings-outline', 'line', 'building', {
-      'line-color': '#8d8d81', 'line-width': 0.65, 'line-opacity': 0.5
+      'line-color': '#c8c4b8', 'line-width': 0.65, 'line-opacity': 0.55
     }, { minzoom: 13.5, maxzoom: 14 }),
     layer('buildings-mid', 'fill-extrusion', 'building', {
-      'fill-extrusion-color': '#e5e1d5',
+      'fill-extrusion-color': '#eae6dc',
       'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
       'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 5],
       'fill-extrusion-vertical-gradient': true
@@ -770,6 +908,50 @@ const style = {
         'text-halo-width': 1.8
       }
     },
+    {
+      id: 'bir-barangay-labels',
+      type: 'symbol',
+      source: 'birLabels',
+      minzoom: 11.2,
+      maxzoom: 16.8,
+      layout: {
+        visibility: 'none',
+        'text-field': ['get', 'label'],
+        'text-font': ['Noto Sans Regular'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 11.2, 9.6, 13.8, 11.0, 15.8, 11.8],
+        'text-line-height': 1.22,
+        'text-max-width': 12,
+        'text-padding': 7,
+        'symbol-sort-key': ['coalesce', ['get', 'sortKey'], 100]
+      },
+      paint: {
+        'text-color': '#0f1d2e',
+        'text-halo-color': 'rgba(255,254,250,0.96)',
+        'text-halo-width': 2.3
+      }
+    },
+    {
+      id: 'hazard-zone-labels',
+      type: 'symbol',
+      source: 'hazardLabels',
+      minzoom: 10.8,
+      maxzoom: 16.8,
+      layout: {
+        visibility: 'none',
+        'text-field': ['get', 'label'],
+        'text-font': ['Noto Sans Regular'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 10.8, 10.0, 13.5, 11.6],
+        'text-line-height': 1.24,
+        'text-max-width': 14,
+        'text-padding': 8,
+        'symbol-sort-key': ['coalesce', ['get', 'sortKey'], 10]
+      },
+      paint: {
+        'text-color': ['match', ['get', 'hazard_type'], 'fault', '#9f1239', '#1e3a8a'],
+        'text-halo-color': 'rgba(255,254,250,0.97)',
+        'text-halo-width': 2.4
+      }
+    },
 
     layer('place-labels', 'symbol', 'place', {
       'text-color': '#163858',
@@ -849,10 +1031,15 @@ const style = {
     },
     businessSymbols('business-singles', 'communityClusters', ['!', ['has', 'point_count']], 12.6, 15.5),
     ...['community', 'official'].flatMap(source => {
-      const filter = source === 'community' ? ['!=', ['get', 'suppressedByLandmark'], true] : ['has', 'uid'];
+      const isComm = source === 'community';
+      const filter = isComm
+        ? ['any', ['!=', ['get', 'suppressedByLandmark'], true], ['>=', ['get', 'scoutRole'], 1]]
+        : ['has', 'uid'];
+      const dotMin = isComm ? 16.0 : 15.2;
+      const nameMin = isComm ? 17.6 : 17.0;
       return [
-        businessSymbols(source + '-dots', source + 'Places', filter, 15.5, 17),
-        businessSymbols(source + '-names', source + 'Places', filter, 17, 24, true)
+        businessSymbols(source + '-dots', source + 'Places', filter, dotMin, nameMin),
+        businessSymbols(source + '-names', source + 'Places', filter, nameMin, 24, true)
       ];
     }),
 
@@ -923,17 +1110,30 @@ const style = {
       source: 'landmarkPoints',
       minzoom: 12.6,
       layout: {
-        ...labelLayout('shortName', ['interpolate', ['linear'], ['zoom'], 12.6, 10.6, 16, 13]),
-        'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
-        'text-radial-offset': 1.05,
-        'symbol-sort-key': ['match', ['get', 'shortName'], 'City Hall', 0, 'Cathedral', 1, 'Public Market', 2, 'CSI Mall', 3, 4],
-        'text-max-width': 10,
-        'text-padding': 9
+        ...labelLayout('shortName', ['interpolate', ['linear'], ['zoom'], 12.6, 10.8, 16, 13.2]),
+        'text-variable-anchor': ['bottom', 'top', 'left', 'right'],
+        'text-radial-offset': 1.15,
+        'text-letter-spacing': 0.02,
+        'symbol-sort-key': ['match', ['get', 'shortName'],
+          'City Hall', 0,
+          'Provincial Capitol', 1,
+          'Cathedral', 2,
+          'City Plaza', 3,
+          'Ma-Cho Temple', 4,
+          'Public Market', 5,
+          'Old Market', 6,
+          'SM City', 7,
+          'Robinsons', 8,
+          'CSI Mall', 9,
+          12
+        ],
+        'text-max-width': 11,
+        'text-padding': 14
       },
       paint: {
-        'text-color': '#102924',
-        'text-halo-color': 'rgba(255,255,252,0.97)',
-        'text-halo-width': 2.1
+        'text-color': '#0f1d2e',
+        'text-halo-color': 'rgba(255,255,255,0.98)',
+        'text-halo-width': 2.6
       }
     },
 
@@ -1042,10 +1242,16 @@ const initialEmbedRadius = Number(mapUrlParams.get('radius')) || 500;
 if (isOpportunitiesEmbed) document.documentElement.dataset.mapContext = 'opportunities';
 if (isPropertyDetailEmbed) document.documentElement.dataset.mapMode = 'property';
 
+const isMobileOrLowGpu = Boolean(
+  (window.matchMedia && window.matchMedia('(max-width: 760px), (pointer: coarse)').matches)
+  || (typeof navigator !== 'undefined' && Number.isFinite(navigator.hardwareConcurrency) && navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
+);
+const gpuLodScale = isMobileOrLowGpu ? 0.55 : 1.0;
+
 const oppInitialZoom = initialEmbedRadius <= 350 ? 16.4 : initialEmbedRadius <= 650 ? 15.8 : 14.9;
 const map = new maplibregl.Map({
   container: 'map',
-  antialias: true,
+  antialias: !isMobileOrLowGpu,
   style,
   ...(hasUrlCoords
     ? (isOpportunitiesEmbed
@@ -1059,6 +1265,9 @@ const map = new maplibregl.Map({
   cooperativeGestures: cityMapEmbed.enabled && !isPropertyDetailEmbed,
   attributionControl: { compact: true }
 });
+if (isMobileOrLowGpu && typeof map.setPixelRatio === 'function') {
+  map.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+}
 
 if (cityMapEmbed.enabled) {
   if (isPropertyDetailEmbed) map.once('style.load', cityMapEmbed.ready);
@@ -1092,7 +1301,7 @@ const cityBuildings3DLayer = createCityBuildingsLayer({
 });
 const landmark3DLayer = createLandmarkLayer({ id: 'locus-3d-landmarks', visible: true, meshHitDepth: cityBuildings3DLayer.meshHitDepth });
 const livingCityLayer = typeof createLivingCityLayer === 'function'
-  ? createLivingCityLayer({ id: 'locus-3d-living-city', visible: true })
+  ? createLivingCityLayer({ id: 'locus-3d-living-city', visible: true, densityScale: gpuLodScale })
   : null;
 
 // Connect strict footprint matcher, coverage classifier & verified category archetype resolver to Registry
@@ -1139,9 +1348,9 @@ const investorSites = InvestorSites.create({
     activePopup?.remove();
     const compactH = map.getContainer().clientHeight < 460;
     activePopup = new maplibregl.Popup({
-      className: 'live-property-map-popup', maxWidth: compactH ? 'min(256px, calc(100vw - 24px))' : 'min(274px, calc(100vw - 30px))',
-      anchor: compactH ? 'bottom' : (map.getContainer().clientWidth <= 940 ? 'top' : undefined),
-      offset: compactH ? (hasPin ? 28 : 12) : (hasPin ? 24 : 10), focusAfterOpen: moveFocus
+      className: 'live-property-map-popup', maxWidth: compactH ? 'min(256px, calc(100vw - 24px))' : 'min(278px, calc(100vw - 30px))',
+      anchor: map.getContainer().clientWidth <= 940 && !compactH ? 'top' : 'bottom',
+      offset: compactH ? (hasPin ? 28 : 12) : (hasPin ? 26 : 12), focusAfterOpen: moveFocus
     }).setLngLat(anchor).setDOMContent(content).addTo(map);
     if (moveFocus) activePopup.once('close', () => {
       if (document.activeElement === document.body) byId('live-properties-toggle').focus({ preventScroll: true });
@@ -1433,69 +1642,83 @@ function applyLightingFrame(w, n = currentNight) {
   const setPaint = (id, prop, val) => { if (map.getLayer(id)) map.setPaintProperty(id, prop, val); };
 
   if (map.getStyle()) {
-    setPaint('land', 'background-color', dayMix('#bbd675', '#c7cf6c', '#13231c'));
-    setPaint('botanical-meadows', 'fill-color', dayMix('#95c45b', '#a3bf55', '#152a1f'));
-    setPaint('botanical-woodlands', 'fill-color', dayMix('#6ba248', '#739b43', '#102218'));
-    setPaint('farmland', 'fill-color', dayMix('#9bc65c', '#a8c256', '#15281f'));
-    setPaint('woods', 'fill-color', dayMix('#619b45', '#699442', '#0f2419'));
-    setPaint('civic-greens', 'fill-color', dayMix('#86ba56', '#91b651', '#14261c'));
-    setPaint('urban-commercial', 'fill-color', dayMix('#e6ecd0', '#e8e0b6', '#192632'));
-    setPaint('urban-commercial', 'fill-outline-color', dayMix('#ceda9e', '#d0cf90', '#223344'));
-    setPaint('campus-grounds', 'fill-color', dayMix('#d0e199', '#d6da8f', '#16282a'));
-    setPaint('beaches', 'fill-color', dayMix('#f6eed4', '#f4ddb4', '#252e38'));
-    setPaint('grass-parks', 'fill-color', dayMix('#80b852', '#8cb54e', '#162d22'));
-    setPaint('parks', 'fill-color', dayMix('#6ba548', '#76a145', '#13291e'));
-    setPaint('pitches', 'fill-color', dayMix('#5d9941', '#68953f', '#143022'));
-    setPaint('aeroway-ground', 'fill-color', dayMix('#96c25c', '#a1be57', '#152820'));
-    setPaint('sea', 'fill-color', dayMix('#3a8d9e', '#3b8295', '#091826'));
-    setPaint('sea-shallow-rim', 'line-color', dayMix('#5ab0be', '#5ea6b2', '#132c45'));
-    setPaint('sea-shoreline', 'line-color', dayMix('#e9f5f0', '#ece8d3', '#27486a'));
-    setPaint('rivers', 'line-color', dayMix('#499cae', '#4b92a3', '#10263c'));
-    setPaint('city-outside-mask', 'fill-color', dayMix('#6e8d5e', '#7e8e5c', '#091118'));
+    setPaint('land', 'background-color', dayMix('#e6e4dd', '#e2d9c6', '#101923'));
+    setPaint('botanical-meadows', 'fill-color', dayMix('#cad7b8', '#cecfa8', '#13231c'));
+    setPaint('botanical-woodlands', 'fill-color', dayMix('#9eb88c', '#a3ae80', '#0f1f18'));
+    setPaint('farmland', 'fill-color', dayMix('#c8d6b2', '#cdd0a4', '#14251d'));
+    setPaint('woods', 'fill-color', dayMix('#95b384', '#9aa97a', '#0e2017'));
+    setPaint('civic-greens', 'fill-color', dayMix('#bacaa7', '#c0c69c', '#14241c'));
+    setPaint('urban-commercial', 'fill-color', dayMix('#f2f0e9', '#eee4d0', '#182330'));
+    setPaint('urban-commercial', 'fill-outline-color', dayMix('#dbd8ce', '#d5c8ad', '#243447'));
+    setPaint('campus-grounds', 'fill-color', dayMix('#dde4d5', '#ddd9c1', '#16262c'));
+    setPaint('beaches', 'fill-color', dayMix('#f3ead0', '#f0d9ae', '#242d37'));
+    setPaint('grass-parks', 'fill-color', dayMix('#b5cea0', '#b9c993', '#152a20'));
+    setPaint('parks', 'fill-color', dayMix('#a4c18e', '#a9bc82', '#12261c'));
+    setPaint('pitches', 'fill-color', dayMix('#8fb17b', '#96ae73', '#142d20'));
+    setPaint('aeroway-ground', 'fill-color', dayMix('#ced8be', '#d0d2af', '#14261f'));
+    setPaint('sea', 'fill-color', dayMix('#64a4bc', '#5c92ab', '#091826'));
+    setPaint('sea-shallow-rim', 'line-color', dayMix('#8cc2d3', '#85b3c1', '#132c45'));
+    setPaint('sea-shoreline', 'line-color', dayMix('#eef6f7', '#f1ebd8', '#27486a'));
+    setPaint('rivers', 'line-color', dayMix('#72afc4', '#6a9eb2', '#10263c'));
+    setPaint('city-outside-mask', 'fill-color', dayMix('#98a39e', '#9c9e8d', '#091118'));
 
-    // Smooth atmospheric sky gradient at pitched 3D angles (Day -> Golden Hour -> Midnight)
+    // Smooth atmospheric sky & horizon mist at pitched 3D angles (Day -> Golden Hour -> Midnight)
     if (typeof map.setSky === 'function') {
       try {
         map.setSky({
-          'sky-color': dayMix('#8fc4da', '#6b8eb3', '#081224'),
-          'sky-horizon-blend': 0.55,
-          'horizon-color': dayMix('#e7f2e4', '#f4c895', '#162942'),
-          'horizon-fog-blend': 0.45,
-          'fog-color': dayMix('#dce9da', '#e8d2af', '#0e1b2e'),
-          'fog-ground-blend': 0.85
+          'sky-color': dayMix('#87bed9', '#678ab0', '#081224'),
+          'sky-horizon-blend': 0.58,
+          'horizon-color': dayMix('#edf2ee', '#f4c690', '#162942'),
+          'horizon-fog-blend': 0.62,
+          'fog-color': dayMix('#e8ece6', '#ebd4b2', '#0d192b'),
+          'fog-ground-blend': 0.78
         });
       } catch { /* Sky optional on older GPUs. */ }
     }
 
     // Roads & sidewalks smoothly shift into sleek midnight asphalt with luminous warm amber highway lines
-    setPaint('roads-sidewalk-minor', 'line-color', dayMix('#ece8d4', '#e6dfc7', '#263245'));
-    setPaint('roads-sidewalk-major', 'line-color', dayMix('#f4f0de', '#eee4ca', '#2c3a50'));
-    setPaint('roads-bridge-parapet', 'line-color', dayMix('#fbf9ee', '#f6f0dc', '#465c7d'));
-    setPaint('roads-surface-path', 'line-color', dayMix('#c4c9b3', '#c0c2a8', '#242e3d'));
-    setPaint('roads-surface-service', 'line-color', dayMix('#b5beb2', '#b0b5a6', '#253042'));
-    setPaint('roads-surface-minor', 'line-color', dayMix('#9da8a4', '#9aa19a', '#293548'));
-    setPaint('roads-surface-tertiary', 'line-color', dayMix('#77858e', '#768087', '#243043'));
-    setPaint('roads-surface-secondary', 'line-color', dayMix('#5f6d78', '#5e6972', '#1f2a3b'));
-    setPaint('roads-surface-major', 'line-color', dayMix('#4b5763', '#4b5560', '#182231'));
-    setPaint('roads-center-secondary', 'line-color', dayMix('#f2efe2', '#f0e7d0', '#607696'));
-    setPaint('roads-center-major', 'line-color', dayMix('#f4c852', '#f7c148', '#f5c556'));
+    setPaint('roads-sidewalk-minor', 'line-color', dayMix('#f4f2eb', '#ede5d2', '#253244'));
+    setPaint('roads-sidewalk-major', 'line-color', dayMix('#faf9f5', '#f3ebd8', '#2c3a4f'));
+    setPaint('roads-bridge-parapet', 'line-color', dayMix('#ffffff', '#faf4e4', '#465c7d'));
+    setPaint('roads-surface-path', 'line-color', dayMix('#d2d4cc', '#cccbb9', '#242e3d'));
+    setPaint('roads-surface-service', 'line-color', dayMix('#c2c7ca', '#bebfb9', '#253042'));
+    setPaint('roads-surface-minor', 'line-color', dayMix('#adb5ba', '#abaeb0', '#293548'));
+    setPaint('roads-surface-tertiary', 'line-color', dayMix('#7c8995', '#7b838d', '#243043'));
+    setPaint('roads-surface-secondary', 'line-color', dayMix('#5d6b78', '#5d6772', '#1f2a3b'));
+    setPaint('roads-surface-major', 'line-color', dayMix('#45515e', '#464f5b', '#172130'));
+    setPaint('roads-center-secondary', 'line-color', dayMix('#f5f4ee', '#f2e9d6', '#607696'));
+    setPaint('roads-center-major', 'line-color', dayMix('#f0c44d', '#f5bd45', '#f5c556'));
 
     // Crisp label contrast in both Day Mode and Night Mode
     const isDarkText = n >= 0.45;
-    setPaint('landmark-labels', 'text-color', isDarkText ? '#f5ecd5' : '#102924');
-    setPaint('landmark-labels', 'text-halo-color', isDarkText ? 'rgba(9,16,30,0.92)' : 'rgba(255,255,252,0.97)');
-    setPaint('community-names', 'text-color', isDarkText ? '#e6eefb' : '#132620');
-    setPaint('community-names', 'text-halo-color', isDarkText ? '#0b1424' : 'rgba(255,255,252,0.97)');
-    setPaint('official-names', 'text-color', isDarkText ? '#f8e3cb' : '#132620');
-    setPaint('official-names', 'text-halo-color', isDarkText ? '#0b1424' : 'rgba(255,255,252,0.97)');
-    setPaint('streetnames-minor', 'text-color', isDarkText ? '#cad6ea' : '#1e2f2b');
-    setPaint('streetnames-minor', 'text-halo-color', isDarkText ? '#0d1727' : '#f9f8f0');
-    setPaint('place-labels', 'text-color', isDarkText ? '#d6e3f7' : '#12312a');
-    setPaint('place-labels', 'text-halo-color', isDarkText ? 'rgba(10,18,32,0.90)' : 'rgba(250,253,245,0.95)');
-    setPaint('water-labels', 'text-color', isDarkText ? '#7aa4c9' : '#e6f7fa');
-    setPaint('water-labels', 'text-halo-color', isDarkText ? '#0a1626' : '#266878');
+    setPaint('landmark-labels', 'text-color', isDarkText ? '#f5ecd5' : '#0f1d2e');
+    setPaint('landmark-labels', 'text-halo-color', isDarkText ? 'rgba(9,16,30,0.92)' : 'rgba(255,255,255,0.98)');
+    setPaint('community-names', 'text-color', isDarkText ? '#e6eefb' : '#1b2836');
+    setPaint('community-names', 'text-halo-color', isDarkText ? '#0b1424' : 'rgba(255,255,255,0.96)');
+    setPaint('official-names', 'text-color', isDarkText ? '#f8e3cb' : '#142230');
+    setPaint('official-names', 'text-halo-color', isDarkText ? '#0b1424' : 'rgba(255,255,255,0.98)');
+    setPaint('streetnames-minor', 'text-color', isDarkText ? '#cad6ea' : '#263442');
+    setPaint('streetnames-minor', 'text-halo-color', isDarkText ? '#0d1727' : '#f9f8f4');
+    setPaint('place-labels', 'text-color', isDarkText ? '#d6e3f7' : '#1b354d');
+    setPaint('place-labels', 'text-halo-color', isDarkText ? 'rgba(10,18,32,0.90)' : 'rgba(252,252,249,0.95)');
+    setPaint('water-labels', 'text-color', isDarkText ? '#7aa4c9' : '#f1fafc');
+    setPaint('water-labels', 'text-halo-color', isDarkText ? '#0a1626' : '#3a748b');
     setPaint('barangay-names', 'text-color', isDarkText ? '#c9daf5' : '#123d60');
     setPaint('barangay-names', 'text-halo-color', isDarkText ? 'rgba(10,18,32,0.92)' : 'rgba(255,253,245,0.95)');
+    setPaint('bir-barangay-fill', 'fill-opacity', isDarkText ? 0.34 : 0.44);
+    setPaint('bir-barangay-outline', 'line-color', isDarkText ? 'rgba(244,226,196,0.46)' : 'rgba(15,29,46,0.56)');
+    setPaint('bir-barangay-labels', 'text-color', isDarkText ? '#fff4e0' : '#0f1d2e');
+    setPaint('bir-barangay-labels', 'text-halo-color', isDarkText ? 'rgba(9,16,28,0.94)' : 'rgba(255,254,250,0.96)');
+    setPaint('hazard-zone-labels', 'text-color', isDarkText
+      ? ['match', ['get', 'hazard_type'], 'fault', '#fda4af', '#93c5fd']
+      : ['match', ['get', 'hazard_type'], 'fault', '#9f1239', '#1e3a8a']);
+    setPaint('hazard-zone-labels', 'text-halo-color', isDarkText ? 'rgba(9,16,28,0.94)' : 'rgba(255,254,250,0.97)');
+    setPaint('property-live-price-label', 'text-color', isDarkText
+      ? ['case', ['==', ['get', 'active'], true], '#ffb8c0', '#ffd4db']
+      : ['case', ['==', ['get', 'active'], true], '#7a1019', '#961722']);
+    setPaint('property-live-price-label', 'text-halo-color', isDarkText ? 'rgba(10,18,32,0.95)' : 'rgba(255,254,250,0.97)');
+    setPaint('property-compare-label', 'text-color', isDarkText ? '#ffd2d7' : '#7a1019');
+    setPaint('property-compare-label', 'text-halo-color', isDarkText ? 'rgba(10,18,32,0.96)' : 'rgba(255,254,250,0.98)');
     setPaint('selected-label', 'text-color', isDarkText ? '#fff4d6' : '#0f2a44');
     setPaint('selected-label', 'text-halo-color', isDarkText ? '#0b1528' : '#fffbf0');
     setPaint('property-available-badge', 'text-color', isDarkText
@@ -3689,6 +3912,14 @@ map.on('click', async e => {
   const landmarkHit = landmark3DLayer.pickLandmarkAtPoint?.(e.point);
   if (landmarkHit) { selectLandmark(landmarkHit); return; }
 
+  // 2b. When BIR or Hazard screening lens is active at city/corridor scale, clicking inspects that overlay
+  if (hazardLensActive && map.getZoom() < 15.8 && inspectHazardZoneAt(e.point, e.lngLat)) {
+    return;
+  }
+  if (birLensActive && map.getZoom() < 15.8 && inspectBirBarangayAt(e.point, e.lngLat)) {
+    return;
+  }
+
   // 3. ANY mapped building roof or wall
   if (map.getZoom() >= 12.6) {
     const bMeta = await cityBuildings3DLayer.pickBuildingAtPointAsync(e.point, e.lngLat);
@@ -3701,6 +3932,14 @@ map.on('click', async e => {
 
   const land = investorSites.hit(e.point, ['property-fill']);
   if (land) { investorSites.goTo(land); return; }
+
+  // 3b. Street-zoom Hazard / BIR overlay inspection when clicking open land/streets
+  if (hazardLensActive && inspectHazardZoneAt(e.point, e.lngLat)) {
+    return;
+  }
+  if (birLensActive && inspectBirBarangayAt(e.point, e.lngLat)) {
+    return;
+  }
   // 4. Fallback to verified landmark ring target
   if (map.getLayer('landmark-dots')) {
     const lmHits = map.queryRenderedFeatures(e.point, { layers: ['landmark-dots'] });
@@ -4061,6 +4300,8 @@ if (cityMapEmbed.enabled && mapMoreToggle) {
     [document.querySelector('.camera-tools'), mapMorePanel],
     [floatingBar, mapMorePanel],
     [byId('map-scout-toggle'), floatingBar, byId('fs-theme-btn')],
+    ...(byId('map-bir-toggle') ? [[byId('map-bir-toggle'), floatingBar, byId('fs-theme-btn')]] : []),
+    ...(byId('map-hazards-toggle') ? [[byId('map-hazards-toggle'), floatingBar, byId('fs-theme-btn')]] : []),
     [byId('orbit-cw'), floatingBar],
     [byId('fs-exit-btn'), byId('map-mobile-dismiss')],
   ].map(([control, container, before]) => ({ control, container, before, parent: control.parentNode, next: control.nextSibling }));
@@ -4085,7 +4326,7 @@ if (cityMapEmbed.enabled && mapMoreToggle) {
   });
   mapMorePanel.addEventListener('click', event => {
     const control = event.target.closest('button');
-    if (!['downtown', 'city', 'tilt', 'fs-show-panel-btn', 'map-scout-toggle'].includes(control?.id)) return;
+    if (!['downtown', 'city', 'tilt', 'fs-show-panel-btn', 'map-scout-toggle', 'map-bir-toggle', 'map-hazards-toggle'].includes(control?.id)) return;
     setMapMoreOpen(false, byId('side-panel').inert);
     if (!byId('side-panel').inert) byId('sheet-toggle').focus({ preventScroll: true });
   });
@@ -4122,6 +4363,8 @@ document.addEventListener('keydown', e => {
   else if (k === 'd') byId('downtown')?.click();
   else if (k === '3') byId('tilt').click();
   else if (k === 'l') setLightingMode(nextLightingMode());
+  else if (k === 'v') { e.preventDefault(); setBirLens(!birLensActive); }
+  else if (k === 'x') { e.preventDefault(); setHazardLens(!hazardLensActive); }
   else if (k === 'c') byId('city').click();
 });
 
@@ -4225,6 +4468,312 @@ byId('toggle-landmarks').onchange = e => {
 };
 byId('toggle-barangays').onchange = e => setLayersVisibility(['barangay-lines', 'barangay-names'], e.target.checked);
 
+// =========================================================================
+// OFFICIAL BIR DO 045-2019 3D ZONAL VALUE LENS (59 SAN FERNANDO BARANGAYS)
+// =========================================================================
+let birLensActive = false;
+let birAtlasData = null;
+let birJoinedCount = 0;
+
+function normalizeBirName(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/^brgy\.?\s+|^barangay\s+/, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function formatRateCompact(rate) {
+  const n = Number(rate);
+  if (!Number.isFinite(n) || n <= 0) return '-';
+  if (n >= 1000) {
+    const k = n / 1000;
+    return (k >= 10 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, '')) + 'k';
+  }
+  return String(Math.round(n));
+}
+
+function hydrateBirAtlas(atlas) {
+  if (!atlas || !Array.isArray(atlas.barangays) || typeof cityBarangays === 'undefined' || !cityBarangays.features) return;
+  birAtlasData = atlas;
+  const byTailPsgc = new Map();
+  const byName = new Map();
+  for (const row of atlas.barangays) {
+    if (!row || !row.name) continue;
+    const psgcDigits = String(row.psgc || '').replace(/\D+/g, '');
+    if (psgcDigits.length >= 6) byTailPsgc.set(psgcDigits.slice(-6), row);
+    byName.set(String(row.name).toLowerCase().trim(), row);
+    const norm = normalizeBirName(row.name);
+    if (norm) byName.set(norm, row);
+  }
+
+  const polyFeatures = [];
+  const labelFeatures = [];
+  let matched = 0;
+  for (const feat of cityBarangays.features) {
+    const fName = feat.properties?.name || '';
+    const fPsgc = String(feat.properties?.psgc || '').replace(/\D+/g, '');
+    const bir = (fPsgc.length >= 6 && byTailPsgc.get(fPsgc.slice(-6)))
+      || byName.get(fName.toLowerCase().trim())
+      || byName.get(normalizeBirName(fName))
+      || null;
+    if (!bir) continue;
+    matched++;
+    const minRate = Number(bir.minRate || 0);
+    const maxRate = Number(bir.maxRate || 0);
+    const props = {
+      name: bir.name || fName,
+      psgc: bir.psgc || fPsgc,
+      rowCount: Number(bir.rowCount || 0),
+      minRate,
+      maxRate,
+      peakStreet: bir.peakStreet || '',
+      peakClass: bir.peakClass || '',
+      peakRow: bir.peakRow || '',
+      dominantClass: bir.dominantClass || '',
+      district: bir.district || ''
+    };
+    polyFeatures.push({ type: 'Feature', geometry: feat.geometry, properties: props });
+
+    const ring = feat.geometry.type === 'Polygon' ? feat.geometry.coordinates[0] : feat.geometry.coordinates[0][0];
+    let sx = 0, sy = 0;
+    for (const [x, y] of ring) { sx += x; sy += y; }
+    const cx = Number.isFinite(Number(bir.lng)) ? Number(bir.lng) : (sx / ring.length);
+    const cy = Number.isFinite(Number(bir.lat)) ? Number(bir.lat) : (sy / ring.length);
+    const rangeTag = minRate > 0 && minRate !== maxRate
+      ? `PHP ${formatRateCompact(minRate)}-${formatRateCompact(maxRate)}/m²`
+      : `PHP ${formatRateCompact(maxRate)}/m²`;
+    labelFeatures.push(point([cx, cy], {
+      ...props,
+      label: `${props.name}\n${rangeTag}`,
+      sortKey: Math.max(0, 100000 - Math.round(maxRate))
+    }));
+  }
+  birJoinedCount = matched;
+
+  const applyData = () => {
+    map.getSource('birValues')?.setData(collection(polyFeatures));
+    map.getSource('birLabels')?.setData(collection(labelFeatures));
+  };
+  if (map.isStyleLoaded()) applyData();
+  else map.once('load', applyData);
+}
+
+function inspectBirBarangayAt(pointPx, lngLat) {
+  if (!birLensActive || !map.getLayer('bir-barangay-fill')) return false;
+  const hits = map.queryRenderedFeatures(pointPx, { layers: ['bir-barangay-fill'] });
+  if (!hits.length) return false;
+  const p = hits[0].properties || {};
+  const minR = Number(p.minRate || 0);
+  const maxR = Number(p.maxRate || 0);
+  const rangeStr = minR > 0 && minR !== maxR
+    ? `₱${Math.round(minR).toLocaleString()} – ₱${Math.round(maxR).toLocaleString()} / m²`
+    : `₱${Math.round(maxR).toLocaleString()} / m²`;
+  const domLabel = p.dominantClass
+    ? String(p.dominantClass).charAt(0).toUpperCase() + String(p.dominantClass).slice(1)
+    : 'Mixed';
+
+  const card = el('div', '', 'live-property-popup bir-barangay-popup');
+  card.append(
+    el('span', 'BIR DO 045-2019 · Official reference', 'live-property-popup-kicker bir-popup-kicker'),
+    el('strong', p.name || 'San Fernando Barangay', 'live-property-popup-title'),
+    el('span', `${p.rowCount || 0} official rows · Dominant: ${domLabel}`, 'live-property-popup-meta'),
+    el('span', rangeStr, 'live-property-popup-price bir-popup-rate')
+  );
+  if (p.peakStreet) {
+    const peakDetail = [p.peakStreet, p.peakClass ? `Class ${p.peakClass}` : '', p.peakRow ? `Row #${p.peakRow}` : ''].filter(Boolean).join(' · ');
+    card.append(el('span', `Peak corridor: ${peakDetail}`, 'bir-popup-peak'));
+  }
+  card.append(el('span', `Eff. ${birAtlasData?.summary?.effectiveDate || '2019-08-02'} · Seller asking prices kept separate`, 'bir-popup-disclaimer'));
+  const hubUrl = birAtlasData?.hub_url;
+  if (hubUrl) {
+    const link = el('a', 'Open full BIR schedule', 'live-property-link');
+    link.href = `${hubUrl}?q=${encodeURIComponent(p.name || '')}`;
+    if (window.parent !== window) link.target = '_top';
+    card.append(link);
+  }
+  activePopup?.remove();
+  activePopup = new maplibregl.Popup({ offset: 12, maxWidth: '286px', className: 'live-property-map-popup' })
+    .setLngLat(lngLat)
+    .setDOMContent(card)
+    .addTo(map);
+  return true;
+}
+
+function setBirLens(enabled, { ease = true } = {}) {
+  birLensActive = Boolean(enabled);
+  setLayersVisibility(['bir-barangay-fill', 'bir-barangay-outline', 'bir-barangay-labels'], birLensActive);
+  const chk = byId('toggle-bir-lens');
+  if (chk) chk.checked = birLensActive;
+  const pill = byId('map-bir-toggle');
+  if (pill) {
+    pill.setAttribute('aria-pressed', String(birLensActive));
+    pill.classList.toggle('is-active', birLensActive);
+  }
+  const legendBir = byId('legend-bir');
+  if (legendBir) legendBir.hidden = !birLensActive;
+
+  if (birLensActive) {
+    if (ease && map.getZoom() > 15.6) {
+      map.easeTo({
+        center: [120.3176, 16.6168],
+        zoom: 13.7,
+        pitch: 42,
+        bearing: -16,
+        duration: 680,
+        easing: SMOOTH_EASE
+      });
+    }
+    const countLabel = birJoinedCount || birAtlasData?.summary?.barangayCount || 59;
+    setStatus(`BIR DO 045-2019 zonal values active (${countLabel} barangays · eff. ${birAtlasData?.summary?.effectiveDate || '2019-08-02'}). Click any barangay to inspect rates · Asking prices kept separate.`);
+  } else {
+    activePopup?.remove();
+    activePopup = null;
+    setStatus('BIR DO 045-2019 land value lens hidden.');
+  }
+  window.dispatchEvent(new CustomEvent('locus:bir-lens-changed', { detail: { active: birLensActive, barangays: birJoinedCount } }));
+}
+
+if (byId('toggle-bir-lens')) {
+  byId('toggle-bir-lens').onchange = e => setBirLens(e.target.checked);
+}
+if (byId('map-bir-toggle')) {
+  byId('map-bir-toggle').onclick = () => setBirLens(!birLensActive);
+}
+window.addEventListener('locus:bir-atlas-ready', e => hydrateBirAtlas(e.detail));
+if (window.__LOCUS_BIR_ATLAS__) hydrateBirAtlas(window.__LOCUS_BIR_ATLAS__);
+
+// =========================================================================
+// MGB REGION 1 FLOOD & PHIVOLCS ACTIVE FAULT 3D SCREENING OVERLAY
+// =========================================================================
+let hazardLensActive = false;
+let hazardGeoData = null;
+let hazardLoadPromise = null;
+
+function buildHazardLabelPoints(fc) {
+  if (!fc || !Array.isArray(fc.features)) return collection([]);
+  const pts = [];
+  for (const f of fc.features) {
+    const geom = f?.geometry;
+    const p = f?.properties || {};
+    if (!geom || !['Polygon', 'MultiPolygon'].includes(geom.type)) continue;
+    const ring = geom.type === 'Polygon' ? geom.coordinates[0] : geom.coordinates[0][0];
+    if (!Array.isArray(ring) || !ring.length) continue;
+    let sx = 0, sy = 0;
+    for (const [x, y] of ring) { sx += x; sy += y; }
+    const cx = sx / ring.length;
+    const cy = sy / ring.length;
+    const isHigh = String(p.hazard_status || '').toLowerCase() === 'high';
+    const typeTag = p.hazard_type === 'fault' ? 'FAULT' : 'FLOOD';
+    const statusTag = String(p.hazard_status || 'info').toUpperCase();
+    const shortTitle = String(p.name || 'Hazard zone').replace(/ Riverine Lowland| Ground Rupture| Eastern Buffer Corridor/g, '');
+    pts.push(point([cx, cy], {
+      ...p,
+      label: `${shortTitle}\n${statusTag} ${typeTag}`,
+      sortKey: isHigh ? 1 : 5
+    }));
+  }
+  return collection(pts);
+}
+
+async function ensureHazardZonesLoaded() {
+  if (hazardGeoData) return hazardGeoData;
+  if (hazardLoadPromise) return hazardLoadPromise;
+  const rawUrl = window.__LOCUS_HAZARDS_URL__ || '../../api/hazards.php';
+  const endpoint = new URL(rawUrl, document.baseURI);
+  hazardLoadPromise = fetch(endpoint, { credentials: 'same-origin' })
+    .then(r => (r.ok ? r.json() : { type: 'FeatureCollection', features: [] }))
+    .then(fc => {
+      hazardGeoData = (fc && Array.isArray(fc.features)) ? fc : { type: 'FeatureCollection', features: [] };
+      const apply = () => {
+        map.getSource('hazardZones')?.setData(hazardGeoData);
+        map.getSource('hazardLabels')?.setData(buildHazardLabelPoints(hazardGeoData));
+      };
+      if (map.getSource('hazardZones')) apply();
+      else map.once('load', apply);
+      return hazardGeoData;
+    })
+    .catch(() => ({ type: 'FeatureCollection', features: [] }));
+  return hazardLoadPromise;
+}
+
+function inspectHazardZoneAt(pointPx, lngLat) {
+  if (!hazardLensActive) return false;
+  const layerIds = ['hazard-flood-fill', 'hazard-fault-fill'].filter(id => map.getLayer(id));
+  if (!layerIds.length) return false;
+  const hits = map.queryRenderedFeatures(pointPx, { layers: layerIds });
+  if (!hits.length) return false;
+  // Prioritize high-severity zones when polygons overlap (e.g. high flood over low coastal clearance)
+  hits.sort((a, b) => {
+    const ah = String(a.properties?.hazard_status || '').toLowerCase() === 'high' ? 0 : 1;
+    const bh = String(b.properties?.hazard_status || '').toLowerCase() === 'high' ? 0 : 1;
+    return ah - bh;
+  });
+  const p = hits[0].properties || {};
+  const isFault = p.hazard_type === 'fault';
+  const status = String(p.hazard_status || 'low').toUpperCase();
+  const isHigh = status === 'HIGH';
+
+  const card = el('div', '', 'live-property-popup hazard-zone-popup');
+  card.append(
+    el('span', `${isFault ? 'PHIVOLCS FAULT' : 'MGB FLOOD'} · ${status}`, `live-property-popup-kicker hazard-kicker${isHigh ? ' is-high' : ''}`),
+    el('strong', p.name || 'Mapped Hazard Zone', 'live-property-popup-title')
+  );
+  if (p.description) card.append(el('span', p.description, 'bir-popup-peak'));
+  const srcParts = [p.source, p.reference ? `Ref: ${p.reference}` : ''].filter(Boolean).join(' · ');
+  if (srcParts) card.append(el('span', srcParts, 'live-property-popup-meta'));
+  card.append(el('span', 'Screening overlay only; confirm parcel coverage and clearances with MGB / PHIVOLCS.', 'bir-popup-disclaimer'));
+  activePopup?.remove();
+  activePopup = new maplibregl.Popup({ offset: 12, maxWidth: '286px', className: 'live-property-map-popup' })
+    .setLngLat(lngLat)
+    .setDOMContent(card)
+    .addTo(map);
+  return true;
+}
+
+async function setHazardLens(enabled, { ease = true } = {}) {
+  hazardLensActive = Boolean(enabled);
+  const chk = byId('toggle-hazards');
+  if (chk) chk.checked = hazardLensActive;
+  const pill = byId('map-hazards-toggle');
+  if (pill) {
+    pill.setAttribute('aria-pressed', String(hazardLensActive));
+    pill.classList.toggle('is-active', hazardLensActive);
+  }
+  const legendHaz = byId('legend-hazards');
+  if (legendHaz) legendHaz.hidden = !hazardLensActive;
+
+  if (hazardLensActive) {
+    await ensureHazardZonesLoaded();
+    setLayersVisibility(['hazard-fault-fill', 'hazard-flood-fill', 'hazard-fault-line', 'hazard-flood-line', 'hazard-zone-labels'], true);
+    if (ease && map.getZoom() > 14.5) {
+      map.easeTo({
+        center: [120.324, 16.615],
+        zoom: 12.6,
+        pitch: 34,
+        bearing: -10,
+        duration: 680,
+        easing: SMOOTH_EASE
+      });
+    }
+    const count = hazardGeoData?.features?.length || 0;
+    setStatus(`Hazard screening active (${count} MGB Flood & PHIVOLCS Fault zones). Click any zone to inspect · Screening overlay only.`);
+  } else {
+    setLayersVisibility(['hazard-fault-fill', 'hazard-flood-fill', 'hazard-fault-line', 'hazard-flood-line', 'hazard-zone-labels'], false);
+    activePopup?.remove();
+    activePopup = null;
+    setStatus('Hazard screening overlay hidden.');
+  }
+  window.dispatchEvent(new CustomEvent('locus:hazard-lens-changed', { detail: { active: hazardLensActive, zones: hazardGeoData?.features?.length || 0 } }));
+}
+
+if (byId('toggle-hazards')) {
+  byId('toggle-hazards').onchange = e => setHazardLens(e.target.checked);
+}
+if (byId('map-hazards-toggle')) {
+  byId('map-hazards-toggle').onclick = () => setHazardLens(!hazardLensActive);
+}
+
 // Offline JSON / CSV official thesis data loader
 byId('official-file').onchange = async e => {
   const file = e.target.files && e.target.files[0];
@@ -4315,9 +4864,15 @@ window.LOCUS_SF = {
   verifiedLandmarks: VERIFIED_LANDMARKS,
   loadProperties: investorSites.load,
   selectPropertyById: investorSites.goTo,
+  compareProperties: investorSites.compareProperties,
+  clearCompare: investorSites.clearCompare,
   setColorMode: setMapColorMode,
   setLightingMode,
   setThemeMode: setLightingMode,
+  setBirLens,
+  getBirStatus: () => ({ active: birLensActive, joinedBarangays: birJoinedCount, summary: birAtlasData?.summary || null }),
+  setHazardLens,
+  getHazardStatus: () => ({ active: hazardLensActive, zoneCount: hazardGeoData?.features?.length || 0 }),
   setFullscreen: setFullscreenMap,
   toggleFullscreen: () => setFullscreenMap(!isFullscreenMap),
   setPanelHidden,

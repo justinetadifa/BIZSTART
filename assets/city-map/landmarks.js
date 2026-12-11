@@ -392,6 +392,38 @@ const VERIFIED_LANDMARKS = [
     verification: 'Verified via packaged OSM ruins POI [120.314611, 16.588231]; cross-checked (16.5882°N, 120.3146°E, Brgy. Parian).',
     summary: '1764 Spanish Augustinian coral-stone and brick church ruins with thick structural buttresses preserved amid mature acacia trees.',
     kind: 'ruins'
+  },
+  {
+    id: 'poro-point-lighthouse',
+    name: 'Poro Point Lighthouse & Baywalk',
+    shortName: 'Poro Lighthouse',
+    category: 'Coastal Heritage & SEZ Landmark',
+    lng: 120.28365,
+    lat: 16.61845,
+    rotDeg: -22,
+    zoom: 17.3,
+    pitch: 60,
+    bearing: 36,
+    heightNote: 'Illustrative maritime lighthouse model (~21.5 m lantern dome; scenic headland benchmark)',
+    verification: 'Anchored to Poro Point headland lighthouse coordinates [120.28365, 16.61845] overlooking San Fernando Bay & West Philippine Sea.',
+    summary: 'Historic coastal maritime beacon atop Poro Point peninsula featuring its tapered white cylindrical tower, crimson lantern gallery, stone keeper’s house, and baywalk viewing terrace.',
+    kind: 'lighthouse'
+  },
+  {
+    id: 'sf-airport-terminal',
+    name: 'San Fernando Airport Terminal',
+    shortName: 'SF Airport',
+    category: 'Aviation & Logistics Gateway',
+    lng: 120.30275,
+    lat: 16.59735,
+    rotDeg: -8,
+    zoom: 16.9,
+    pitch: 58,
+    bearing: -35,
+    heightNote: 'Illustrative aviation terminal & ATC tower (~16.5 m control cab; adjacent to mapped runway 01/19)',
+    verification: 'Anchored to San Fernando Airport apron along runway 01/19 inside Poro Point Freeport Zone [120.30275, 16.59735].',
+    summary: 'Regional coastal aviation gateway serving Poro Point SEZ with a swept silver passenger terminal canopy, glazed concourse, and elevated air traffic control tower.',
+    kind: 'airport'
   }
 ];
 
@@ -864,6 +896,9 @@ const VERIFIED_LANDMARKS = [
    * ========================================================================= */
   function buildCityPlaza(rotDeg) {
     const m = new MeshBuilder(rotDeg);
+    // 0. Architectural travertine stone promenade & forecourt paving uniting Stage, Civic Court & East Portal
+    m.box(21.0, 0.8, 0.01, 56.0, 28.5, 0.05, PAL.warmCream, PAL.warmCream, false);
+    m.box(12.2, 0.8, 0.05, 8.2, 22.8, 0.03, PAL.alabaster, PAL.alabaster, false);
     // 1. REAL 1955 OPEN-SIDED WHITE IONIC TOWN PLAZA PAVILION (exact 10.5 × 20.2 m OSM footprint facing Quezon Ave!)
     // Raised white concrete terrace podium with signature red-and-blue garden curb border
     m.box(0, 0, 0, 12.0, 22.4, 0.32, PAL.crimsonDot, PAL.courtBlue, false);
@@ -2500,6 +2535,51 @@ const VERIFIED_LANDMARKS = [
     return m;
   }
 
+  /* =========================================================================
+   * 12. PORO POINT LIGHTHOUSE & BAYWALK — Coastal maritime heritage beacon
+   * ========================================================================= */
+  function buildLighthouse(rotDeg) {
+    const m = new MeshBuilder(rotDeg);
+    // Raised headland stone terrace & baywalk viewing deck
+    m.box(0, 0, 0, 26.0, 18.0, 0.7, PAL.plinth, PAL.warmCream, false);
+    m.box(-2.5, 0, 0.7, 9.6, 9.6, 1.4, PAL.alabaster, PAL.doveGrey);
+    // Tapered pure-white cylindrical lighthouse shaft + upper crimson gallery ring
+    m.prism(-2.5, 0, 2.1, 3.0, 16.4, 2.1, 14, PAL.pureWhite, PAL.alabaster);
+    m.prism(-2.5, 0, 16.4, 2.75, 17.3, 2.75, 14, PAL.crimsonDot, PAL.crimsonDot);
+    // Glazed lantern room (glows warm gold at night!) + crimson cupola dome & finial
+    m.prism(-2.5, 0, 17.3, 1.85, 19.6, 1.85, 12, PAL.windowDark, PAL.windowDark);
+    m.prism(-2.5, 0, 19.6, 2.05, 21.1, 0.35, 12, PAL.crimsonDot, PAL.crimsonDot);
+    m.prism(-2.5, 0, 21.1, 0.22, 22.3, 0.08, 8, PAL.templeGold, PAL.templeGold);
+    // Historic coral-stone keeper's cottage beside the tower
+    m.box(6.8, -1.5, 0.7, 9.8, 7.2, 3.8, PAL.warmCream, PAL.doveGrey);
+    m.box(6.8, -1.5, 4.5, 10.6, 8.0, 0.9, PAL.crimsonDot, PAL.crimsonDot);
+    m.box(6.8, -5.2, 1.4, 6.2, 0.2, 1.8, PAL.windowDark, PAL.windowDark, false);
+    return m;
+  }
+
+  /* =========================================================================
+   * 13. SAN FERNANDO AIRPORT TERMINAL — Poro Point SEZ Aviation Gateway
+   * ========================================================================= */
+  function buildAirportTerminal(rotDeg) {
+    const m = new MeshBuilder(rotDeg);
+    // Paved curbside & airside apron deck
+    m.box(0, 0, 0, 48.0, 24.0, 0.35, PAL.plinth, PAL.silverPanel, false);
+    // Main glazed passenger terminal concourse
+    m.box(-4.0, 0, 0.35, 34.0, 15.0, 6.2, PAL.pureWhite, PAL.silverTrim);
+    m.box(-4.0, -7.55, 0.9, 28.0, 0.3, 4.4, PAL.tealGlass, PAL.tealGlassHi, false);
+    m.box(-4.0, 7.55, 0.9, 28.0, 0.3, 4.4, PAL.tealGlass, PAL.tealGlassHi, false);
+    // Sweeping cantilevered aviation roof wing canopy
+    m.box(-4.0, 0, 6.55, 38.5, 19.4, 0.75, PAL.silverPanel, PAL.alabaster);
+    m.box(-4.0, 0, 7.3, 28.0, 11.0, 0.85, PAL.slateRoof, PAL.silverTrim);
+    // Elevated Air Traffic Control (ATC) Tower on east apron corner
+    m.box(17.5, 3.5, 0.35, 6.8, 6.8, 11.4, PAL.alabaster, PAL.doveGrey);
+    m.prism(17.5, 3.5, 11.75, 3.8, 12.6, 4.5, 8, PAL.silverTrim, PAL.silverPanel);
+    m.prism(17.5, 3.5, 12.6, 4.2, 15.2, 4.6, 8, PAL.tealGlass, PAL.tealGlassHi);
+    m.prism(17.5, 3.5, 15.2, 4.8, 16.0, 4.4, 8, PAL.pureWhite, PAL.silverPanel);
+    m.prism(17.5, 3.5, 16.0, 0.22, 18.6, 0.08, 6, PAL.crimsonDot, PAL.crimsonDot);
+    return m;
+  }
+
   function buildLandmarkMesh(lm) {
     switch (lm.kind) {
       case 'cityhall': return buildCityHall(lm.rotDeg);
@@ -2533,6 +2613,8 @@ const VERIFIED_LANDMARKS = [
       case 'thunderbird': return buildThunderbird(lm.rotDeg);
       case 'statue': return buildStatue(lm.rotDeg);
       case 'ruins': return buildRuins(lm.rotDeg);
+      case 'lighthouse': return buildLighthouse(lm.rotDeg);
+      case 'airport': return buildAirportTerminal(lm.rotDeg);
       case 'overpass': return buildQuezonOverpass(lm.rotDeg);
       case 'pastoral': return buildPastoralCenter(lm.rotDeg);
       default: return new MeshBuilder(0);

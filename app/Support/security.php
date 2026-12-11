@@ -75,7 +75,7 @@ function sfc_enforce_transport_security(): void
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: SAMEORIGIN');
     header('Referrer-Policy: strict-origin-when-cross-origin');
-    header('Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=()');
+    header('Permissions-Policy: geolocation=(self), camera=(self), microphone=(), payment=()');
     $csp = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'";
     $forceHttps = !sfc_security_is_local() && (bool) ($config['security']['force_https'] ?? false);
     if ($forceHttps && sfc_request_is_https()) {

@@ -22,7 +22,7 @@
     'sf-city-hall', 'la-union-capitol', 'st-william-cathedral', 'sf-city-plaza', 'plaza-hotel', 'ma-cho-temple',
     'sm-city-la-union', 'robinsons-la-union', 'itrmc-hospital', 'lorma-medical', 'bethany-hospital',
     'union-christian-college', 'manna-mall', 'csi-city-mall', 'taskus-la-union',
-    'slc-carlatan', 'dmmmsu-mluc', 'la-union-high'
+    'slc-carlatan', 'dmmmsu-mluc', 'la-union-high', 'poro-point-lighthouse', 'sf-airport-terminal'
   ]);
   const COVERAGE_PAL = {
     official:  { wall: [0.87, 0.62, 0.49], roof: [0.90, 0.70, 0.55], grain: 0 },
@@ -581,6 +581,53 @@
     return { p, m0, m1, longLen, shortLen, rise };
   }
 
+  function computePolygonHipSpec(pts) {
+    const n = pts.length;
+    if (n < 5 || n > 8) return null;
+    let signedA = 0, cx = 0, cy = 0;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      signedA += a[0] * b[1] - b[0] * a[1];
+      cx += a[0]; cy += a[1];
+    }
+    signedA *= 0.5;
+    const absA = Math.abs(signedA);
+    if (absA < 45 || absA > 340) return null;
+    cx /= n; cy /= n;
+    if (!pointInPoly(cx, cy, pts)) return null;
+    // Verify centroid sees every edge cleanly (strictly star-shaped so roof slopes never fold)
+    const sign = signedA >= 0 ? 1 : -1;
+    let minEdgeDist = Infinity;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 1.6) return null;
+      const cross = (dx * (cy - a[1]) - dy * (cx - a[0])) * sign;
+      if (cross <= len * 1.4) return null;
+      const d = cross / len;
+      if (d < minEdgeDist) minEdgeDist = d;
+    }
+    const rise = Math.max(1.15, Math.min(2.15, minEdgeDist * 0.34));
+    return { peak: [cx, cy], rise };
+  }
+
+  function addRoofCylinder(mesh, cx, cy, zBase, radius, height, wallCol, topCol, sides = 10) {
+    const zTop = zBase + height;
+    const ring = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      ring.push([cx + Math.cos(a) * radius, cy + Math.sin(a) * radius]);
+    }
+    for (let i = 0; i < sides; i++) {
+      const a = ring[i], b = ring[(i + 1) % sides];
+      const midA = ((i + 0.5) / sides) * Math.PI * 2;
+      const norm = [Math.cos(midA), Math.sin(midA), 0];
+      mesh.innerWall(a, b, zBase, zTop, norm, wallCol);
+      mesh.triangle([cx, cy, zTop], [a[0], a[1], zTop], [b[0], b[1], zTop], [0, 0, 1], topCol, -1.0);
+    }
+  }
+
   function addRooftopMass(mesh, inPts, zDeck, roofMat, wallCol, h) {
     // Compute centroid & oriented extents strictly verified inside convex inner roof deck
     const n = inPts.length;
@@ -600,17 +647,51 @@
       if (pv < minV) minV = pv; if (pv > maxV) maxV = pv;
     }
     const spanU = maxU - minU, spanV = maxV - minV;
-    if (spanU < 9.5 || spanV < 7.5) return;
+    if (spanU < 8.0 || spanV < 6.5) return;
 
-    const kind = (h >>> 17) % 3;
-    if (kind === 2) return; // Leave ~1/3 of large commercial roofs as calm open recessed decks
+    const kind = (h >>> 17) % 6;
+    if (kind === 5) return; // Leave ~1/6 of commercial roofs as calm open recessed decks
+
+    // Kind 2: Modern angled photovoltaic solar array + compact inverter shed
+    if (kind === 2 && spanU >= 10.0 && spanV >= 7.5) {
+      const rows = Math.min(3, Math.max(2, Math.floor((spanV - 3.0) / 2.6)));
+      const panelLen = Math.min(13.0, Math.max(4.5, spanU * 0.56));
+      const panelDepth = 1.45;
+      const panelCol = [0.16, 0.27, 0.44];
+      const frameCol = [0.78, 0.82, 0.86];
+      const hw = panelLen * 0.5;
+      for (let r = 0; r < rows; r++) {
+        const rv = ((r - (rows - 1) * 0.5) * 2.35);
+        const px = cx + vx * rv;
+        const py = cy + vy * rv;
+        const c0 = [px - ux * hw - vx * (panelDepth * 0.5), py - uy * hw - vy * (panelDepth * 0.5)];
+        const c1 = [px + ux * hw - vx * (panelDepth * 0.5), py + uy * hw - vy * (panelDepth * 0.5)];
+        const c2 = [px + ux * hw + vx * (panelDepth * 0.5), py + uy * hw + vy * (panelDepth * 0.5)];
+        const c3 = [px - ux * hw + vx * (panelDepth * 0.5), py - uy * hw + vy * (panelDepth * 0.5)];
+        if (![c0, c1, c2, c3].every(p => pointInPoly(p[0], p[1], inPts))) continue;
+        const zLo = zDeck + 0.35, zHi = zDeck + 0.92;
+        mesh.slopedQuad([...c0, zLo], [...c1, zLo], [...c2, zHi], [...c3, zHi], panelCol, -2.0);
+        mesh.innerWall(c2, c3, zDeck, zHi, [vx, vy, 0], frameCol);
+        mesh.edges.push(
+          c0[0], c0[1], zLo + 0.03, c1[0], c1[1], zLo + 0.03,
+          c3[0], c3[1], zHi + 0.03, c2[0], c2[1], zHi + 0.03
+        );
+      }
+      // Small galvanized rooftop water tank tucked beside the array
+      const tx = cx + ux * (hw + 1.6);
+      const ty = cy + uy * (hw + 1.6);
+      if (pointInPoly(tx, ty, inPts) && pointInPoly(tx + 0.9, ty + 0.9, inPts)) {
+        addRoofCylinder(mesh, tx, ty, zDeck, 0.78, 1.55, [0.79, 0.83, 0.87], [0.87, 0.90, 0.93], 10);
+      }
+      return;
+    }
 
     const isSkylight = kind === 1;
-    const wBox = isSkylight ? Math.min(16.0, Math.max(4.6, spanU * 0.42)) : Math.min(11.0, Math.max(3.6, spanU * 0.27));
-    const dBox = isSkylight ? Math.min(6.4, Math.max(2.8, spanV * 0.22)) : Math.min(7.8, Math.max(3.0, spanV * 0.25));
-    const hBox = isSkylight ? 1.15 : (1.7 + ((h >>> 20) % 3) * 0.35);
+    const wBox = isSkylight ? Math.min(16.0, Math.max(4.6, spanU * 0.42)) : Math.min(11.0, Math.max(3.6, spanU * 0.28));
+    const dBox = isSkylight ? Math.min(6.4, Math.max(2.8, spanV * 0.22)) : Math.min(7.8, Math.max(3.0, spanV * 0.26));
+    const hBox = isSkylight ? 1.15 : (1.85 + ((h >>> 20) % 3) * 0.38);
 
-    const offU = isSkylight ? 0 : (((h >>> 22) % 3) - 1) * (spanU * 0.12);
+    const offU = isSkylight ? 0 : (((h >>> 22) % 3) - 1) * (spanU * 0.13);
     const offV = isSkylight ? 0 : (((h >>> 24) % 3) - 1) * (spanV * 0.10);
     const bx = cx + ux * offU + vx * offV;
     const by = cy + uy * offU + vy * offV;
@@ -628,7 +709,7 @@
     }
 
     const boxWall = blendRGB(wallCol, [0.95, 0.94, 0.90], 0.35);
-    const boxTop = isSkylight ? [0.56, 0.65, 0.72] : shiftShade(roofMat, -0.04);
+    const boxTop = isSkylight ? [0.52, 0.64, 0.74] : shiftShade(roofMat, -0.04);
     const zTop = zDeck + hBox;
 
     for (let i = 0; i < 4; i++) {
@@ -654,11 +735,11 @@
     mesh.triangle(t0, t1, t2, [0, 0, 1], boxTop, -1.0);
     mesh.triangle(t0, t2, t3, [0, 0, 1], boxTop, -1.0);
 
-    // Subtle secondary rooftop HVAC / condenser pair on opposite side of large commercial roofs
-    if (!isSkylight && ((h >>> 24) & 3) !== 0) {
-      const sOffU = -offU * 0.95;
-      const sOffV = -offV * 0.85;
-      const sw = Math.min(2.6, wBox * 0.42), sd = Math.min(2.0, dBox * 0.44), sh = 0.85;
+    // Authentic Philippine stainless/galvanized rooftop water tank + HVAC condenser pair on opposite deck quadrant
+    if (!isSkylight) {
+      const sOffU = offU === 0 ? spanU * 0.24 : -offU * 0.92;
+      const sOffV = -offV * 0.80;
+      const sw = Math.min(2.6, wBox * 0.42), sd = Math.min(2.0, dBox * 0.44), sh = 0.88;
       const sbx = cx + ux * sOffU + vx * sOffV;
       const sby = cy + uy * sOffU + vy * sOffV;
       const shw = sw * 0.5, shd = sd * 0.5;
@@ -680,6 +761,16 @@
         }
         mesh.triangle([...sc[0], szTop], [...sc[1], szTop], [...sc[2], szTop], [0, 0, 1], hvacTop, -1.0);
         mesh.triangle([...sc[0], szTop], [...sc[2], szTop], [...sc[3], szTop], [0, 0, 1], hvacTop, -1.0);
+      }
+      // Cylindrical rooftop water tank(s)
+      const tkOffU = sOffU + (sOffU >= 0 ? -2.3 : 2.3);
+      const tkOffV = sOffV + (sOffV >= 0 ? -1.8 : 1.8);
+      const tkx = cx + ux * tkOffU + vx * tkOffV;
+      const tky = cy + uy * tkOffU + vy * tkOffV;
+      if (pointInPoly(tkx - 0.85, tky - 0.85, inPts) && pointInPoly(tkx + 0.85, tky + 0.85, inPts)) {
+        const tankWall = (kind === 0 || kind === 3) ? [0.80, 0.84, 0.88] : [0.24, 0.44, 0.62];
+        const tankTop = (kind === 0 || kind === 3) ? [0.88, 0.91, 0.94] : [0.20, 0.39, 0.56];
+        addRoofCylinder(mesh, tkx, tky, zDeck, 0.76, 1.55, tankWall, tankTop, 10);
       }
     }
   }
@@ -942,9 +1033,9 @@
           // Walls: strong warm sunlit vs cool architectural shadow contrast + 4 detailed San Fernando facade reliefs
           float wallStyle = floor(v_meta / 100.0 + 0.0001);
           float topH = v_meta - wallStyle * 100.0;
-          vec3 wallLight = shadeFill + sunKey * (0.52 * ndl) + vec3(0.095, 0.105, 0.125) * bounce;
-          float baseAO = mix(0.73, 1.0, smoothstep(0.0, 2.6, v_pos.z));
-          float plinth = smoothstep(0.62, 0.12, v_pos.z) * u_detail;
+          vec3 wallLight = shadeFill + sunKey * (0.54 * ndl) + vec3(0.10, 0.11, 0.13) * bounce;
+          float baseAO = mix(0.65, 1.0, smoothstep(0.0, 2.9, v_pos.z));
+          float plinth = smoothstep(0.75, 0.10, v_pos.z) * u_detail;
           float distFromTop = topH - v_pos.z;
           float topCoping = smoothstep(0.44, 0.08, distFromTop) * u_detail;
           float eaveCrease = smoothstep(0.28, 0.50, distFromTop) * smoothstep(1.05, 0.50, distFromTop) * u_detail;
@@ -1000,18 +1091,21 @@
               litMask = max(groundArcade * 1.25, upperWin * 0.94);
               litCommercial = 1.0;
             } else if (wallStyle > 0.5) {
-              // Style 1: Multi-story commercial block — crisp horizontal concrete floor slabs & recessed sky-glint ribbon windows
+              // Style 1: Multi-story commercial block — recessed double-height lobby, crisp concrete brise-soleil slabs & sky-glint ribbon windows
               float fPos = fract(v_pos.z / 3.25);
-              float slabLedge = smoothstep(0.16, 0.04, fPos) + smoothstep(0.88, 0.98, fPos);
-              float slabUnder = smoothstep(0.82, 0.88, fPos) * smoothstep(0.92, 0.88, fPos);
+              float slabLedge = smoothstep(0.17, 0.04, fPos) + smoothstep(0.87, 0.98, fPos);
+              float slabUnder = smoothstep(0.78, 0.87, fPos) * smoothstep(0.93, 0.87, fPos);
               float mull = fract(wallRun * 0.28);
               float pane = smoothstep(0.08, 0.15, mull) * smoothstep(0.92, 0.85, mull);
+              float lobbyBay = smoothstep(0.10, 0.18, fract(wallRun * 0.18)) * smoothstep(0.90, 0.82, fract(wallRun * 0.18));
+              float groundLobby = lobbyBay * smoothstep(0.24, 0.55, v_pos.z) * smoothstep(3.05, 2.65, v_pos.z);
               float ribbonGlass = pane * smoothstep(0.28, 0.38, fPos) * smoothstep(0.82, 0.72, fPos)
-                                * smoothstep(0.55, 0.95, v_pos.z) * smoothstep(topH - 0.50, topH - 0.85, v_pos.z);
-              col = mix(col, glassTone, ribbonGlass * 0.68 * u_detail);
-              col *= 1.0 - slabUnder * 0.18 * u_detail;
-              col = mix(col, min(col * 1.11 + vec3(0.035), vec3(0.99)), clamp(slabLedge, 0.0, 1.0) * 0.66 * u_detail);
-              litMask = ribbonGlass * 1.08;
+                                * smoothstep(3.15, 3.55, v_pos.z) * smoothstep(topH - 0.50, topH - 0.85, v_pos.z);
+              col = mix(col, arcadeTone * 1.08, groundLobby * 0.66 * u_detail);
+              col = mix(col, glassTone, ribbonGlass * 0.70 * u_detail);
+              col *= 1.0 - slabUnder * 0.22 * u_detail;
+              col = mix(col, min(col * 1.13 + vec3(0.04), vec3(0.99)), clamp(slabLedge, 0.0, 1.0) * 0.70 * u_detail);
+              litMask = max(ribbonGlass * 1.08, groundLobby * 1.24);
               litCommercial = 1.0;
             } else {
               // Style 0: Low-rise pitched-roof residential house — spaced domestic windows with pale concrete sill
@@ -1407,7 +1501,26 @@
           continue;
         }
 
-        // 2. Sculpted deep parapet roof deck + restrained rooftop penthouse/skylight on safe convex commercial blocks
+        // 1b. Multi-vertex hipped roofs on 5-8 vertex low-rise residential/shophouse footprints
+        const allowPolyHip = !b.landmarkId && !b.clippedAtBuffer && colorMode !== 'coverage'
+          && b.height <= 5.8 && n >= 5 && n <= 8 && ((h >>> 15) % 5) < 3;
+        const polyHip = allowPolyHip ? computePolygonHipSpec(pts) : null;
+        if (polyHip) {
+          const zEave = b.height;
+          const zPeak = b.height + polyHip.rise;
+          const pk = [polyHip.peak[0], polyHip.peak[1], zPeak];
+          for (let i = 0; i < n; i++) {
+            const j = (i + 1) % n;
+            mesh.wall(pts[i], pts[j], pts[(i + n - 1) % n], b.minHeight, zEave, material.wall, 0);
+            const eA = [pts[i][0], pts[i][1], zEave];
+            const eB = [pts[j][0], pts[j][1], zEave];
+            mesh.slopedTri(eA, eB, pk, material.roof, roofMeta);
+            mesh.edges.push(eA[0], eA[1], zEave + 0.03, pk[0], pk[1], zPeak + 0.03);
+          }
+          continue;
+        }
+
+        // 2. Sculpted deep parapet roof deck + architectural penthouse/water-tank/solar-array on commercial blocks
         const parapet = (!b.landmarkId && !b.clippedAtBuffer && b.height >= 4.5 && colorMode !== 'coverage')
           ? computeSafeParapetInset(pts, 0.58)
           : null;
@@ -1445,7 +1558,7 @@
               roofMeta
             );
           }
-          if (b.areaM2 >= 165) {
+          if (b.areaM2 >= 125) {
             addRooftopMass(mesh, inPts, b.height, material.roof, material.wall, h);
           }
         } else {

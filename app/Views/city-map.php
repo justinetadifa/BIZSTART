@@ -136,6 +136,14 @@ ob_start();
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>
             <span>Scout</span>
           </button>
+          <button type="button" id="map-bir-toggle" class="map-bir-toggle" aria-pressed="false" title="Toggle official BIR DO 045-2019 barangay land value lens (V)" aria-label="Toggle BIR DO 045-2019 land values">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 16V9m5 7V5m5 11v-5"/></svg>
+            <span>BIR Values</span>
+          </button>
+          <button type="button" id="map-hazards-toggle" class="map-hazards-toggle" aria-pressed="false" title="Toggle MGB Flood &amp; PHIVOLCS Fault screening overlays (X)" aria-label="Toggle hazard screening overlay">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8.5 8 9.5 4.6-1 8-4.5 8-9.5V7l-8-4Z"/><path d="M12 8.5v4.5m0 3h.01"/></svg>
+            <span>Hazards</span>
+          </button>
           <section id="live-properties-panel" class="live-properties-panel" aria-labelledby="live-properties-title" hidden>
             <div class="live-properties-heading">
               <div>
@@ -251,12 +259,35 @@ ob_start();
             <span><i class="swatch sw-cov-comm"></i>OSM matched</span>
             <span><i class="swatch sw-cov-none"></i>No linked place</span>
           </div>
+          <div class="legend-bir" id="legend-bir" hidden>
+            <div class="legend-section-title">BIR DO 045-2019 peak rate (₱/m²)</div>
+            <div class="legend-items">
+              <span><i class="swatch sw-bir-1"></i>&lt; ₱2k</span>
+              <span><i class="swatch sw-bir-2"></i>₱2k–5k</span>
+              <span><i class="swatch sw-bir-3"></i>₱5k–12k</span>
+              <span><i class="swatch sw-bir-4"></i>₱12k–20k</span>
+              <span><i class="swatch sw-bir-5"></i>₱20k+</span>
+            </div>
+            <p class="height-note">Official BIR RDO No. 3 schedule (eff. 2019-08-02). Asking prices kept separate.</p>
+          </div>
+          <div class="legend-hazards" id="legend-hazards" hidden>
+            <div class="legend-section-title">Hazard screening (MGB &amp; PHIVOLCS)</div>
+            <div class="legend-items">
+              <span><i class="swatch sw-haz-flood-high"></i>High flood</span>
+              <span><i class="swatch sw-haz-flood-low"></i>Low flood terrace</span>
+              <span><i class="swatch sw-haz-fault-high"></i>Active fault buffer</span>
+              <span><i class="swatch sw-haz-fault-low"></i>Coastal clearance</span>
+            </div>
+            <p class="height-note">Screening overlay only; confirm parcel limits &amp; clearances with MGB / PHIVOLCS.</p>
+          </div>
           <div class="legend-section-title">Visible layers</div>
           <div class="legend-toggles">
             <label><input type="checkbox" id="toggle-official" checked> Official</label>
             <label><input type="checkbox" id="toggle-community" checked> Community</label>
             <label><input type="checkbox" id="toggle-landmarks" checked> 3D landmarks</label>
             <label><input type="checkbox" id="toggle-barangays"> Barangays</label>
+            <label><input type="checkbox" id="toggle-bir-lens"> BIR DO 045-2019 values</label>
+            <label><input type="checkbox" id="toggle-hazards"> Hazard screening</label>
             <label class="legend-street-motion"><input type="checkbox" id="toggle-street-motion" checked> Animate traffic and pedestrians</label>
           </div>
           <div class="legend-display">
@@ -288,6 +319,7 @@ ob_start();
         </div>
       </div>
       <div id="map-position" class="map-position" aria-label="Map center coordinates"></div>
+      <section id="live-compare-tray" class="live-compare-tray" aria-label="Side-by-side live property comparison" hidden></section>
     </section>
 
     <aside id="side-panel" class="floating-inspector" aria-label="Establishment directory and inspector">

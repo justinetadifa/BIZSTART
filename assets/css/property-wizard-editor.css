@@ -598,6 +598,48 @@
   border-bottom: 1px solid rgba(20, 35, 63, 0.08);
 }
 
+#cityPropertyEditor .pw-tool-pill.pw-tool-3d {
+  border-color: rgba(158, 27, 34, 0.28);
+  color: #8f1620;
+  background: rgba(158, 27, 34, 0.06);
+}
+#cityPropertyEditor .pw-tool-pill.pw-tool-3d:hover,
+#cityPropertyEditor .pw-tool-pill.pw-tool-3d.is-active {
+  background: #9e1b22;
+  border-color: #9e1b22;
+  color: #ffffff;
+}
+.pw-3d-preview-drawer {
+  border-top: 1px solid rgba(20, 35, 63, 0.1);
+  background: #f8fafc;
+  padding: 12px 14px 14px;
+}
+.pw-3d-preview-drawer[hidden] { display: none; }
+.pw-3d-preview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.pw-3d-preview-head h5 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f1d2e;
+}
+.pw-3d-preview-frame {
+  display: block;
+  width: 100%;
+  height: 320px;
+  border: 1px solid rgba(20, 35, 63, 0.12);
+  border-radius: 14px;
+  background: #e6e4dd;
+}
+@media (max-width: 640px) {
+  .pw-3d-preview-frame { height: 260px; }
+}
+
 #cityPropertyEditor .pw-tool-pill {
   border: 1px solid rgba(20, 35, 63, 0.14);
   border-radius: 999px;

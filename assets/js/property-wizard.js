@@ -4543,6 +4543,7 @@
       all('[data-boundary-action="edit"],[data-boundary-action="reset"]').forEach(button => {button.disabled=!boundary;});
       const undo = $('[data-boundary-action="undo"]');if (undo) undo.disabled=!history.length;
       syncAreaEquivalents();
+      syncBoundary3dPreview();
       preview();assessHazards();if (typeof scheduleBackgroundRadarSync === 'function') scheduleBackgroundRadarSync();ready();
     }
     $('[data-map-tool="pin"]')?.addEventListener('click', () => {
@@ -4577,10 +4578,130 @@
         $('[data-boundary-action="draw"]')?.classList.remove('is-active');
         $('[data-boundary-action="edit"]')?.classList.remove('is-active');
         locationStatus('Boundary cleared. Draw the property outline again or place a pin.');
+      } else if (action === 'seed-box') {
+        const pt = point();
+        if (!pt) {
+          locationStatus('Place the property pin on the map first, then click Starter Box to drop an editable lot outline.');
+          return;
+        }
+        const rawArea = Number(value('land_area'));
+        const unit = value('land_area_unit') || 'sqm';
+        const areaSqm = Number.isFinite(rawArea) && rawArea > 0 ? (unit === 'hectares' ? rawArea * 10000 : rawArea) : 500;
+        const sideM = Math.max(12, Math.min(260, Math.sqrt(areaSqm)));
+        const dLat = (sideM * 0.5) / 110574;
+        const dLng = (sideM * 0.5) / (111320 * Math.cos((pt[0] * Math.PI) / 180));
+        const ring = [
+          [Number((pt[1] - dLng).toFixed(6)), Number((pt[0] - dLat).toFixed(6))],
+          [Number((pt[1] + dLng).toFixed(6)), Number((pt[0] - dLat).toFixed(6))],
+          [Number((pt[1] + dLng).toFixed(6)), Number((pt[0] + dLat).toFixed(6))],
+          [Number((pt[1] - dLng).toFixed(6)), Number((pt[0] + dLat).toFixed(6))],
+          [Number((pt[1] - dLng).toFixed(6)), Number((pt[0] - dLat).toFixed(6))]
+        ];
+        boundaryMap.pm.disableDraw();
+        history.push(boundary ? JSON.stringify(boundary) : null);
+        loadBoundary({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } });
+        updateBoundary();
+        if (parcelLayer?.pm) {
+          parcelLayer.pm.enable({ allowSelfIntersection: false });
+          $('[data-boundary-action="edit"]')?.classList.add('is-active');
+        }
+        $('[data-map-tool="pin"]')?.classList.remove('is-active');
+        boundaryMap.fitBounds(parcelLayer.getBounds(), { padding: [54, 54], maxZoom: 18, animate: false });
+        locationStatus(`Starter lot outline placed (~${Math.round(estimatedArea || areaSqm).toLocaleString('en-PH')} m²). Drag corners to match your surveyed parcel, then click Edit Boundary to finish.`);
+      } else if (action === 'preview-3d') {
+        toggleBoundary3dPreview();
       } else if (action === 'coords-view') {
         toggleVertexDrawer();
       }
     }));
+
+    let boundary3dLoaded = false;
+    function getEmbedBaseUrl() {
+      const base = (window.SFC_APP_CONFIG?.baseUrl || '').replace(/\/+$/, '');
+      if (base) return `${base}/city-map-embed.php`;
+      const apiDir = String(apiBase || '').replace(/\/api\/?$/, '');
+      return `${apiDir}/city-map-embed.php`;
+    }
+    function buildDraft3dPayload() {
+      const pt = point();
+      const coords = boundary?.geometry?.coordinates?.[0] || [];
+      let lat = pt ? pt[0] : null;
+      let lng = pt ? pt[1] : null;
+      if ((lat === null || lng === null) && coords.length > 1) {
+        let sx = 0, sy = 0, n = coords.length - 1;
+        for (let i = 0; i < n; i++) { sx += coords[i][0]; sy += coords[i][1]; }
+        lng = sx / n; lat = sy / n;
+      }
+      if (lat === null || lng === null) return null;
+      const rawArea = Number(value('land_area'));
+      const unit = value('land_area_unit') || 'sqm';
+      const declaredSqm = Number.isFinite(rawArea) && rawArea > 0 ? (unit === 'hectares' ? rawArea * 10000 : rawArea) : null;
+      return {
+        id: propertyId || 'draft-preview',
+        name: value('name') || 'Draft Property Boundary',
+        barangay: value('barangay') || '',
+        latitude: lat,
+        longitude: lng,
+        boundary: boundary || null,
+        area_sqm: estimatedArea > 0 ? Math.round(estimatedArea) : (declaredSqm ? Math.round(declaredSqm) : null),
+        price_text: typeof askingPriceSummary === 'function' ? askingPriceSummary() : '',
+        status: value('status') || 'Available',
+        purpose: getListingPurpose()
+      };
+    }
+    function syncBoundary3dPreview() {
+      const panel = $('[data-boundary-3d-panel]');
+      const meta = $('[data-boundary-3d-meta]');
+      const frame = $('[data-boundary-3d-frame]');
+      const corners = Math.max(0, (boundary?.geometry?.coordinates?.[0]?.length || 0) - 1);
+      if (meta) {
+        meta.textContent = corners >= 3
+          ? `${corners} corners · ~${Math.round(estimatedArea).toLocaleString('en-PH')} m² · Extruded 3D crimson parcel active`
+          : 'Pin reference only — draw or seed a lot boundary to unlock its 3D parcel volume.';
+      }
+      if (!panel || panel.hidden || !frame) return;
+      const prop = buildDraft3dPayload();
+      if (!prop) return;
+      if (!frame.dataset.loadedSrc) {
+        const url = `${getEmbedBaseUrl()}?mode=property&lat=${encodeURIComponent(prop.latitude.toFixed(6))}&lng=${encodeURIComponent(prop.longitude.toFixed(6))}`;
+        frame.dataset.loadedSrc = url;
+        boundary3dLoaded = false;
+        frame.onload = () => {
+          boundary3dLoaded = true;
+          const latest = buildDraft3dPayload();
+          if (latest) {
+            frame.contentWindow?.postMessage({ type: 'locus:focus-property', property: latest, showNearby: false, instant: false }, window.origin);
+          }
+        };
+        frame.src = url;
+      } else if (boundary3dLoaded) {
+        frame.contentWindow?.postMessage({ type: 'locus:focus-property', property: prop, showNearby: false, instant: false }, window.origin);
+      }
+    }
+    function toggleBoundary3dPreview() {
+      const panel = $('[data-boundary-3d-panel]');
+      const btn = $('[data-boundary-action="preview-3d"]');
+      if (!panel) return;
+      const prop = buildDraft3dPayload();
+      if (panel.hidden && !prop) {
+        locationStatus('Place a pin or draw a parcel boundary first to preview it in 3D.');
+        return;
+      }
+      panel.hidden = !panel.hidden;
+      btn?.setAttribute('aria-expanded', String(!panel.hidden));
+      btn?.classList.toggle('is-active', !panel.hidden);
+      if (!panel.hidden) {
+        syncBoundary3dPreview();
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+    $('[data-close-3d-preview]')?.addEventListener('click', () => {
+      const panel = $('[data-boundary-3d-panel]');
+      const btn = $('[data-boundary-action="preview-3d"]');
+      if (panel) panel.hidden = true;
+      btn?.setAttribute('aria-expanded', 'false');
+      btn?.classList.remove('is-active');
+    });
     function toggleVertexDrawer() {
       const drawer = $('[data-vertex-drawer]');
       if (!drawer) return;

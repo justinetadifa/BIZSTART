@@ -9,7 +9,7 @@
   const empty = () => ({ type: 'FeatureCollection', features: [] });
   const feature = (geometry, properties) => ({ type: 'Feature', geometry, properties });
   const point = (xy, properties) => feature({ type: 'Point', coordinates: xy }, properties);
-  const sourceIds = ['propertyShapes', 'propertyPins', 'propertyLabels', 'propertyRadius', 'propertyReference', 'nearbyBusinesses', 'activeBusiness'];
+  const sourceIds = ['propertyShapes', 'propertyPins', 'propertyLabels', 'propertyRadius', 'propertyReference', 'propertyCompareLine', 'propertyCompareMid', 'nearbyBusinesses', 'activeBusiness'];
   const sources = Object.fromEntries(sourceIds.map(id => [id, { type: 'geojson', data: empty() }]));
   const active = ['==', ['get', 'active'], true];
   const isAvail = ['==', ['get', 'available'], true];
@@ -21,6 +21,13 @@
       'fill-color': ['case', active, burgundy, isLive, livePink, isAvail, availableGreen, '#8a8278'],
       'fill-opacity': ['case', active, 0.3, isAvail, 0.22, 0.08]
     } },
+    { id: 'property-3d-extrusion', source: 'propertyShapes', type: 'fill-extrusion', paint: {
+      'fill-extrusion-color': ['case', active, burgundy, isLive, '#c4283f', isAvail, availableGreen, '#7c766d'],
+      'fill-extrusion-base': 0.2,
+      'fill-extrusion-height': ['case', active, 11.5, isLive, 8.0, isAvail, 5.2, 3.0],
+      'fill-extrusion-opacity': 0.30,
+      'fill-extrusion-vertical-gradient': true
+    } },
     { id: 'property-casing', source: 'propertyShapes', type: 'line', paint: {
       'line-color': '#fffefa',
       'line-width': ['case', active, 5.2, isAvail, 4.2, 2.2],
@@ -30,6 +37,15 @@
       'line-color': ['case', active, burgundy, isLive, '#b23045', isAvail, availableGreenDark, '#766e65'],
       'line-width': ['case', active, 3.2, isAvail, 2.3, 1.3],
       'line-opacity': ['case', active, 1, isAvail, 0.95, 0.62]
+    } },
+    { id: 'property-compare-line-halo', source: 'propertyCompareLine', type: 'line', paint: {
+      'line-color': 'rgba(255,255,255,0.92)',
+      'line-width': 5.0
+    } },
+    { id: 'property-compare-line', source: 'propertyCompareLine', type: 'line', paint: {
+      'line-color': '#9E1B22',
+      'line-width': 2.5,
+      'line-dasharray': [3, 2]
     } }
   ];
   const pinLayers = [
@@ -52,17 +68,32 @@
       'text-halo-width': 2.0
     } },
     { id: 'property-live-halo', source: 'propertyPins', type: 'circle', filter: isLive, paint: {
-      'circle-radius': ['case', active, 22, 19], 'circle-color': livePink, 'circle-opacity': ['case', active, 0.35, 0.18],
-      'circle-stroke-color': livePink, 'circle-stroke-width': 1.2, 'circle-stroke-opacity': 0.6,
+      'circle-radius': ['case', active, 25, 20], 'circle-color': ['case', active, burgundy, '#c82333'], 'circle-opacity': ['case', active, 0.26, 0.14],
+      'circle-stroke-color': ['case', active, '#ffffff', '#e44d5f'], 'circle-stroke-width': ['case', active, 2.0, 1.3], 'circle-stroke-opacity': ['case', active, 0.92, 0.62],
       'circle-translate': [0, -17], 'circle-translate-anchor': 'viewport', 'circle-pitch-alignment': 'viewport'
     } },
     { id: 'property-pin', source: 'propertyPins', type: 'symbol', layout: {
       'icon-image': ['case', ['all', isLive, active], 'investor-live-selected', isLive, 'investor-live-listing',
         active, 'investor-property', isAvail, 'investor-property-avail', 'investor-property'],
-      'icon-size': ['case', active, 1.12, isLive, 1.02, 0.88],
+      'icon-size': ['case', active, 1.18, isLive, 1.06, 0.88],
       'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'symbol-sort-key': ['case', active, 2, isLive, 1, 0]
     }, paint: { 'icon-opacity': ['case', ['any', active, isLive], 1, 0.92] } },
+    { id: 'property-live-price-label', source: 'propertyPins', type: 'symbol', minzoom: 12.0, filter: ['all', isLive, ['!=', ['get', 'callout'], '']], layout: {
+      'text-field': ['get', 'callout'],
+      'text-font': ['Noto Sans Regular'],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 12.0, 9.8, 15.5, 11.2, 17.5, 12.0],
+      'text-anchor': 'top',
+      'text-offset': [0, 0.35],
+      'text-max-width': 14,
+      'text-padding': 4,
+      'text-optional': true,
+      'symbol-sort-key': ['case', active, 0, 1]
+    }, paint: {
+      'text-color': ['case', active, '#7a1019', '#961722'],
+      'text-halo-color': 'rgba(255,254,250,0.97)',
+      'text-halo-width': 2.4
+    } },
     { id: 'property-available-badge', source: 'propertyLabels', type: 'symbol', minzoom: 12.2, layout: {
       'icon-image': ['case', active, 'investor-badge-selected', isAvail, 'investor-badge-available', 'investor-badge-listed'],
       'icon-size': ['interpolate', ['linear'], ['zoom'], 12.2, 0.72, 15.5, 0.92, 17.5, 1.0],
@@ -76,6 +107,17 @@
       'text-halo-color': '#fffefa', 'text-halo-width': 2.2
     } },
     { id: 'site-reference', source: 'propertyReference', type: 'circle', paint: { 'circle-radius': 4, 'circle-color': burgundy, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } },
+    { id: 'property-compare-label', source: 'propertyCompareMid', type: 'symbol', layout: {
+      'text-field': ['get', 'label'],
+      'text-font': ['Noto Sans Regular'],
+      'text-size': 11.4,
+      'text-allow-overlap': true,
+      'text-ignore-placement': true
+    }, paint: {
+      'text-color': '#7a1019',
+      'text-halo-color': 'rgba(255,254,250,0.98)',
+      'text-halo-width': 2.4
+    } },
     { id: 'business-selection-outer', source: 'activeBusiness', type: 'circle', paint: { 'circle-radius': 21, 'circle-color': navy, 'circle-opacity': 0.13 } },
     { id: 'business-selection', source: 'activeBusiness', type: 'circle', paint: { 'circle-radius': 16.5, 'circle-color': '#fffefa', 'circle-opacity': 0.96, 'circle-stroke-color': navy, 'circle-stroke-width': 2.6 } },
     { id: 'business-selection-icon', source: 'activeBusiness', type: 'symbol', layout: { 'icon-image': ['get', 'icon'], 'icon-size': 1.06, 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
@@ -87,13 +129,13 @@
   ];
 
   const icons = {
-    food: ['#A65236', 'M8 6v6m3-6v6M5 6v6q0 3 3 3t3-3m-3 3v7m11-16q-4 3-4 9h4m0-9v16'],
-    retail: ['#287768', 'M5 10h14l1 11H4z M9 10V8a3 3 0 0 1 6 0v2'],
-    banks: ['#456B96', 'M3 10l9-6 9 6z M6 13v5m4-5v5m4-5v5m4-5v5M3 21h18'],
-    health: ['#9B4C67', 'M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z'],
-    civic: ['#536682', 'M4 21h16M6 21V9l6-5 6 5v12M10 21v-6h4v6M10 10h4'],
-    hospitality: ['#8E6D36', 'M3 18V7m0 9h18v4M6 11h3v3H6z M11 14v-4h6q4 0 4 4z'],
-    services: ['#596E74', 'M6 8h12q2 0 2 2v9H4v-9q0-2 2-2z M9 8V5h6v3M4 12q8 4 16 0']
+    food: ['#C85A32', 'M8 6v6m3-6v6M5 6v6q0 3 3 3t3-3m-3 3v7m11-16q-4 3-4 9h4m0-9v16'],
+    retail: ['#1D7A62', 'M5 10h14l1 11H4z M9 10V8a3 3 0 0 1 6 0v2'],
+    banks: ['#2A5C99', 'M3 10l9-6 9 6z M6 13v5m4-5v5m4-5v5m4-5v5M3 21h18'],
+    health: ['#B53E5C', 'M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z'],
+    civic: ['#3D4F6D', 'M4 21h16M6 21V9l6-5 6 5v12M10 21v-6h4v6M10 10h4'],
+    hospitality: ['#A97524', 'M3 18V7m0 9h18v4M6 11h3v3H6z M11 14v-4h6q4 0 4 4z'],
+    services: ['#5B6573', 'M6 8h12q2 0 2 2v9H4v-9q0-2 2-2z M9 8V5h6v3M4 12q8 4 16 0']
   };
   // Some civic and infrastructure points are present in the same OSM POI directory.
   const civicKinds = new Set('school college police ruins basketball government townhall christian kindergarten university artwork playground viewpoint prison museum bicycle_parking place_of_worship taoist courthouse swimming_pool gate shelter ngo lift_gate garden fire_station post_office pitch sikh educational_institution water_utility association community_centre parking monument multi sports_centre'.split(' '));
@@ -131,30 +173,26 @@
     }
     for (const [group, [color, path]] of Object.entries(icons)) {
       add('investor-' + group, ctx => {
-        // Subtle grounding shadow + outer slate halo keep circular icons crisp over both light limestone and dark slate/terracotta roofs.
-        ctx.fillStyle = 'rgba(17, 34, 77, 0.16)';
+        // Soft architectural elevation shadow + crisp pure-white halo for legibility on sunlit & dark roofs.
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 29, 46, 0.28)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 1.4;
+        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(16, 16.7, 13.5, 0, Math.PI * 2);
+        ctx.arc(16, 16, 12.2, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(16, 16, 12.3, 0, Math.PI * 2);
+        ctx.arc(16, 16, 10.3, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.05;
-        ctx.stroke();
 
-        ctx.beginPath();
-        ctx.arc(16, 16, 13.55, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(17, 34, 77, 0.40)';
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-
-        ctx.translate(5.2, 5.2);
-        ctx.scale(0.90, 0.90);
+        ctx.translate(6.1, 6.1);
+        ctx.scale(0.825, 0.825);
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.85;
+        ctx.lineWidth = 1.95;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.stroke(new Path2D(path));
@@ -184,24 +222,30 @@
       ctx.fillStyle = 'white';
       ctx.fill();
     });
-    for (const [id, top, bottom] of [
-      ['investor-live-listing', '#c23e57', '#88132e'],
-      ['investor-live-selected', '#fe849a', '#af1736'],
+    for (const [id, top, bottom, rim] of [
+      ['investor-live-listing', '#b82230', '#79101a', '#ffffff'],
+      ['investor-live-selected', '#de2f40', '#8d111d', '#fff4d6'],
     ]) {
       add(id, ctx => {
-        const pin = new Path2D('M16 30.5C14.5 28 4 21 4 13.5a12 12 0 0 1 24 0C28 21 17.5 28 16 30.5Z');
-        const fill = ctx.createLinearGradient(0, 2, 0, 30);
+        const pin = new Path2D('M16 30.8C14.3 28 3.8 20.8 3.8 13.4a12.2 12.2 0 0 1 24.4 0C28.2 20.8 17.7 28 16 30.8Z');
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 29, 46, 0.34)';
+        ctx.shadowBlur = 4.2;
+        ctx.shadowOffsetY = 1.6;
+        const fill = ctx.createLinearGradient(0, 1.5, 0, 30.5);
         fill.addColorStop(0, top);
         fill.addColorStop(1, bottom);
         ctx.fillStyle = fill;
         ctx.fill(pin);
-        ctx.strokeStyle = '#fff8fa';
-        ctx.lineWidth = 1.75;
+        ctx.restore();
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 2.0;
         ctx.stroke(pin);
+        ctx.strokeStyle = '#ffffff';
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 1.35;
-        ctx.stroke(new Path2D('M10 13.5 16 8.5l6 5M11.5 12.5v6h9v-6M15 18.5v-3h2v3'));
+        ctx.lineWidth = 1.5;
+        ctx.stroke(new Path2D('M9.8 13.5 16 8.4l6.2 5.1M11.4 12.5v6h9.2v-6M14.8 18.5v-3h2.4v3'));
       });
     }
     // Crisp pill badges rendered directly over available & selected investment lots
@@ -281,12 +325,21 @@
         centroid = [sx / cnt, sy / cnt];
       }
     }
+    const numericPricePerSqm = Number(props.price_per_sqm ?? props.pricePerSqm);
+    const numericMce = Number(props.mce_score ?? props.score);
+    const areaSqm = Number.isFinite(Number(sqm)) && Number(sqm) > 0 ? Number(sqm) : null;
     return {
       id: String(id), mapId: `${live ? 'live' : 'import'}:${id}`, live,
       name: String(props.name || props.title || props.property_name || 'Property ' + id),
       reference: coord || null, labelPoint: centroid, geometry, source: String(props.source || source || 'Imported listing'),
-      barangay: props.barangay || null, city: props.city || null, area, available, statusLabel,
+      barangay: props.barangay || null, city: props.city || null, area, areaSqm, available, statusLabel,
       price: live && typeof props.price_text === 'string' ? props.price_text : '',
+      pricePerSqm: Number.isFinite(numericPricePerSqm) && numericPricePerSqm > 0 ? numericPricePerSqm : null,
+      zoning: props.zoning_classification || props.zoning || null,
+      corridor: props.corridor || null,
+      mceScore: Number.isFinite(numericMce) && numericMce > 0 ? numericMce : null,
+      hasBoundary: Boolean(geometry || props.has_boundary),
+      hazards: props.hazards || null,
       purpose: live ? { sale: 'For sale', lease: 'For lease', sale_or_lease: 'For sale or lease' }[props.purpose] : null,
       image: live ? listingUrl(props.image_url, true) : null,
       verifiedAt: props.verified_at || props.verifiedAt || null,
@@ -301,9 +354,14 @@
     const liveFit = document.getElementById('live-properties-fit');
     const liveStatus = document.getElementById('live-properties-status');
     const liveList = document.getElementById('live-properties-list');
+    const compareTray = document.getElementById('live-compare-tray');
     const liveCounts = document.querySelectorAll('[data-live-property-count]');
     let properties = new Map();
     let liveProperties = new Map();
+    let birAtlas = null;
+    let birByName = new Map();
+    let compareUrl = null;
+    let compareIds = [];
     let liveState = 'idle';
     let publicCount = 0;
     let unmappedCount = 0;
@@ -313,6 +371,56 @@
     let business = null;
     let open = false;
     let matches = [];
+    function normBgyKey(name) {
+      return String(name || '').toLowerCase().replace(/^brgy\.?\s+|^barangay\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    function formatPhpCompact(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return '';
+      if (n >= 1000000) return 'PHP ' + (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'M';
+      if (n >= 1000) return 'PHP ' + (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k';
+      return 'PHP ' + Math.round(n).toLocaleString();
+    }
+    function compactAskingText(priceText) {
+      if (!priceText) return '';
+      const raw = String(priceText).trim();
+      const m = raw.match(/(?:PHP|₱)\s*([\d,]+(?:\.\d+)?)/i);
+      if (!m) return raw.slice(0, 18);
+      const num = Number(m[1].replace(/,/g, ''));
+      if (!Number.isFinite(num) || num <= 0) return '';
+      const suffix = /\/\s*mo|month/i.test(raw) ? '/mo' : (/\/\s*(?:sqm|m²|sq)/i.test(raw) ? '/m²' : '');
+      return formatPhpCompact(num) + suffix;
+    }
+    function lookupBirBarangay(name) {
+      if (!name || !birByName.size) return null;
+      const direct = birByName.get(String(name).toLowerCase().trim());
+      if (direct) return direct;
+      return birByName.get(normBgyKey(name)) || null;
+    }
+    function buildBirRefElement(barangayName) {
+      const row = lookupBirBarangay(barangayName);
+      if (!row || !Number.isFinite(Number(row.maxRate))) return null;
+      const box = el('div', '', 'live-property-bir-ref');
+      const minR = Number(row.minRate || 0);
+      const maxR = Number(row.maxRate || 0);
+      const rangeText = minR > 0 && minR !== maxR
+        ? `₱${Math.round(minR).toLocaleString()} – ₱${Math.round(maxR).toLocaleString()} / m²`
+        : `₱${Math.round(maxR).toLocaleString()} / m²`;
+      box.append(
+        el('span', `BIR DO 045-2019 · ${row.name}`, 'live-property-bir-kicker'),
+        el('strong', rangeText, 'live-property-bir-range'),
+        el('span', `${row.rowCount} official rows · eff. ${birAtlas?.summary?.effectiveDate || '2019-08-02'} · Asking separate`, 'live-property-bir-note')
+      );
+      return box;
+    }
+    function buildBirHubLink(barangayName) {
+      const hub = birAtlas?.hub_url;
+      if (!hub) return null;
+      const a = el('a', 'BIR schedule', 'live-property-link live-property-link--secondary');
+      a.href = barangayName ? `${hub}?q=${encodeURIComponent(barangayName)}` : hub;
+      if (window.parent !== window) a.target = '_top';
+      return a;
+    }
     function writeSource(id, features) {
       map.getSource(id)?.setData({ type: 'FeatureCollection', features });
     }
@@ -328,9 +436,14 @@
         && Boolean(site);
       const items = focusOnly ? [site] : [...properties.values(), ...liveProperties.values()];
       for (const item of items) {
+        const shortPrice = compactAskingText(item.price);
+        const cmpIdx = compareIds.indexOf(item.mapId);
+        const cmpPrefix = cmpIdx === 0 ? 'Site A · ' : (cmpIdx === 1 ? 'Site B · ' : '');
+        const calloutParts = [shortPrice || item.barangay, item.area].filter(Boolean);
         const props = {
-          id: item.mapId, active: item === site, available: item.available, live: item.live,
-          sublabel: item.area ? `${item.name} · ${item.area}` : item.name
+          id: item.mapId, active: item === site || cmpIdx >= 0, available: item.available, live: item.live,
+          sublabel: item.area ? `${item.name} · ${item.area}` : item.name,
+          callout: item.live ? (cmpPrefix + calloutParts.join(' · ')) : ''
         };
         if (item.geometry) shapes.push(feature(item.geometry, props));
         if (item.reference && (item.live || !item.geometry)) pins.push(point(item.reference, props));
@@ -341,15 +454,17 @@
       writeSource('propertyShapes', shapes);
       writeSource('propertyPins', pins);
       writeSource('propertyLabels', labels);
+      syncCompareConnector();
       writeSource('propertyRadius', site?.reference && nearby ? [feature(LocusMarketScout.makeCirclePolygon(...site.reference, activeRadiusM), {})] : []);
       writeSource('propertyReference', site?.reference && site.geometry && nearby ? [point(site.reference, { id: site.mapId })] : []);
       const activeUid = business?.hasValidCoords ? business.uid : null;
       writeSource('activeBusiness', activeUid ?
         [point([business.lng, business.lat], { uid: business.uid, name: business.name || '', icon: 'investor-' + groupFor(business) })] : []);
       if (map.getLayer('community-names')) {
+        const baseCommFilter = ['any', ['!=', ['get', 'suppressedByLandmark'], true], ['>=', ['get', 'scoutRole'], 1]];
         map.setFilter('community-names', activeUid
-          ? ['all', ['!=', ['get', 'suppressedByLandmark'], true], ['!=', ['get', 'uid'], activeUid]]
-          : ['!=', ['get', 'suppressedByLandmark'], true]);
+          ? ['all', baseCommFilter, ['!=', ['get', 'uid'], activeUid]]
+          : baseCommFilter);
       }
       if (map.getLayer('official-names')) {
         map.setFilter('official-names', activeUid
@@ -480,10 +595,246 @@
         }
         row.append(copy);
         row.onclick = () => selectLive(property, true);
-        item.append(row);
+        const rowTools = el('div', '', 'live-property-row-tools');
+        const cmpBtn = el('button', '', 'live-compare-chip');
+        cmpBtn.type = 'button';
+        cmpBtn.dataset.compareId = property.mapId;
+        cmpBtn.onclick = ev => { ev.stopPropagation(); toggleCompare(property); };
+        rowTools.append(cmpBtn);
+        if (property.hasBoundary) rowTools.append(el('span', '3D Polygon', 'live-boundary-tag'));
+        item.append(row, rowTools);
         liveList.append(item);
       }
+      syncCompareButtons();
       syncLiveSelection(site?.live ? site : null);
+    }
+
+    function propertyAnchor(item) {
+      if (!item) return null;
+      if (item.reference) return item.reference;
+      if (!item.geometry) return null;
+      const ring = item.geometry.type === 'Polygon' ? item.geometry.coordinates[0] : item.geometry.coordinates[0][0];
+      if (!ring || ring.length < 2) return null;
+      let sx = 0, sy = 0, n = ring.length - 1;
+      for (let i = 0; i < n; i++) { sx += ring[i][0]; sy += ring[i][1]; }
+      return [sx / n, sy / n];
+    }
+
+    function syncCompareConnector() {
+      const a = liveProperties.get(compareIds[0]);
+      const b = liveProperties.get(compareIds[1]);
+      const pa = propertyAnchor(a);
+      const pb = propertyAnchor(b);
+      if (!pa || !pb) {
+        writeSource('propertyCompareLine', []);
+        writeSource('propertyCompareMid', []);
+        return;
+      }
+      const distM = Math.round(LocusMarketScout.haversineM(pa[0], pa[1], pb[0], pb[1]));
+      const distLabel = distM >= 1000 ? `${(distM / 1000).toFixed(2)} km apart` : `${distM} m apart`;
+      writeSource('propertyCompareLine', [feature({ type: 'LineString', coordinates: [pa, pb] }, {})]);
+      writeSource('propertyCompareMid', [point([(pa[0] + pb[0]) * 0.5, (pa[1] + pb[1]) * 0.5], { label: distLabel })]);
+    }
+
+    function syncCompareButtons() {
+      const updateBtn = btn => {
+        const id = btn.dataset.compareId;
+        const idx = compareIds.indexOf(id);
+        btn.classList.toggle('is-active', idx >= 0);
+        btn.setAttribute('aria-pressed', String(idx >= 0));
+        btn.textContent = idx === 0 ? 'Comparing A ✓' : (idx === 1 ? 'Comparing B ✓' : '+ Compare');
+      };
+      liveList?.querySelectorAll('.live-compare-chip').forEach(updateBtn);
+      document.querySelectorAll('.live-property-popup .live-compare-chip').forEach(updateBtn);
+    }
+
+    function fitComparedPair() {
+      const a = liveProperties.get(compareIds[0]);
+      const b = liveProperties.get(compareIds[1]);
+      if (!a || !b) return;
+      const bounds = new maplibregl.LngLatBounds();
+      extendPropertyBounds(bounds, a);
+      extendPropertyBounds(bounds, b);
+      const { width, height } = map.getContainer().getBoundingClientRect();
+      const pad = isNarrowMap()
+        ? { top: 84, right: 26, bottom: Math.min(260, Math.round(height * 0.45)), left: 26 }
+        : { top: 96, right: Math.min(440, Math.round(width * 0.38)), bottom: 86, left: isLivePanelOpen() ? 390 : 80 };
+      map.fitBounds(bounds, { padding: pad, maxZoom: 16.5, pitch: 44, bearing: -14, duration: 720 });
+    }
+
+    function countNearbyBusinesses500m(item) {
+      const anchor = propertyAnchor(item);
+      if (!anchor || !scout) return null;
+      try {
+        const res = scout.evaluateSite({ lng: anchor[0], lat: anchor[1] }, '', [], 500, record => isBusiness(record) && isSourceVisible(record));
+        return res.allRecords.length;
+      } catch {
+        return null;
+      }
+    }
+
+    function formatBirShortRange(barangayName) {
+      const row = lookupBirBarangay(barangayName);
+      if (!row || !Number.isFinite(Number(row.maxRate))) return 'Not matched';
+      const minR = Number(row.minRate || 0);
+      const maxR = Number(row.maxRate || 0);
+      return minR > 0 && minR !== maxR
+        ? `₱${Math.round(minR).toLocaleString()}–₱${Math.round(maxR).toLocaleString()}/m²`
+        : `₱${Math.round(maxR).toLocaleString()}/m²`;
+    }
+
+    function formatHazardShort(item) {
+      const fl = item?.hazards?.flood?.badge || 'NOT ASSESSED';
+      const ft = item?.hazards?.fault?.badge || 'NOT ASSESSED';
+      return `Flood: ${fl} · Fault: ${ft}`;
+    }
+
+    function renderCompareTray() {
+      if (!compareTray) return;
+      compareIds = compareIds.filter(id => liveProperties.has(id)).slice(0, 2);
+      if (!compareIds.length) {
+        compareTray.hidden = true;
+        compareTray.replaceChildren();
+        return;
+      }
+      compareTray.hidden = false;
+      compareTray.replaceChildren();
+
+      const a = liveProperties.get(compareIds[0]);
+      const b = liveProperties.get(compareIds[1]);
+
+      if (!b) {
+        const bar = el('div', '', 'live-compare-pending');
+        bar.append(
+          el('span', `Comparing Site A: ${a.name} — pick a 2nd listing to compare side by side.`, 'live-compare-pending-copy')
+        );
+        const clearBtn = el('button', 'Clear', 'live-compare-btn');
+        clearBtn.type = 'button';
+        clearBtn.onclick = clearCompare;
+        bar.append(clearBtn);
+        compareTray.append(bar);
+        return;
+      }
+
+      const pa = propertyAnchor(a);
+      const pb = propertyAnchor(b);
+      const distM = pa && pb ? Math.round(LocusMarketScout.haversineM(pa[0], pa[1], pb[0], pb[1])) : null;
+      const distStr = distM == null ? '' : (distM >= 1000 ? `${(distM / 1000).toFixed(2)} km apart` : `${distM} m apart`);
+
+      const head = el('div', '', 'live-compare-head');
+      const titleBox = el('div', '', 'live-compare-title-box');
+      titleBox.append(
+        el('span', 'LIVE SITE COMPARISON', 'live-compare-kicker'),
+        el('strong', distStr ? `2 properties · ${distStr}` : '2 properties selected', 'live-compare-title')
+      );
+      const ctrls = el('div', '', 'live-compare-ctrls');
+      const fitBtn = el('button', 'Fit both', 'live-compare-btn');
+      fitBtn.type = 'button';
+      fitBtn.onclick = fitComparedPair;
+      const swapBtn = el('button', 'Swap', 'live-compare-btn');
+      swapBtn.type = 'button';
+      swapBtn.onclick = () => { compareIds = [compareIds[1], compareIds[0]]; syncGeometry(); syncCompareButtons(); renderCompareTray(); };
+      const closeBtn = el('button', '×', 'live-compare-close');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', 'Close comparison');
+      closeBtn.onclick = clearCompare;
+      ctrls.append(fitBtn, swapBtn, closeBtn);
+      head.append(titleBox, ctrls);
+
+      const grid = el('div', '', 'live-compare-table');
+      const colHead = el('div', '', 'live-compare-row live-compare-row--head');
+      colHead.append(el('span', 'Metric', 'live-compare-metric'));
+      for (const [tag, item] of [['A', a], ['B', b]]) {
+        const siteBtn = el('button', '', 'live-compare-site-btn');
+        siteBtn.type = 'button';
+        siteBtn.append(el('em', `Site ${tag}`, 'live-compare-tag'), el('strong', item.name));
+        siteBtn.title = `Fly to ${item.name}`;
+        siteBtn.onclick = () => selectLive(item, false);
+        colHead.append(siteBtn);
+      }
+      grid.append(colHead);
+
+      const nearbyA = countNearbyBusinesses500m(a);
+      const nearbyB = countNearbyBusinesses500m(b);
+      const rows = [
+        ['Barangay & boundary', `${a.barangay || '—'} · ${a.hasBoundary ? '3D Polygon' : 'Pin ref'}`, `${b.barangay || '—'} · ${b.hasBoundary ? '3D Polygon' : 'Pin ref'}`],
+        ['Asking price', a.price || 'On inquiry', b.price || 'On inquiry'],
+        ['Asking ₱/m²', a.pricePerSqm ? `₱${Math.round(a.pricePerSqm).toLocaleString()}/m²` : '—', b.pricePerSqm ? `₱${Math.round(b.pricePerSqm).toLocaleString()}/m²` : '—'],
+        ['Land area', a.area || '—', b.area || '—'],
+        ['BIR DO 045-2019', formatBirShortRange(a.barangay), formatBirShortRange(b.barangay)],
+        ['Recorded MCE', a.mceScore ? `${a.mceScore} / 100 (prov.)` : '—', b.mceScore ? `${b.mceScore} / 100 (prov.)` : '—'],
+        ['Recorded zoning', a.zoning || 'Unrecorded', b.zoning || 'Unrecorded'],
+        ['Places (500 m)', nearbyA != null ? `${nearbyA} mapped` : '—', nearbyB != null ? `${nearbyB} mapped` : '—'],
+        ['Hazard screen', formatHazardShort(a), formatHazardShort(b)]
+      ];
+      for (const [label, valA, valB] of rows) {
+        const r = el('div', '', 'live-compare-row');
+        r.append(el('span', label, 'live-compare-metric'), el('span', valA, 'live-compare-val'), el('span', valB, 'live-compare-val'));
+        grid.append(r);
+      }
+
+      const foot = el('div', '', 'live-compare-foot');
+      const links = el('div', '', 'live-compare-links');
+      if (a.url) {
+        const la = el('a', 'Brief A', 'live-property-link live-property-link--secondary');
+        la.href = a.url;
+        if (window.parent !== window) la.target = '_top';
+        links.append(la);
+      }
+      if (b.url) {
+        const lb = el('a', 'Brief B', 'live-property-link live-property-link--secondary');
+        lb.href = b.url;
+        if (window.parent !== window) lb.target = '_top';
+        links.append(lb);
+      }
+      if (compareUrl) {
+        const full = el('a', 'Full comparison', 'live-property-link');
+        full.href = compareUrl;
+        if (window.parent !== window) full.target = '_top';
+        links.append(full);
+      }
+      foot.append(links, el('p', 'Asking prices are seller-reported and kept separate from BIR DO 045-2019 zonal values. MCE & hazards are screening references.', 'live-compare-note'));
+
+      compareTray.append(head, grid, foot);
+    }
+
+    function toggleCompare(property) {
+      if (!property?.mapId) return compareIds;
+      const idx = compareIds.indexOf(property.mapId);
+      if (idx >= 0) {
+        compareIds.splice(idx, 1);
+      } else if (compareIds.length < 2) {
+        compareIds.push(property.mapId);
+      } else {
+        compareIds = [compareIds[0], property.mapId];
+      }
+      syncGeometry();
+      syncCompareButtons();
+      renderCompareTray();
+      if (compareIds.length === 2) {
+        if (isNarrowMap()) closeLivePanel();
+        fitComparedPair();
+      }
+      return compareIds.slice();
+    }
+
+    function compareProperties(idA, idB) {
+      const resolve = id => liveProperties.get(String(id)) || liveProperties.get(`live:${id}`) || null;
+      const a = resolve(idA);
+      const b = resolve(idB);
+      compareIds = [a?.mapId, b?.mapId].filter(Boolean);
+      syncGeometry();
+      syncCompareButtons();
+      renderCompareTray();
+      if (compareIds.length === 2) fitComparedPair();
+      return compareIds.slice();
+    }
+
+    function clearCompare() {
+      compareIds = [];
+      syncGeometry();
+      syncCompareButtons();
+      renderCompareTray();
     }
 
     async function loadLive() {
@@ -509,6 +860,20 @@
         liveProperties = next;
         unmappedCount = Number.isSafeInteger(payload.unmappedCount) && payload.unmappedCount >= 0 ? payload.unmappedCount : 0;
         publicCount = next.size + unmappedCount;
+        if (payload.hazards_url) window.__LOCUS_HAZARDS_URL__ = payload.hazards_url;
+        if (payload.compare_url) compareUrl = payload.compare_url;
+        if (payload.bir_atlas && Array.isArray(payload.bir_atlas.barangays)) {
+          birAtlas = payload.bir_atlas;
+          birByName = new Map();
+          for (const b of payload.bir_atlas.barangays) {
+            if (!b || !b.name) continue;
+            birByName.set(String(b.name).toLowerCase().trim(), b);
+            const k = normBgyKey(b.name);
+            if (k) birByName.set(k, b);
+          }
+          window.__LOCUS_BIR_ATLAS__ = birAtlas;
+          window.dispatchEvent(new CustomEvent('locus:bir-atlas-ready', { detail: birAtlas }));
+        }
         liveState = 'ready';
         if (site?.live) {
           site = liveProperties.get(site.mapId) || preservedSubject || null;
@@ -530,6 +895,10 @@
           : { top: Math.min(188, height * .36), right: 22, bottom: 54, left: 22 };
       }
       const padding = getMobileMapPadding();
+      if (forSelection) {
+        padding.top = Math.max(padding.top || 0, Math.min(285, Math.round(height * 0.50)));
+        padding.bottom = Math.max(padding.bottom || 0, 72);
+      }
       if (!isLivePanelOpen()) return padding;
       const rail = livePanel.getBoundingClientRect();
       padding.left = Math.min(width * .44, rail.right - left + 18);
@@ -609,13 +978,27 @@
       const meta = listingMeta(next);
       if (meta) popup.append(el('span', meta, 'live-property-popup-meta'));
       if (next.price) popup.append(el('span', next.price, 'live-property-popup-price'));
+      const birBox = buildBirRefElement(next.barangay);
+      if (birBox) popup.append(birBox);
       if (keepingNearby) {
         const radTxt = activeRadiusM >= 1000 ? `${activeRadiusM / 1000} km` : `${activeRadiusM} m`;
         popup.append(el('span', `${matches.length} mapped business${matches.length === 1 ? '' : 'es'} within ${radTxt}`, 'locus-popup-stat'));
       }
       const link = listingLink(next);
-      if (link && !keepingNearby) popup.append(link);
+      const birLink = buildBirHubLink(next.barangay);
+      const cmpBtn = el('button', '', 'live-compare-chip');
+      cmpBtn.type = 'button';
+      cmpBtn.dataset.compareId = next.mapId;
+      cmpBtn.onclick = () => toggleCompare(next);
+      if (!keepingNearby) {
+        const actions = el('div', '', 'live-property-popup-actions');
+        if (link) actions.append(link);
+        if (birLink) actions.append(birLink);
+        actions.append(cmpBtn);
+        popup.append(actions);
+      }
       showLivePopup(anchor, popup, Boolean(next.reference), closeSheet && fromList);
+      syncCompareButtons();
       return site;
     }
 
@@ -860,7 +1243,7 @@
     };
     return { load, loadLive, goTo, refresh, syncGeometry, markBusiness, hit, render, openLivePanel, closeLivePanel,
       focusSubjectProperty, setNearby, setRadius, getRadius: () => activeRadiusM, getSite: () => site,
-      getMatchesCount: () => matches.length,
+      getMatchesCount: () => matches.length, compareProperties, toggleCompare, clearCompare, getCompareIds: () => compareIds.slice(),
       isSelectedSite: id => site?.mapId === String(id), nearbyRecords: () => matches.map(m => m.record) };
   }
   global.InvestorSites = { sources, groundLayers, pinLayers, registerIcons, create, groupFor, icons };
